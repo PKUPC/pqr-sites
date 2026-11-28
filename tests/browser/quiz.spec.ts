@@ -225,7 +225,7 @@ for (const slug of ['missing-abbreviations', 'unicode-plus-one']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.screenshot({ path: `test-results/${slug}-narrow.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/${slug}-narrow.png` });
     await page.setViewportSize({ width: 320, height: 240 });
     await page.goto(`/${slug}/?preview=completion`);
     await expect(page.getByRole('dialog')).toBeVisible();
