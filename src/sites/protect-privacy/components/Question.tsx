@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PrivacyPuzzle } from '../types';
 
 const describeMasked = (text: string) => text.replace(/□+/g, '［遮盖］');
@@ -6,6 +7,8 @@ const isLatinLetter = (glyph: string) => /[A-Za-z]/u.test(glyph);
 const isLatinWordGlyph = (glyph: string) =>
   /^[!-~‘’“”\p{Script=Hiragana}\p{Script=Katakana}]$/u.test(glyph);
 const isWordEnding = (glyph: string) => /^[，、。；：！？）】》」』]$/u.test(glyph);
+const isOpeningPunctuation = (glyph: string) => /^[\p{Ps}\p{Pi}"']/u.test(glyph);
+const isClosingPunctuation = (glyph: string) => /^[\p{Pe}\p{Pf}\p{Po}\p{Pd}\p{Pc}]/u.test(glyph);
 
 export function Question({
   puzzle,
@@ -43,12 +46,30 @@ export function Question({
       );
     }
 
-    const content = [];
+    const content: { start: number; end: number; boundary: boolean; nodes: ReactNode[] }[] = [];
+    function append(node: ReactNode, start: number, end: number, boundary = false) {
+      const previous = content[content.length - 1];
+      // The original glyphs define identical punctuation groups for both layers.
+      if (
+        previous &&
+        !previous.boundary &&
+        !boundary &&
+        (isClosingPunctuation(puzzle.originalGlyphs[start]) ||
+          isOpeningPunctuation(puzzle.originalGlyphs[previous.end - 1]))
+      ) {
+        previous.nodes.push(node);
+        previous.end = end;
+      } else {
+        content.push({ start, end, boundary, nodes: [node] });
+      }
+    }
+
     for (let index = 0; index < glyphs.length;) {
       if (glyphs[index] === '\n') {
-        content.push(<br key={index++} />);
+        append(<br key={index} />, index, index + 1, true);
+        index++;
       } else if (latinWords && puzzle.originalGlyphs[index] === ' ') {
-        content.push(' ');
+        append(' ', index, index + 1, true);
         index++;
       } else if (latinWords && isLatinWordGlyph(puzzle.originalGlyphs[index])) {
         const start = index;
@@ -60,21 +81,22 @@ export function Question({
         if (hasLatinLetter) {
           while (index < glyphs.length && isWordEnding(puzzle.originalGlyphs[index])) index++;
         }
-        const letters = [];
-        for (let slot = start; slot < index; slot++) {
-          letters.push(cell(slot, hasLatinLetter));
-        }
         if (hasLatinLetter) {
-          content.push(
+          const letters = [];
+          for (let slot = start; slot < index; slot++) letters.push(cell(slot, true));
+          append(
             <span key={start} className="question-word">
               {letters}
             </span>,
+            start,
+            index,
           );
         } else {
-          content.push(...letters);
+          for (let slot = start; slot < index; slot++) append(cell(slot), slot, slot + 1);
         }
       } else {
-        content.push(cell(index++));
+        append(cell(index), index, index + 1, /^\s/u.test(puzzle.originalGlyphs[index]));
+        index++;
       }
     }
 
@@ -83,7 +105,15 @@ export function Question({
         className={`question-text ${original ? 'question-original' : 'question-encoded'}${latinWords ? ' question-text-latin' : ''}`}
         aria-hidden="true"
       >
-        {content}
+        {content.map(({ start, nodes }) =>
+          nodes.length === 1 ? (
+            nodes[0]
+          ) : (
+            <span key={`group-${start}`} className="question-group">
+              {nodes}
+            </span>
+          ),
+        )}
       </span>
     );
   }
