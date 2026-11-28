@@ -517,7 +517,7 @@ main {
 
 .card {
   --inset: 16px;
-  --card-state-bg: var(--ink);
+  --card-state-bg: var(--stamp-dark);
   --card-state-ink: var(--cover-white);
   --reveal-duration: 440ms;
   --reveal-easing: cubic-bezier(0.2, 0.72, 0.24, 1);
@@ -836,11 +836,11 @@ main {
 
 @keyframes answer-confirm {
   from {
-    background-color: var(--ink);
+    background-color: var(--stamp-dark);
     color: var(--cover-white);
   }
   35% {
-    box-shadow: 0 0 0 3px #19191726;
+    box-shadow: 0 0 0 3px #75252926;
   }
   to {
     background-color: var(--card-state-bg);

@@ -87,7 +87,7 @@ test('solved questions start expanded and toggle without hover changes or reflow
       });
     });
     const expectPolarity = async (expanded: boolean) => {
-      const background = expanded ? 'rgb(247, 244, 233)' : 'rgb(25, 25, 23)';
+      const background = expanded ? 'rgb(247, 244, 233)' : 'rgb(117, 37, 41)';
       const foreground = expanded ? 'rgb(25, 25, 23)' : 'rgb(247, 244, 233)';
       for (const selector of ['.card-meta', '.submit']) {
         await expect(card.locator(selector)).toHaveCSS('background-color', background);
