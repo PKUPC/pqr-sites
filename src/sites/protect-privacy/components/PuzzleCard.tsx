@@ -5,6 +5,7 @@ import type { PrivacyPuzzle } from '../types';
 import { getAuthors, site } from '../site';
 import { Difficulty } from './Difficulty';
 import { Question } from './Question';
+import { Explanation } from './Explanation';
 
 export function PuzzleCard({
   puzzle,
@@ -30,7 +31,8 @@ export function PuzzleCard({
     .flat()
     .flatMap((answer) => [answer, answer.replaceAll('-', '−')]);
   function toggleQuestion(event: MouseEvent<HTMLElement>) {
-    if ((event.target as Element).closest('form, a')) return;
+    if ((event.target as Element).closest('form, a, .explanation-trigger, .explanation-popup'))
+      return;
     const selection = window.getSelection();
     if (
       event.detail > 0 &&
@@ -76,7 +78,7 @@ export function PuzzleCard({
         return (
           <article
             ref={card}
-            className={`card${solved ? ' solved' : ''}${recentCorrect ? ' is-newly-solved' : ''}`}
+            className={`card${puzzle.wide ? ' card-wide' : ''}${solved ? ' solved' : ''}${recentCorrect ? ' is-newly-solved' : ''}`}
             hidden={hidden}
             data-puzzle-id={puzzle.id}
             aria-labelledby={`puzzle-number-${puzzle.id} question-${puzzle.id}`}
@@ -96,6 +98,9 @@ export function PuzzleCard({
                     </span>
                   ))}
                 </span>
+              )}
+              {solved && puzzle.explanation && (
+                <Explanation id={puzzle.id} text={puzzle.explanation} />
               )}
             </header>
             <div className="card-top">
@@ -132,17 +137,6 @@ export function PuzzleCard({
                       : '提交'}
               </button>
             </form>
-            {solved && puzzle.explanation && (
-              <div
-                className={`answer-explanation${showOriginal ? ' is-expanded' : ''}`}
-                aria-hidden={!showOriginal}
-              >
-                <div className="answer-explanation-inner">
-                  <h3>解析</h3>
-                  <p>{puzzle.explanation}</p>
-                </div>
-              </div>
-            )}
             <div className="feedback" id={`feedback-${puzzle.id}`} role="status" aria-atomic="true">
               {error || (recentCorrect ? `第 ${puzzle.id} 题答对了。` : '')}
             </div>

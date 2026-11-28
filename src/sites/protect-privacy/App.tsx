@@ -1,12 +1,12 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { useQuiz } from '../../hooks/useQuiz';
 import { useCompletion } from '../../components/Completion';
+import { FloatingNotes } from '../../components/FloatingNotes';
 import type { PrivacyPuzzle } from './types';
 import { getAuthors, site } from './site';
 import { Introduction } from './components/Introduction';
 import { PuzzleCard } from './components/PuzzleCard';
 import { CompletionFile } from './components/CompletionFile';
-import { MasonryGrid } from './components/MasonryGrid';
 
 const strips = ['87%', '46%', '100%', '67%', '35%'];
 
@@ -35,7 +35,7 @@ export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
   }
 
   return (
-    <>
+    <FloatingNotes>
       <a href="#puzzles" className="skip-link">
         跳到题目
       </a>
@@ -153,11 +153,11 @@ export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
               )}
             </div>
           </div>
-          <MasonryGrid id="puzzles" aria-labelledby="puzzle-title" tabIndex={-1}>
+          <div className="grid" id="puzzles" aria-labelledby="puzzle-title" tabIndex={-1}>
             {main.map((item) => (
               <PuzzleCard key={item.puzzle.id} {...item} onSolve={solve} />
             ))}
-          </MasonryGrid>
+          </div>
           <section
             className="dlc-section"
             aria-labelledby="dlc-title"
@@ -166,11 +166,11 @@ export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
             <h2 className="section-tab" id="dlc-title">
               DLC
             </h2>
-            <MasonryGrid id="dlc-puzzles">
+            <div className="grid" id="dlc-puzzles">
               {dlc.map((item) => (
                 <PuzzleCard key={item.puzzle.id} {...item} onSolve={solve} />
               ))}
-            </MasonryGrid>
+            </div>
           </section>
           <p className="archive-navigation">
             <a href="/">返回 PQR 存档首页</a>
@@ -194,6 +194,6 @@ export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
           fileButton.current
         }
       />
-    </>
+    </FloatingNotes>
   );
 }
