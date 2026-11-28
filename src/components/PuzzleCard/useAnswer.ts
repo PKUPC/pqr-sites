@@ -28,6 +28,7 @@ export function useAnswer({
   solved,
   onSolve,
   lockWhenSolved = false,
+  preserveCorrectValue = false,
   policy,
   onAttempt,
 }: {
@@ -36,10 +37,13 @@ export function useAnswer({
   solved: boolean;
   onSolve: (id: number, input: HTMLInputElement | null) => void;
   lockWhenSolved?: boolean;
+  preserveCorrectValue?: boolean;
   policy?: AnswerPolicy;
   onAttempt?: (result: AnswerResult) => void;
 }): AnswerState {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(() =>
+    preserveCorrectValue && solved ? [answers].flat()[0] : '',
+  );
   const [error, setError] = useState<AnswerState['error']>(null);
   const [recentIncorrect, setRecentIncorrect] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +70,7 @@ export function useAnswer({
       return;
     }
     setError(null);
-    setValue('');
+    if (!preserveCorrectValue) setValue('');
     onAttempt?.('correct');
     onSolve(id, inputRef.current);
   };
