@@ -845,6 +845,11 @@ test('fifth edition: solving the set opens completion and restores keyboard focu
   await expect(dialog).toBeVisible();
   await page.getByRole('button', { name: '关闭' }).click();
   await expect(page.locator('.completion-hint')).toBeFocused();
+  const returnVisit = await page.context().newPage();
+  await returnVisit.goto(path);
+  await expect(returnVisit.getByRole('dialog')).toBeHidden();
+  await expect(returnVisit.locator('.completion-hint')).toBeVisible();
+  await returnVisit.close();
 });
 
 test('fifth edition: completion preview preserves progress and dialog accessibility', async ({
@@ -856,6 +861,18 @@ test('fifth edition: completion preview preserves progress and dialog accessibil
   expect(await page.evaluate((key) => localStorage.getItem(key), completionSeenKey)).toBeNull();
   await settleMotion(page.locator('.document-reader'));
   await settleMotion(page.getByRole('dialog'));
+  const artwork = page.getByRole('img', { name: '举着 100 分牌微笑的红发角色彩色字符画' });
+  await expect(artwork).toBeVisible();
+  expect(
+    await artwork.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+      return (
+        canvas.width > 100 &&
+        canvas.height > 100 &&
+        pixels.some((value, index) => index % 4 !== 3 && value < 240)
+      );
+    }),
+  ).toBeTruthy();
   const result = await new AxeBuilder({ page })
     .exclude('[data-base-ui-focus-guard]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])

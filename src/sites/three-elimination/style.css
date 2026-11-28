@@ -701,7 +701,7 @@ a {
   background: #fff;
 }
 .completion-ascii {
-  width: fit-content;
+  display: block;
   margin: 0 auto;
   font-family:
     'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas,
@@ -709,9 +709,6 @@ a {
   font-size: clamp(3.3px, 1.12vw, 7.2px);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: 0;
-  text-align: left;
-  white-space: pre;
 }
 .completion-score {
   display: inline-block;

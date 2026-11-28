@@ -1,7 +1,7 @@
-import { Fragment, useRef } from 'react';
+import { useRef } from 'react';
 import { Dialog } from '../../../components/Dialog';
 import type { QuizProgress } from '../types';
-import { completionArt } from './completionArt';
+import { CompletionArtwork } from './CompletionArtwork';
 
 export function CompletionDialog({
   open,
@@ -37,22 +37,7 @@ export function CompletionDialog({
       <p className="completion-kicker">P&amp;KU 群聊集萃 · 第 {edition} 期</p>
       <Dialog.Title render={<h2 />}>恭喜完成！</Dialog.Title>
       <div className="completion-art" role="img" aria-label="举着 100 分牌微笑的红发角色彩色字符画">
-        <pre className="completion-ascii" aria-hidden="true">
-          {completionArt.map((row, rowIndex) => (
-            <Fragment key={rowIndex}>
-              {rowIndex > 0 && '\n'}
-              {row.map(([text, color], spanIndex) =>
-                color ? (
-                  <span key={spanIndex} style={{ color }}>
-                    {text}
-                  </span>
-                ) : (
-                  text
-                ),
-              )}
-            </Fragment>
-          ))}
-        </pre>
+        <CompletionArtwork />
       </div>
       <p className="completion-score">
         正篇 {progress.main.score} / {progress.main.total} 分 · DLC {progress.dlc.score} /{' '}

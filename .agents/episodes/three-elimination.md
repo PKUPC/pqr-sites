@@ -31,7 +31,8 @@
 - 解析默认展开，标题「解析.」与完整原问句接排，后续行沿正文左边缘自然换行，现有解析接在原问句之后，方框在末段右侧收尾。顶部以细线分隔，标题与「解.」对齐。已解题的整个题面可点击以收起或展开解析；题号作为键盘入口，支持回车和空格，保留题目标题与字谜表格的语义。选中文字时保留选择，解答输入与核对操作独立进行；再次答对会自动展开解析。
 - 共享答题能力的 `preserveCorrectValue` 选项默认关闭，第五期启用以保留正确输入并恢复已解题参考答案。
 - 最后一题首次答对后，题卡等待解析和判定反馈的展开动画完成，再通知页面；页面将该内容滚入可视区域，停留 600 毫秒后淡入通关弹窗。[通关弹窗](../../src/sites/three-elimination/components/CompletionDialog.tsx) 内嵌基于 [字符画数据](../../src/sites/three-elimination/components/completionArt.ts) 的静态彩色角色字符画及正篇与 DLC 得分；关闭后回到触发控件或最后一道题的解答框。在全部正篇题目完成（或预览模式）后，封面得分表下方显示「↑ 点这里查看通关页面！」，点击表格或提示均可打开弹窗。全部题目完成后的弹窗以 `pqr:three-elimination:completion-seen:v1` 记录已自动展示状态，之后重新进入页面通过表格手动查看；预览模式每次打开弹窗并保留原有存储。
-- [浏览器测试](../../tests/browser/three-elimination.spec.ts) 覆盖判题、进度、筛选排序、特殊盘面、通关与窄屏布局。
+- [通关字符画渲染](../../src/sites/three-elimination/components/CompletionArtwork.tsx) 使用原始字符、色值和等宽字体绘制 Canvas 图像，保留文字替代说明；画布按设备像素比例绘制，并随窗口宽度更新。
+- [浏览器测试](../../tests/browser/three-elimination.spec.ts) 覆盖判题、进度、筛选排序、特殊盘面、通关与窄屏布局，也检查首次自动通关后刷新和重新进入时保持关闭。
 
 题号按题库顺序连续显示，筛选、排序后保持原编号。题库使用稳定 ID，新加入的三沙市与孔子题使用 ID 39、40，巨蟹座题沿用 ID 27；旧正题 ID 18、19、22、26 已删除。进度键为 `pqr:three-elimination:progress:v1`。`?preview=completion` 预览通关效果。
 
