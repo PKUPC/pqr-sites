@@ -1,0 +1,347 @@
+[
+  {
+    "id": 39,
+    "question": "沙市是哪个省的地级市？",
+    "originalQuestion": "三沙市是哪个省的地级市？",
+    "answers": ["海南", "海南省"],
+    "author": "真桐绯梨华",
+    "difficulty": 2
+  },
+  {
+    "id": 1,
+    "question": "难的第一难是什么？",
+    "originalQuestion": "九九八十一难的第一难是什么？",
+    "answers": ["金蝉遭贬", "金蝉子遭贬"],
+    "author": "Winfrid",
+    "difficulty": 2
+  },
+  {
+    "id": 2,
+    "question": "明治来源于哪个国家？",
+    "originalQuestion": "三明治来源于哪个国家？",
+    "answers": ["英国", "英格兰", "大不列颠", "UK", "United Kingdom", "England"],
+    "author": "孔明七星",
+    "difficulty": 2
+  },
+  {
+    "id": 3,
+    "question": "行，行行出什么？",
+    "originalQuestion": "三百六十行，行行出什么？",
+    "answers": "状元",
+    "author": "Winfrid",
+    "difficulty": 2
+  },
+  {
+    "id": 4,
+    "question": "阳是豆浆，那么神是什么？",
+    "originalQuestion": "九阳是豆浆，那么六神是什么？",
+    "answers": "花露水",
+    "author": "Gary",
+    "difficulty": 2
+  },
+  {
+    "id": 5,
+    "question": "的月亮什么圆？",
+    "originalQuestion": "十五的月亮什么圆？",
+    "answers": ["十六", "16"],
+    "author": "Gary",
+    "difficulty": 2
+  },
+  {
+    "id": 6,
+    "question": "为了表达这个数，在英语里会用seventy和five两个词，在哪种语言里会用和两个词？",
+    "originalQuestion": "为了表达75这个数，在英语里会用seventy和five两个词，在哪种语言里会用soixante和quinze两个词？",
+    "answers": ["法语", "法文", "French", "français"],
+    "author": "ClashのRPC",
+    "difficulty": 3,
+    "explanation": "与其它语言不同，法语是用60+15来表示75的。"
+  },
+  {
+    "id": 7,
+    "question": "客服热线为的中国大电信运营商之一的企业是什么？",
+    "originalQuestion": "客服热线为10086的中国三大电信运营商之一的企业是什么？",
+    "answers": ["中国移动", "移动", "China Mobile"],
+    "author": "Winfrid",
+    "difficulty": 3
+  },
+  {
+    "id": 8,
+    "question": "描述一类人的变化的俗语是“什么大变”？",
+    "originalQuestion": "描述一类人的变化的俗语是“什么大十八变”？",
+    "answers": ["女", "女大十八变"],
+    "author": "孔明七星",
+    "difficulty": 3
+  },
+  {
+    "id": 9,
+    "question": "在团里，许多做了个的项目是什么？",
+    "originalQuestion": "在702团里，许三多做了333个的项目是什么？",
+    "answers": ["腹部绕杠", "腹部绕杆", "腹绕杠"],
+    "author": "Winfrid",
+    "difficulty": 3
+  },
+  {
+    "id": 10,
+    "question": "麦哲伦、英吉利、马甲，都是什么的名字？",
+    "originalQuestion": "麦哲伦、英吉利、马六甲，都是什么的名字？",
+    "answers": "海峡",
+    "author": "Winfrid",
+    "difficulty": 3
+  },
+  {
+    "id": 11,
+    "question": "据某项年的统计，某样东西最常见的种分别是、、qwerty、、和。这样东西是什么？",
+    "originalQuestion": "据某项2016年的统计，某样东西最常见的6种分别是123456、123456789、qwerty、12345678、111111和1234567890。这样东西是什么？",
+    "answers": ["密码", "口令", "password"],
+    "author": "ClashのRPC",
+    "difficulty": 3
+  },
+  {
+    "id": 12,
+    "question": "用“尺”对“落天”的诗人是？",
+    "originalQuestion": "用“三千尺”对“落九天”的诗人是？",
+    "answers": ["李白", "李太白"],
+    "author": "ClashのRPC",
+    "difficulty": 3
+  },
+  {
+    "id": 40,
+    "question": "“弟子，贤人”这句话是形容谁的？",
+    "originalQuestion": "“弟子三千，贤人七十二”这句话是形容谁的？",
+    "answers": "孔子",
+    "author": "星月荧火",
+    "difficulty": 3
+  },
+  {
+    "id": 13,
+    "question": "“”这个答案是谁给出的？",
+    "originalQuestion": "“42”这个答案是谁给出的？",
+    "answers": ["深思", "Deep Thought"],
+    "author": "ClashのRPC",
+    "difficulty": 3
+  },
+  {
+    "id": 14,
+    "question": "《4′″》的作者是谁？",
+    "originalQuestion": "《4′33″》的作者是谁？",
+    "answers": ["约翰·凯奇", "约翰凯奇", "John Cage", "凯奇"],
+    "author": "ClashのRPC",
+    "difficulty": 3
+  },
+  {
+    "id": 15,
+    "question": "1, 2, , , , , ……这个数列的第10项是什么？",
+    "originalQuestion": "1, 2, 6, 24, 120, 720, 5040……这个数列的第10项是什么？",
+    "answers": ["3628800", "3,628,800", "10!", "10！"],
+    "author": "Winfrid",
+    "difficulty": 4
+  },
+  {
+    "id": 16,
+    "question": "有着天的公元年对应的生肖是什么？",
+    "originalQuestion": "有着366天的公元2028年对应的生肖是什么？",
+    "answers": ["猴", "猴年", "申猴"],
+    "author": "Winfrid",
+    "difficulty": 4
+  },
+  {
+    "id": 17,
+    "question": "是恶魔，是大奖，是发财，是什么？",
+    "originalQuestion": "666是恶魔，777是大奖，888是发财，999是什么？",
+    "answers": ["感冒灵", "皮炎平", "三九感冒灵", "999感冒灵", "三九皮炎平", "999皮炎平"],
+    "author": "proton",
+    "difficulty": 4
+  },
+  {
+    "id": 20,
+    "question": "下面是某一类数从小到大排布而得数列，这种数叫作什么？\n1, , , 10, , , 28, , ......",
+    "originalQuestion": "下面是某一类数从小到大排布而得数列，这种数叫作什么？\n1, 3, 6, 10, 15, 21, 28, 36, 45......",
+    "answers": ["三角形数", "三角数", "triangular number", "triangular numbers"],
+    "author": "ClashのRPC",
+    "difficulty": 4
+  },
+  {
+    "id": 21,
+    "question": "使用“七”这个词时，前面通常会加上哪两个字？",
+    "originalQuestion": "使用“三七二十一”这个词时，前面通常会加上哪两个字？",
+    "answers": ["不管", "管它", "管他", "管她"],
+    "author": "ClashのRPC",
+    "difficulty": 4
+  },
+  {
+    "id": 27,
+    "question": "旋转度后可以用来表示哪个星座的符号？",
+    "originalQuestion": "69旋转90度后可以用来表示哪个星座的符号？",
+    "answers": ["巨蟹座", "巨蟹"],
+    "author": "屑abandon",
+    "difficulty": 4
+  },
+  {
+    "id": 23,
+    "question": "下面这个盘面是什么常见逻辑谜题的一个解？",
+    "originalQuestion": "下面这个盘面是什么常见逻辑谜题的一个解？",
+    "answers": ["数独", "Sudoku"],
+    "author": "ClashのRPC",
+    "difficulty": 4,
+    "originalBoard": [
+      "483726159",
+      "726159483",
+      "159483726",
+      "837261594",
+      "261594837",
+      "594837261",
+      "372615948",
+      "615948372",
+      "948372615"
+    ],
+    "explanation": "原盘面的每一行都是一个九位数，各位数字之和为 45，所以整行都被隐去。"
+  },
+  {
+    "id": 24,
+    "question": "上一次发生在年，预计下一次将在年发生，这一事件是什么？",
+    "originalQuestion": "上一次发生在1986年，预计下一次将在2061年发生，这一事件是什么？",
+    "answers": [
+      "哈雷彗星回归",
+      "哈雷彗星到达近日点",
+      "哈雷彗星经过近日点",
+      "哈雷彗星过近日点",
+      "哈雷彗星",
+      "Halley's Comet",
+      "Halley"
+    ],
+    "author": "CALS",
+    "difficulty": 5
+  },
+  {
+    "id": 25,
+    "question": "一般被称为什么质数？",
+    "originalQuestion": "57一般被称为什么质数？",
+    "answers": [
+      "格罗滕迪克质数",
+      "格罗滕迪克素数",
+      "格洛滕迪克质数",
+      "格洛滕迪克素数",
+      "Grothendieck prime"
+    ],
+    "author": "CALS",
+    "difficulty": 5
+  },
+  {
+    "id": 28,
+    "question": "小行星B是哪一位虚构角色的家？",
+    "originalQuestion": "小行星B612是哪一位虚构角色的家？",
+    "answers": "小王子",
+    "author": "DOxide",
+    "difficulty": 2,
+    "dlc": true
+  },
+  {
+    "id": 29,
+    "question": "在高考英语的题型“”之中，会设置几个干扰选项？",
+    "originalQuestion": "在高考英语的题型“七选五”之中，会设置几个干扰选项？",
+    "answers": ["2", "二", "两", "两个"],
+    "author": "Shellium",
+    "difficulty": 3,
+    "explanation": "从七个选项中选五个，共有 21 种选法。",
+    "dlc": true
+  },
+  {
+    "id": 30,
+    "question": "“地球第”指的是哪个地方？",
+    "originalQuestion": "“地球第三极”指的是哪个地方？",
+    "answers": ["珠穆朗玛峰", "青藏高原", "珠峰"],
+    "author": "proton",
+    "difficulty": 3,
+    "explanation": "极是 10 的 48 次方，三极是 3 的倍数。",
+    "dlc": true
+  },
+  {
+    "id": 31,
+    "question": "作为哥德巴赫猜想本体的“1+1”截至目前还未被证明，而“”已经由我国的哪一位学者证明了？",
+    "originalQuestion": "作为哥德巴赫猜想本体的“1+1”截至目前还未被证明，而“1+2”已经由我国的哪一位学者证明了？",
+    "answers": "陈景润",
+    "author": "真桐绯梨华",
+    "difficulty": 3,
+    "explanation": "1 + 2 = 3。",
+    "dlc": true
+  },
+  {
+    "id": 32,
+    "question": "英文单词 s 的意思是，单词 m 的意思是什么？",
+    "originalQuestion": "英文单词 six 的意思是6，单词 mix 的意思是什么？",
+    "answers": ["混合", "混合物", "混杂", "搅拌"],
+    "author": "ClashのRPC",
+    "difficulty": 4,
+    "explanation": "ix 对应罗马数字 IX，即 9。",
+    "dlc": true
+  },
+  {
+    "id": 33,
+    "question": "植物大战僵尸中，花费为阳光，一次对僵尸造成点伤害的植物是？",
+    "originalQuestion": "在植物大战僵尸中花费为150阳光，一次对僵尸造成1800点伤害的植物是？",
+    "answers": "樱桃炸弹",
+    "author": "Shellium",
+    "difficulty": 4,
+    "dlc": true
+  },
+  {
+    "id": 34,
+    "question": "面数第多的正多面体是？",
+    "originalQuestion": "面数第三多的正多面体是？",
+    "answers": "正八面体",
+    "author": "真桐绯梨华",
+    "difficulty": 4,
+    "explanation": "一共只有五种正多面体。",
+    "dlc": true
+  },
+  {
+    "id": 35,
+    "question": "“省”代指的是哪个朝代中后期的行政区划？",
+    "originalQuestion": "“两京一十三省”代指的是哪个朝代中后期的行政区划？",
+    "answers": ["明代", "明朝", "明", "大明"],
+    "author": "Winfrid",
+    "difficulty": 4,
+    "explanation": "京是 10 的 16 次方，两京一十三可以被 3 整除。",
+    "dlc": true
+  },
+  {
+    "id": 36,
+    "question": "我们知道，baker's 是13，那么是多少？",
+    "originalQuestion": "我们知道，baker's dozen是13，那么dozen是多少？",
+    "answers": ["12", "十二", "一打"],
+    "author": "东风咕早苗",
+    "difficulty": 4,
+    "explanation": "dozen 是 12。",
+    "dlc": true
+  },
+  {
+    "id": 37,
+    "question": "由第号元素和第号元素化合成的常见材料的俗名是什么？",
+    "originalQuestion": "由第6号元素和第9号元素化合成的常见材料的俗名是什么？",
+    "answers": ["特氟龙", "铁氟龙", "Teflon"],
+    "author": "Seleclipse",
+    "difficulty": 5,
+    "dlc": true
+  },
+  {
+    "id": 38,
+    "question": "解答以下谜题（答案是一个汉字）：",
+    "originalQuestion": "解答以下谜题（答案是一个汉字）：",
+    "answers": "落",
+    "author": "Winfrid, flowers@Abyssal Puzzle",
+    "difficulty": 5,
+    "explanation": "三行都代表着成语，分别为“一五一十”“三六九等”“七零八落”。",
+    "rebus": [
+      ["151", "10"],
+      ["", "="],
+      ["", "？"]
+    ],
+    "originalRebus": [
+      ["151", "10"],
+      ["369", "="],
+      ["708", "？"]
+    ],
+    "source": "原题来自《哈基谜》",
+    "dlc": true
+  }
+]

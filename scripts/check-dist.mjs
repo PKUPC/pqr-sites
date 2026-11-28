@@ -6,7 +6,7 @@ const catalog = JSON.parse(
   await readFile(new URL('../src/sites/catalog.json', import.meta.url), 'utf8'),
 );
 const entries = new Set(['index.html', ...catalog.map((site) => `${site.id}/index.html`)]);
-const allowed = new Set(['.html', '.js', '.css', '.png', '.ico', '.svg']);
+const allowed = new Set(['.html', '.js', '.css', '.png', '.ico', '.svg', '.woff2']);
 async function check(directory) {
   for (const name of await readdir(directory)) {
     if (name.startsWith('.')) throw new Error(`Hidden public file: ${name}`);
