@@ -39,7 +39,7 @@ export function CompletionDialog({
       <p className="completion-kicker">P&amp;KU 群聊集萃 · 第 {edition} 期</p>
       <Dialog.Title render={<h2 />}>恭喜完成！</Dialog.Title>
       <div className="completion-art" role="img" aria-label="举着 100 分牌微笑的红发角色彩色字符画">
-        <CompletionArtwork />
+        <CompletionArtwork play={open && !hasMorePuzzles} />
       </div>
       <p className="completion-score">
         正篇 {progress.main.score} / {progress.main.total} 分 · DLC {progress.dlc.score} /{' '}
