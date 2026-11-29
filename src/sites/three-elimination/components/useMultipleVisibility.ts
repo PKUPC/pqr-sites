@@ -9,7 +9,11 @@ function refreshHiddenMultiples() {
   const highlight = new Highlight();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    if (node.parentElement?.closest('script, style, textarea, select, svg, .completion-art')) {
+    if (
+      node.parentElement?.closest(
+        'script, style, textarea, select, svg, .completion-art, [data-question-hidden]',
+      )
+    ) {
       continue;
     }
     for (const { start, end, multiple } of numberRuns(node.data)) {
@@ -152,7 +156,12 @@ export function useMultipleVisibility() {
     // Print pagination can move puzzle text to new pages before capture.
     window.addEventListener('beforeprint', refresh);
     const observer = new MutationObserver(refresh);
-    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributeFilter: ['data-question-hidden'],
+    });
     return () => {
       pendingReveal = undefined;
       cancelPendingClick();

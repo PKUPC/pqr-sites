@@ -23,6 +23,15 @@ for (const width of [1280, 390]) {
       await page.goto('/three-elimination/');
       await page.evaluate(() => document.fonts.ready);
       if (solved) await page.getByRole('button', { name: '关闭' }).click();
+      await expect(page.locator('.problem .question-text')).toHaveText(
+        puzzles.map((puzzle) => (solved ? puzzle.originalQuestion : puzzle.question)),
+        { useInnerText: true },
+      );
+      expect(
+        await page
+          .locator('.problem:has(.proof)')
+          .evaluateAll((cards) => cards.map((card) => Number(card.getAttribute('data-puzzle-id')))),
+      ).toEqual(solved ? puzzles.filter((puzzle) => puzzle.explanation).map(({ id }) => id) : []);
       const pageEntry = page.getByRole('textbox', { name: '页码' });
       await pageEntry.fill('3');
       await pageEntry.press('Enter');

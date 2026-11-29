@@ -5,37 +5,46 @@ import { settleMotion } from './motion-utils';
 const path = '/three-elimination/';
 
 for (const width of [1280, 390]) {
-  test(`fifth edition motion: proofs interpolate and rapid toggles settle at ${width}px`, async ({
-    page,
-  }) => {
+  test(`fifth edition motion: text opens a gap, then fills it at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const card = page.locator('[data-puzzle-id="1"]');
+    const card = page.locator('[data-puzzle-id="6"]');
     const input = card.locator('input');
-    await input.fill('金蝉遭贬');
+    await input.fill('法语');
     await input.scrollIntoViewIfNeeded();
-    const heights = await card.evaluate(
-      (element) =>
-        new Promise<number[]>((resolve) => {
-          const samples: number[] = [];
-          let start: number | undefined;
-          element.querySelector('form')!.requestSubmit();
-          const sample = (now: number) => {
-            start ??= now;
-            const panel = element.querySelector('.proof-reveal');
-            samples.push(panel?.getBoundingClientRect().height ?? 0);
-            if (now - start < 480) requestAnimationFrame(sample);
-            else resolve(samples);
-          };
-          requestAnimationFrame(sample);
-        }),
-    );
-    const finalHeight = heights.at(-1)!;
-    expect(finalHeight).toBeGreaterThan(0);
-    expect(heights.some((height) => height > 1 && height < finalHeight - 1)).toBeTruthy();
+    const { first, middle, last } = await card.evaluate(async (element) => {
+      const restored = element.querySelector('.question-change')!;
+      const following = document.createRange();
+      following.setStart(restored.nextSibling!, 0);
+      following.setEnd(restored.nextSibling!, 1);
+      const read = () => ({
+        x: following.getBoundingClientRect().x,
+        opacity: Number(getComputedStyle(restored).opacity),
+      });
+      const first = read();
+      const transitions = await new Promise<Animation[]>((resolve) => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve(restored.getAnimations());
+        });
+        observer.observe(restored, { attributeFilter: ['data-question-hidden'] });
+        element.querySelector('form')!.requestSubmit();
+      });
+      for (const transition of transitions) {
+        transition.pause();
+        transition.currentTime = 80;
+      }
+      const middle = read();
+      transitions.forEach((transition) => transition.finish());
+      return { first, middle, last: read() };
+    });
+    expect(middle.x).toBeGreaterThan(first.x + 1);
+    expect(middle.x).toBeLessThan(last.x - 1);
+    expect(middle.opacity).toBe(0);
+    expect(last.opacity).toBe(1);
     const body = card.locator('.proof-body');
     const toggle = card.locator('.question-proof-toggle');
     await toggle.evaluate(async (element) => {
@@ -49,7 +58,7 @@ for (const width of [1280, 390]) {
     await toggle.click();
     await settleMotion(card);
     await expect(body).toBeVisible();
-    await expect(input).toHaveValue('金蝉遭贬');
+    await expect(input).toHaveValue('法语');
     await expect(toggle).toBeFocused();
     const scrollPosition = await page
       .locator('.reader-viewport')
@@ -102,7 +111,9 @@ test('fifth edition motion: feedback expires and repeated attempts restart its t
     await expect(card.locator('.feedback')).toBeEmpty();
     await expect(input).toHaveValue(value);
   }
-  await expect(card.locator('.proof-body')).toBeVisible();
+  await expect(card.locator('.question-text')).toHaveText('九九八十一难的第一难是什么？', {
+    useInnerText: true,
+  });
   await expect(card.locator('.submit')).toHaveText('核对');
   await input.press('Enter');
   await page.clock.runFor(1100);
@@ -156,7 +167,7 @@ test('fifth edition motion: narrow tools and zoom animate without losing the pag
   await expect(pageNumber).toHaveValue('2');
 });
 
-test('fifth edition motion: final proof settles before the completion waiting interval', async ({
+test('fifth edition motion: restored text settles before the completion waiting interval', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -173,6 +184,15 @@ test('fifth edition motion: final proof settles before the completion waiting in
   await expect(page.locator('h1')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => {
+    document.addEventListener('transitionend', (event) => {
+      if (
+        event.propertyName === 'opacity' &&
+        event.target instanceof Element &&
+        event.target.matches('[data-puzzle-id="1"] .question-change')
+      ) {
+        document.documentElement.dataset.motionRestoredAt = String(performance.now());
+      }
+    });
     const observer = new MutationObserver(() => {
       if (!document.querySelector('.completion-card')) return;
       document.documentElement.dataset.motionDialogAt = String(performance.now());
@@ -184,13 +204,15 @@ test('fifth edition motion: final proof settles before the completion waiting in
   const input = card.locator('input');
   await input.fill('金蝉遭贬');
   await input.press('Enter');
-  const settledAt = await settleMotion(card);
-  await expect(card.locator('.proof-body')).toBeVisible();
+  await expect(card.locator('.question-text')).toHaveText('九九八十一难的第一难是什么？', {
+    useInnerText: true,
+  });
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeHidden();
   await expect(dialog).toBeVisible();
+  const restoredAt = Number(await page.locator('html').getAttribute('data-motion-restored-at'));
   const openedAt = Number(await page.locator('html').getAttribute('data-motion-dialog-at'));
-  expect(openedAt - settledAt).toBeGreaterThanOrEqual(590);
+  expect(restoredAt).toBeGreaterThan(0);
+  expect(openedAt - restoredAt).toBeGreaterThanOrEqual(590);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(input).toBeFocused();

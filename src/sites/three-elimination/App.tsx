@@ -171,7 +171,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
                 <p>
                   下面是正篇部分，共 {mainCount} 题，满分 {progress.main.total} 分，已获得{' '}
                   {progress.main.score}{' '}
-                  分。请在各题「解.」处输入答案，按回车或点击「核对」提交；答对后将自动展开完整原问句与解析，点击题面可收起或展开。
+                  分。请在各题「解.」处输入答案，按回车或点击「核对」提交。答对后会还原题面。有解析的题会自动展开解析。点击题面可收起或展开。
                 </p>
               </div>
               <div className="problem-controls">

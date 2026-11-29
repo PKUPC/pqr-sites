@@ -418,6 +418,13 @@ a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.question-change[data-question-hidden] {
+  visibility: hidden;
+  font-size: 0;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
 .answer-form {
   display: flex;
   align-items: center;
@@ -608,11 +615,8 @@ a {
   position: relative;
   padding-right: 1.75em;
 }
-.proof-content > :last-of-type {
-  margin-bottom: 0;
-}
 .explanation {
-  margin-top: 8px;
+  margin: 0;
   text-align: justify;
 }
 .qed {

@@ -291,7 +291,6 @@
     "answers": "正八面体",
     "author": "真桐绯梨华",
     "difficulty": 4,
-    "explanation": "一共只有五种正多面体。",
     "dlc": true
   },
   {
@@ -311,7 +310,6 @@
     "answers": ["12", "十二", "一打"],
     "author": "东风咕早苗",
     "difficulty": 4,
-    "explanation": "dozen 是 12。",
     "dlc": true
   },
   {

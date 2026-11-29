@@ -52,6 +52,26 @@
 .problem-question[data-proof-toggle] {
   transition: background-color var(--motion-fast) ease-out;
 }
+.question-change {
+  --question-slide: 220ms;
+  transition:
+    visibility 0s,
+    font-size var(--question-slide) var(--motion-ease),
+    opacity 100ms ease-out var(--question-slide);
+}
+.question-change[data-question-hidden] {
+  transition-delay: var(--question-slide), 0ms, 0ms;
+  transition-duration: 0s, var(--question-slide), 80ms;
+}
+.question-restored-board,
+.question-restored-cell {
+  animation: question-content-appear var(--motion-reveal) var(--motion-ease);
+}
+@keyframes question-content-appear {
+  from {
+    opacity: 0;
+  }
+}
 .feedback-message {
   transition:
     background-color var(--motion-state) ease-out,

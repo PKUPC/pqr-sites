@@ -24,12 +24,15 @@ export function PuzzleCard({
   const animation = useRef<Animation | undefined>(undefined);
   const attemptNumber = useRef(0);
   const [attempt, setAttempt] = useState<{ result: AnswerResult; number: number } | null>(null);
-  const [proofOpen, setProofOpen] = useState(true);
+  const [originalOpen, setOriginalOpen] = useState(true);
   const [editing, setEditing] = useState(false);
   const [feedbackVisible, setFeedbackVisible] = useState(false);
   const [correctAttempt, setCorrectAttempt] = useState(0);
-  const hasProof = Boolean(puzzle.originalQuestion || puzzle.explanation);
-  const canToggleProof = solved && hasProof;
+  const explanation = puzzle.explanation;
+  const canToggleOriginal =
+    solved &&
+    Boolean(puzzle.originalQuestion || puzzle.originalBoard || puzzle.originalRebus || explanation);
+  const showOriginal = canToggleOriginal && originalOpen;
   useEffect(() => () => animation.current?.cancel(), []);
   const dismissFeedback = useCallback((number: number) => {
     if (attemptNumber.current === number) setFeedbackVisible(false);
@@ -43,7 +46,9 @@ export function PuzzleCard({
     const present = async () => {
       while (!cancelled) {
         const pending = Array.from(
-          card.current?.querySelectorAll<HTMLElement>('.motion-panel, .answer-form') ?? [],
+          card.current?.querySelectorAll<HTMLElement>(
+            '.motion-panel, .answer-form, .question-change, .question-restored-board, .question-restored-cell',
+          ) ?? [],
         )
           .flatMap((element) => element.getAnimations())
           .filter((item) => item.playState === 'running' || item.pending);
@@ -53,7 +58,7 @@ export function PuzzleCard({
       if (cancelled) return;
       finishedFrame = requestAnimationFrame(() => {
         const target =
-          card.current?.querySelector<HTMLElement>('.proof-heading') ??
+          card.current?.querySelector<HTMLElement>('.proof-reveal:not([hidden]) .proof-heading') ??
           card.current?.querySelector<HTMLElement>('.feedback');
         if (target) onFeedbackPresented(puzzle.id, target);
       });
@@ -76,7 +81,7 @@ export function PuzzleCard({
     setFeedbackVisible(true);
     if (result === 'correct') {
       setCorrectAttempt(attemptNumber.current);
-      setProofOpen(true);
+      setOriginalOpen(true);
       setEditing(false);
     }
     card.current?.querySelector('input')?.focus({ preventScroll: true });
@@ -134,8 +139,7 @@ export function PuzzleCard({
             ref={(element) => {
               card.current = element;
             }}
-            open={canToggleProof && proofOpen}
-            onOpenChange={setProofOpen}
+            open={showOriginal}
             className={`problem${solved ? ' solved' : ''}`}
             hidden={hidden}
             data-puzzle-id={puzzle.id}
@@ -145,9 +149,9 @@ export function PuzzleCard({
             <div
               className="problem-question"
               id={`question-${puzzle.id}`}
-              data-proof-toggle={canToggleProof ? '' : undefined}
+              data-proof-toggle={canToggleOriginal ? '' : undefined}
               onClick={
-                canToggleProof
+                canToggleOriginal
                   ? (event) => {
                       if (event.target instanceof Element && event.target.closest('button')) return;
                       if (window.getSelection()?.isCollapsed === false) return;
@@ -155,7 +159,6 @@ export function PuzzleCard({
                         event.currentTarget.querySelector<HTMLButtonElement>(
                           '.question-proof-toggle',
                         );
-                      trigger?.focus({ preventScroll: true });
                       trigger?.click();
                     }
                   : undefined
@@ -163,16 +166,24 @@ export function PuzzleCard({
             >
               <Question
                 puzzle={puzzle}
+                original={showOriginal}
                 heading={
                   <h3 className="problem-heading" id={`problem-${puzzle.id}`}>
                     <span className="problem-number">
-                      {canToggleProof ? (
-                        <Collapsible.Trigger
+                      {canToggleOriginal ? (
+                        <button
+                          type="button"
                           className="question-proof-toggle"
-                          title={`点击题面${proofOpen ? '收起' : '展开'}解析`}
+                          aria-expanded={showOriginal}
+                          aria-controls={`question-${puzzle.id}${explanation ? ` proof-${puzzle.id}` : ''}`}
+                          title={showOriginal ? '切回三消题面' : '还原原题'}
+                          onClick={(event) => {
+                            event.currentTarget.focus({ preventScroll: true });
+                            setOriginalOpen((open) => !open);
+                          }}
                         >
                           题 {index + 1}.
-                        </Collapsible.Trigger>
+                        </button>
                       ) : (
                         <>题 {index + 1}.</>
                       )}
@@ -246,7 +257,7 @@ export function PuzzleCard({
                 </span>
               </>
             )}
-            {canToggleProof && (
+            {solved && explanation && (
               <Collapsible.Panel
                 className="motion-panel proof-reveal"
                 id={`proof-${puzzle.id}`}
@@ -258,12 +269,9 @@ export function PuzzleCard({
                   </div>
                   <div className="proof-body">
                     <div className="proof-content">
-                      {puzzle.originalQuestion && <Question puzzle={puzzle} original />}
-                      {puzzle.explanation && (
-                        <p className="explanation">
-                          <NumberText>{puzzle.explanation}</NumberText>
-                        </p>
-                      )}
+                      <p className="explanation">
+                        <NumberText>{explanation}</NumberText>
+                      </p>
                       <span className="qed" aria-label="证毕">
                         □
                       </span>

@@ -168,11 +168,13 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
     ],
   ] as const) {
     const card = page.locator(`[data-puzzle-id="${id}"]`);
-    await expect(card.locator('.problem-question .question-text')).toHaveText(question);
+    const questionText = card.locator('.question-text');
+    await expect(questionText).toHaveText(question, { useInnerText: true });
     await expect(card.locator('.problem-attribution')).toHaveText(`（${author}，${points}分）`);
     await card.locator('input').fill(answer);
     await card.locator('input').press('Enter');
-    await expect(card.locator('.proof .question-text')).toHaveText(original);
+    await expect(questionText).toHaveText(original, { useInnerText: true });
+    await expect(card.locator('.proof')).toHaveCount(0);
   }
   for (const [id, answer] of [
     [1, '金蝉遭贬'],
@@ -234,7 +236,7 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   await page.getByLabel('缩放', { exact: true }).selectOption('fit');
 });
 
-for (const lastId of [1, 28]) {
+for (const lastId of [6, 28]) {
   test(`fifth edition: final question ${lastId} is presented before delayed completion`, async ({
     page,
   }) => {
@@ -259,8 +261,10 @@ for (const lastId of [1, 28]) {
     await input.press('Enter');
     await page.clock.runFor(100);
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-    await expect(card.locator('.proof-body')).toBeVisible();
-    const target = card.locator('.proof-heading');
+    await expect(card.locator('.question-text')).toHaveText(puzzle.originalQuestion, {
+      useInnerText: true,
+    });
+    const target = card.locator(puzzle.explanation ? '.proof-heading' : '.feedback');
     const targetBox = (await target.boundingBox())!;
     const viewportBox = (await page.locator('.reader-viewport').boundingBox())!;
     expect(targetBox.y).toBeGreaterThanOrEqual(viewportBox.y - 1);
@@ -309,9 +313,8 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
       cards.map((card) => Number(card.getAttribute('data-puzzle-id'))),
     ),
   ).toEqual(dlcPuzzles.map((puzzle) => puzzle.id));
-  await expect(card.locator('.problem-question .question-text')).toHaveText(
-    '小行星B是哪一位虚构角色的家？',
-  );
+  const question = card.locator('.question-text');
+  await expect(question).toHaveText('小行星B是哪一位虚构角色的家？', { useInnerText: true });
   await expect(card.locator('.problem-attribution')).toHaveText('（DOxide，2分）');
   await expect(page.locator('.header-progress')).toContainText(`0 / ${mainTotal}`);
   const input = card.locator('input');
@@ -321,7 +324,8 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
   await input.fill('小王子');
   await input.press('Enter');
   await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-  await expect(card.locator('.proof-body')).toContainText('B612');
+  await expect(question).toHaveText('小行星B612是哪一位虚构角色的家？', { useInnerText: true });
+  await expect(card.locator('.proof')).toHaveCount(0);
   await input.fill(' 小王子 ');
   await input.press('Enter');
   await expect(page.locator('.header-progress')).toContainText('2 / 41');
@@ -334,7 +338,7 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
   await page.locator('#author-filter').selectOption('');
   await expect(card).toHaveClass(/solved/);
   await page.locator('#author-filter').selectOption('flowers@Abyssal Puzzle');
-  const rebus = dlcCards.filter({ has: page.getByRole('table', { name: '题目字谜' }) });
+  const rebus = dlcCards.filter({ has: page.getByRole('table') });
   await expect(rebus.getByRole('table', { name: '题目字谜' })).not.toContainText('369');
   await rebus.locator('input').fill('落');
   await rebus.locator('input').press('Enter');
@@ -541,7 +545,9 @@ test('fifth edition: static entry, metadata, assets and home link', async ({ bro
   }
 });
 
-test('fifth edition: solution feedback, proof, persistence, filter and sort', async ({ page }) => {
+test('fifth edition: solution feedback, original question, persistence, filter and sort', async ({
+  page,
+}) => {
   await page.goto(path);
   const card = page.locator('[data-puzzle-id="1"]');
   const input = card.locator('input');
@@ -555,7 +561,10 @@ test('fifth edition: solution feedback, proof, persistence, filter and sort', as
   await expect(input).toBeFocused();
   await expect(card.locator('.feedback-title')).toHaveText('解答错误，请重试');
   await expect(card).toHaveAttribute('data-feedback', 'incorrect');
-  await expect(card.locator('.problem-question .question-text')).toHaveText('难的第一难是什么？');
+  const question = card.locator('.question-text');
+  const masked = '难的第一难是什么？';
+  const original = '九九八十一难的第一难是什么？';
+  await expect(question).toHaveText(masked, { useInnerText: true });
   await input.fill('金蝉遭贬');
   await expect(card.locator('.feedback')).toBeEmpty();
   await expect(input).toHaveAttribute('aria-invalid', 'false');
@@ -564,13 +573,13 @@ test('fifth edition: solution feedback, proof, persistence, filter and sort', as
   await expect(card).toHaveAttribute('data-feedback', 'correct');
   await expect(input).toHaveValue('金蝉遭贬');
   await expect(input).toBeEditable();
-  await expect(card.locator('.proof .question-text')).toHaveText('九九八十一难的第一难是什么？');
-  await expect(card.getByLabel('证毕', { exact: true })).toBeVisible();
+  await expect(question).toHaveText(original, { useInnerText: true });
+  await expect(card.locator('.proof')).toHaveCount(0);
   await card.locator('.question-proof-toggle').focus();
   await page.keyboard.press('Space');
-  await expect(card.locator('.proof-body')).toBeHidden();
+  await expect(question).toHaveText(masked, { useInnerText: true });
   await page.keyboard.press('Enter');
-  await expect(card.locator('.proof-body')).toBeVisible();
+  await expect(question).toHaveText(original, { useInnerText: true });
   await input.fill('金蝉子遭贬');
   await input.press('Enter');
   await expect(input).toHaveValue('金蝉子遭贬');
@@ -581,6 +590,7 @@ test('fifth edition: solution feedback, proof, persistence, filter and sort', as
   await page.reload();
   await expect(page.locator('.header-progress')).toContainText('5 / 80');
   await expect(card).toHaveClass(/solved/);
+  await expect(question).toHaveText(original, { useInnerText: true });
   await expect(input).toHaveValue('金蝉遭贬');
   await expect(input).toBeEditable();
   await expect(card.locator('.feedback')).toBeEmpty();
@@ -620,7 +630,7 @@ test('fifth edition: whole number rows disappear and spatial originals restore a
   ]);
   await rebus.locator('input').fill('落');
   await rebus.locator('input').press('Enter');
-  expect(await rebus.locator('.proof td').allTextContents()).toEqual([
+  expect(await rebus.locator('.problem-question td').allTextContents()).toEqual([
     '151',
     '10',
     '369',
@@ -628,6 +638,9 @@ test('fifth edition: whole number rows disappear and spatial originals restore a
     '708',
     '？',
   ]);
+  await rebus.locator('.question-proof-toggle').press('Space');
+  await expect(rebus.getByRole('table', { name: '题目字谜' })).not.toContainText('369');
+  await expect(rebus.locator('.proof-body')).toBeHidden();
   await expect(rebus.locator('.source-note')).toHaveText('原题来自《哈基谜》');
 });
 
@@ -642,8 +655,8 @@ for (const width of [1280, 390, 320]) {
     await expect(page.locator('h1')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.getByRole('button', { name: '下一页' }).click();
-    const card = page.locator('[data-puzzle-id="1"]');
-    const input = card.getByRole('textbox', { name: '第 2 题的解答' });
+    const card = page.locator('[data-puzzle-id="6"]');
+    const input = card.getByRole('textbox', { name: '第 7 题的解答' });
     const button = card.locator('.submit');
     await expect(button).toHaveText('核对');
     const normalButton = (await button.boundingBox())!;
@@ -712,14 +725,14 @@ for (const width of [1280, 390, 320]) {
         path: `.agents/local/three-elimination-${testInfo.project.name}-verdict-wrong-card.png`,
       });
     await page.clock.resume();
-    await input.fill('金蝉遭贬');
+    await input.fill('法语');
     await expect(button).toHaveText('核对');
     await expect(card.locator('.feedback')).toBeEmpty();
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     await input.press('Enter');
     await page.clock.runFor(100);
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-    await expect(input).toHaveValue('金蝉遭贬');
+    await expect(input).toHaveValue('法语');
     await expect(input).toBeEditable();
     await expect(card.locator('.proof-body')).toBeVisible();
     await expect(card.getByRole('heading', { name: '解析.' })).toBeVisible();
@@ -784,27 +797,27 @@ for (const width of [1280, 390, 320]) {
     await input.fill('错误答案');
     await expect(card.locator('.feedback')).toBeEmpty();
     await expect(button).toHaveText('核对');
-    await expect(page.locator('.header-progress')).toContainText('2 / 80');
+    await expect(page.locator('.header-progress')).toContainText('3 / 80');
     await input.press('Enter');
     await expect(card.locator('.feedback-title')).toHaveText('解答错误，请重试');
-    await expect(page.locator('.header-progress')).toContainText('2 / 80');
+    await expect(page.locator('.header-progress')).toContainText('3 / 80');
     await expect(card.locator('.proof-body')).toBeHidden();
-    await input.fill('金蝉子遭贬');
+    await input.fill(' 法语 ');
     await input.press('Enter');
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-    await expect(input).toHaveValue('金蝉子遭贬');
+    await expect(input).toHaveValue(' 法语 ');
     await input.press('Enter');
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
     await expect(card.locator('.proof-body')).toBeVisible();
     await expect(card.locator('.question-proof-toggle')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.header-progress')).toContainText('2 / 80');
+    await expect(page.locator('.header-progress')).toContainText('3 / 80');
     await input.fill('');
     await input.press('Enter');
     await expect(card.locator('.feedback-title')).toHaveText('请输入解答');
     await expect(button).toHaveText('核对');
     await expect(input).toHaveValue('');
     await expect(card.locator('.proof-body')).toBeVisible();
-    await expect(page.locator('.header-progress')).toContainText('2 / 80');
+    await expect(page.locator('.header-progress')).toContainText('3 / 80');
     const viewport = page.locator('.reader-viewport');
     expect(
       await viewport.evaluate((element) => element.scrollWidth <= element.clientWidth),
