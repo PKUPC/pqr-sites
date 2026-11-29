@@ -523,8 +523,6 @@ main {
 }
 
 .tag {
-  display: inline-flex;
-  align-items: center;
   min-height: 29px;
   padding: 2px 9px;
   border: 1px solid var(--edge);
@@ -535,7 +533,7 @@ main {
   font-weight: var(--weight-semibold);
 }
 
-button.tag:hover,
+.tag:hover,
 .tag[aria-expanded='true'] {
   border-color: var(--accent);
 }
