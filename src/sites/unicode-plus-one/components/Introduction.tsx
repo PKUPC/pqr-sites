@@ -26,7 +26,7 @@ export function Introduction() {
             </div>
             <div>
               <dt>谜题制作</dt>
-              <dd>proton, CALS, Winfrid, ClashのRPC, 琳奈, H2O</dd>
+              <dd>proton, CALS, Winfrid</dd>
             </div>
             <div>
               <dt>网站</dt>

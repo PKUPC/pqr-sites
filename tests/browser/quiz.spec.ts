@@ -116,15 +116,17 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await expect(page.locator('.dlc-section')).toBeHidden();
 });
 
-test('unicode: DLC filter and H2 suit decode on a narrow screen', async ({ page }) => {
+test('unicode: DLC markers and H2 suit decode on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto('/unicode-plus-one/');
+  await expect(page.getByText('proton, CALS, Winfrid', { exact: true })).toBeVisible();
   await page.locator('#author-filter').selectOption('ClashのRPC');
 
   const dlc = page.getByRole('region', { name: 'DLC' });
   await expect(dlc.locator('.card:visible')).toHaveCount(5);
+  await expect(dlc.locator('.tag')).toHaveText(['X2', 'H2']);
+  await expect(dlc.getByRole('button', { name: /^[XH]2$/ })).toHaveCount(0);
   const h2 = dlc.locator('[data-puzzle-id="29"]');
-  await expect(h2.getByRole('button', { name: 'H2', exact: true })).toBeVisible();
   await expect(h2.locator('.question-encoded')).toContainText('🍏。🩹。♧。📖。🆒');
   await h2.locator('input').fill('红色');
   await h2.locator('input').press('Enter');
