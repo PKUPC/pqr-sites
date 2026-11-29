@@ -349,6 +349,16 @@ main {
   gap: 19px 17px;
 }
 
+.dlc-section {
+  margin-top: 24px;
+}
+
+.dlc-section > h2 {
+  margin: 0 0 12px;
+  color: var(--accent-dark);
+  font-size: 1.125rem;
+}
+
 .card {
   position: relative;
   isolation: isolate;

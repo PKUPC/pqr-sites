@@ -16,6 +16,8 @@ export function App({ puzzles }: { puzzles: UnicodePuzzle[] }) {
   const completion = useCompletion({ storageId: site.id, complete: quiz.complete, preview });
   const shell = useRef<HTMLDivElement>(null);
   const replayButton = useRef<HTMLButtonElement>(null);
+  const main = quiz.items.filter(({ puzzle }) => !puzzle.dlc);
+  const dlc = quiz.items.filter(({ puzzle }) => puzzle.dlc);
   return (
     <FloatingNotes>
       <a href="#puzzles" className="skip-link">
@@ -109,10 +111,22 @@ export function App({ puzzles }: { puzzles: UnicodePuzzle[] }) {
             </div>
           </div>
           <div className="grid" id="puzzles" tabIndex={-1}>
-            {quiz.items.map((item) => (
+            {main.map((item) => (
               <PuzzleCard key={item.puzzle.id} {...item} onSolve={quiz.solve} />
             ))}
           </div>
+          <section
+            className="dlc-section"
+            aria-labelledby="dlc-title"
+            hidden={!dlc.some((item) => !item.hidden)}
+          >
+            <h2 id="dlc-title">DLC</h2>
+            <div className="grid" id="dlc-puzzles">
+              {dlc.map((item) => (
+                <PuzzleCard key={item.puzzle.id} {...item} onSolve={quiz.solve} />
+              ))}
+            </div>
+          </section>
           <p className="archive-navigation">
             <a href="/">← 返回 PQR 存档首页</a>
           </p>

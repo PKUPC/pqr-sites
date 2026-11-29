@@ -58,8 +58,9 @@ describe('source data and build-time Unicode processing', () => {
     expect(() => validatePuzzles(abbreviations)).not.toThrow();
     expect(() => validatePuzzles(unicode)).not.toThrow();
     expect(abbreviations).toHaveLength(91);
-    expect(unicode).toHaveLength(20);
-    expect(new Set(unicode.map((puzzle) => puzzle.author)).size).toBe(3);
+    expect(unicode.filter((puzzle) => !puzzle.dlc)).toHaveLength(20);
+    expect(unicode.filter((puzzle) => puzzle.dlc)).toHaveLength(9);
+    expect(new Set(unicode.map((puzzle) => puzzle.author)).size).toBe(6);
   });
   it('rejects duplicate IDs and empty answer lists', () => {
     expect(() =>

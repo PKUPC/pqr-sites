@@ -92,8 +92,9 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   page,
 }) => {
   await page.goto('/unicode-plus-one/');
-  await expect(page.locator('.card')).toHaveCount(20);
-  await expect(page.locator('#author-filter option')).toHaveCount(4);
+  await expect(page.locator('#puzzles .card')).toHaveCount(20);
+  await expect(page.getByRole('region', { name: 'DLC' }).locator('.card')).toHaveCount(9);
+  await expect(page.locator('#author-filter option')).toHaveCount(7);
   const card = page.locator('[data-puzzle-id="1"]');
   await expect(card.getByRole('img', { name: '难度 2/5' })).toBeVisible();
   await card.locator('input').fill('数九歌');
@@ -112,6 +113,24 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
   await page.locator('#author-filter').selectOption('CALS');
   await expect(page.locator('.card:visible')).toHaveCount(2);
+  await expect(page.locator('.dlc-section')).toBeHidden();
+});
+
+test('unicode: DLC filter and H2 suit decode on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/unicode-plus-one/');
+  await page.locator('#author-filter').selectOption('ClashのRPC');
+
+  const dlc = page.getByRole('region', { name: 'DLC' });
+  await expect(dlc.locator('.card:visible')).toHaveCount(5);
+  const h2 = dlc.locator('[data-puzzle-id="29"]');
+  await expect(h2.getByRole('button', { name: 'H2', exact: true })).toBeVisible();
+  await expect(h2.locator('.question-encoded')).toContainText('🍏。🩹。♧。📖。🆒');
+  await h2.locator('input').fill('红色');
+  await h2.locator('input').press('Enter');
+  const toggle = h2.locator('.question-toggle');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAccessibleName('🍎、🩸、♦、📕、🆑：这几个Emoji的共同点是什么？');
 });
 
 for (const slug of ['missing-abbreviations', 'unicode-plus-one']) {
@@ -234,19 +253,21 @@ for (const slug of ['missing-abbreviations', 'unicode-plus-one']) {
   });
 }
 
-test('complete all 20 unicode answers and restore final focus and progress', async ({ page }) => {
+test('complete the unicode main and DLC questions and restore final focus and progress', async ({
+  page,
+}) => {
   await page.goto('/unicode-plus-one/');
   for (const puzzle of unicode) {
     const input = page.locator(`#answer-${puzzle.id}`);
     await input.fill([puzzle.answers].flat()[0]);
     await input.press('Enter');
   }
-  await expect(page.locator('progress')).toHaveJSProperty('value', 20);
+  await expect(page.locator('progress')).toHaveJSProperty('value', unicode.length);
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#answer-20')).toBeFocused();
+  await expect(page.locator(`#answer-${unicode.at(-1)!.id}`)).toBeFocused();
   await page.reload();
-  await expect(page.locator('progress')).toHaveJSProperty('value', 20);
+  await expect(page.locator('progress')).toHaveJSProperty('value', unicode.length);
   await expect(page.getByRole('dialog')).not.toBeVisible();
   const replay = page.getByRole('button', { name: '查看通关界面' });
   await replay.click();
