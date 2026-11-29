@@ -6,6 +6,7 @@ import { CompletionArtwork } from './CompletionArtwork';
 export function CompletionDialog({
   open,
   allComplete,
+  hasMorePuzzles,
   title,
   edition,
   progress,
@@ -14,6 +15,7 @@ export function CompletionDialog({
 }: {
   open: boolean;
   allComplete: boolean;
+  hasMorePuzzles: boolean;
   title: string;
   edition: number;
   progress: QuizProgress;
@@ -43,15 +45,16 @@ export function CompletionDialog({
         正篇 {progress.main.score} / {progress.main.total} 分 · DLC {progress.dlc.score} /{' '}
         {progress.dlc.total} 分
       </p>
-      <Dialog.Description className="completion-description">
-        你已经解出<span className="inline-title">《{title}》</span>的
-        {allComplete ? (
-          <span className="inline-title">全部题目。</span>
-        ) : (
-          <>
-            <span className="inline-title">全部正篇，</span>欢迎继续挑战 DLC。
-          </>
-        )}
+      <Dialog.Description
+        className={`completion-description${hasMorePuzzles ? ' completion-description-main' : ''}`}
+      >
+        <span>
+          你已经解出<span className="inline-title">《{title}》</span>的
+          <span className="inline-title">
+            {allComplete ? '全部题目。' : `全部正篇${hasMorePuzzles ? '，' : '。'}`}
+          </span>
+        </span>
+        {hasMorePuzzles && <span>欢迎继续挑战 DLC。</span>}
       </Dialog.Description>
     </Dialog>
   );

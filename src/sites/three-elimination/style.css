@@ -732,6 +732,17 @@ a {
 .completion-description {
   text-wrap: balance;
 }
+.completion-description-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (max-width: 360px) {
+  .completion-card > .completion-description-main {
+    margin-inline: -12px;
+    font-size: clamp(0.75rem, 4.2vw, var(--text-sub));
+  }
+}
 .completion-dismiss {
   position: absolute;
   right: 10px;

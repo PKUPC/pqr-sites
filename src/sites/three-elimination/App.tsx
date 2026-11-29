@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useQuiz } from '../../hooks/useQuiz';
 import { CompletionDialog } from './components/CompletionDialog';
 import { DocumentReader } from './components/DocumentReader';
@@ -6,12 +6,11 @@ import { Introduction } from './components/Introduction';
 import { PuzzleCard } from './components/PuzzleCard';
 import { PuzzlePage, usePuzzlePagination } from './components/PuzzlePagination';
 import { ScoreSummary } from './components/ScoreSummary';
+import { useCompletionMilestones } from './components/useCompletionMilestones';
 import { usePrintLayout } from './components/usePrintLayout';
 import { useMultipleVisibility } from './components/useMultipleVisibility';
 import type { QuizProgress, ThreeEliminationPuzzle } from './types';
 import { getAuthors, site } from './site';
-
-const completionSeenKey = `pqr:${site.id}:completion-seen:v1`;
 
 export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';
@@ -32,70 +31,29 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
   );
   const mainComplete = puzzles.every((puzzle) => puzzle.dlc || quiz.solved.has(puzzle.id));
   const canOpenCompletion = mainComplete || preview;
-  const [completionSeen] = useState(() => {
-    try {
-      return localStorage.getItem(completionSeenKey) === '1';
-    } catch {
-      return false;
-    }
+  const completion = useCompletionMilestones({
+    preview,
+    mainComplete,
+    allComplete: quiz.complete,
   });
-  const [dialogOpen, setDialogOpen] = useState(preview || (quiz.complete && !completionSeen));
-  useEffect(() => {
-    if (!dialogOpen || !quiz.complete || preview) return;
-    try {
-      localStorage.setItem(completionSeenKey, '1');
-    } catch {
-      // The dialog remains available when browser storage is unavailable.
-    }
-  }, [dialogOpen, quiz.complete, preview]);
-  const pendingCompletion = useRef<number | null>(null);
-  const completionInput = useRef<HTMLInputElement | null>(null);
-  const completionTrigger = useRef<HTMLElement | null>(null);
-  const completionFrame = useRef(0);
-  const completionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(completionFrame.current);
-      clearTimeout(completionTimer.current);
-    },
-    [],
-  );
 
   function solve(id: number, input: HTMLInputElement | null) {
-    if (
-      !preview &&
-      !completionSeen &&
-      !quiz.solved.has(id) &&
-      quiz.solved.size + 1 === quiz.total
-    ) {
-      pendingCompletion.current = id;
-      completionInput.current = input;
+    if (!quiz.solved.has(id)) {
+      const finishesMain =
+        !mainComplete &&
+        puzzles.every((puzzle) => puzzle.dlc || puzzle.id === id || quiz.solved.has(puzzle.id));
+      completion.queue(id, input, finishesMain, quiz.solved.size + 1 === quiz.total);
     }
     quiz.solve(id, input);
   }
 
-  const openCompletion = useCallback((trigger: HTMLElement) => {
-    completionTrigger.current = trigger;
-    setDialogOpen(true);
-  }, []);
-
-  const onFeedbackPresented = useCallback((id: number, target: HTMLElement) => {
-    if (pendingCompletion.current !== id) return;
-    pendingCompletion.current = null;
-    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
-    // Start the reading interval after the revealed feedback has painted in view.
-    completionFrame.current = requestAnimationFrame(() => {
-      completionTimer.current = setTimeout(() => {
-        completionTrigger.current = null;
-        setDialogOpen(true);
-      }, 600);
-    });
-  }, []);
   const items = quiz.items.map((item) => ({
     id: item.puzzle.id,
     dlc: item.puzzle.dlc,
     hidden: item.hidden,
-    content: <PuzzleCard {...item} onSolve={solve} onFeedbackPresented={onFeedbackPresented} />,
+    content: (
+      <PuzzleCard {...item} onSolve={solve} onFeedbackPresented={completion.onFeedbackPresented} />
+    ),
   }));
   const dlc = items.filter((item) => item.dlc);
   const mainCount = items.length - dlc.length;
@@ -131,7 +89,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
                     className="header-progress-trigger"
                     aria-label="查看通关弹窗"
                     title="点击查看通关弹窗"
-                    onClick={(event) => openCompletion(event.currentTarget)}
+                    onClick={(event) => completion.reopen(event.currentTarget)}
                   />
                 )}
                 <ScoreSummary progress={progress} variant="table" />
@@ -140,7 +98,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
                 <button
                   type="button"
                   className="completion-hint"
-                  onClick={(event) => openCompletion(event.currentTarget)}
+                  onClick={(event) => completion.reopen(event.currentTarget)}
                 >
                   ↑ 点这里查看通关页面！
                 </button>
@@ -247,15 +205,15 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
       {mainPagination.portals}
       {dlcPagination.portals}
       <CompletionDialog
-        open={dialogOpen}
-        allComplete={quiz.complete}
+        open={completion.open}
+        allComplete={completion.milestone === 'all'}
+        hasMorePuzzles={!quiz.complete}
         title={site.title}
         edition={site.edition}
         progress={progress}
-        onDismiss={() => setDialogOpen(false)}
+        onDismiss={completion.dismiss}
         returnFocus={() =>
-          completionTrigger.current ??
-          completionInput.current ??
+          completion.focusTarget.current ??
           quiz.returnFocus.current ??
           paper.current?.querySelector<HTMLInputElement>('.problem:not([hidden]) input') ??
           null
