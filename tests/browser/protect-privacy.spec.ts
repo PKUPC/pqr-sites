@@ -70,6 +70,7 @@ test('fixed difficulty, joint author filters, answers and progress work', async 
 test('solved questions start expanded and toggle without hover changes or reflow', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/protect-privacy/?preview=completion');
   await page.getByRole('button', { name: '关闭文件' }).click();
   for (const id of [1, 14, 15, 34]) {
@@ -78,22 +79,42 @@ test('solved questions start expanded and toggle without hover changes or reflow
     await expect(card).toHaveClass(/solved/);
     const before = (await card.boundingBox())!;
     const toggle = card.locator('.question-toggle');
+    await toggle.evaluate((element) => {
+      element.addEventListener('transitionrun', (event) => {
+        if ((event as TransitionEvent).propertyName === 'clip-path') {
+          element.setAttribute('data-animated-state', element.getAttribute('aria-pressed')!);
+        }
+      });
+    });
+    const expectPolarity = async (expanded: boolean) => {
+      const background = expanded ? 'rgb(247, 244, 233)' : 'rgb(117, 37, 41)';
+      const foreground = expanded ? 'rgb(25, 25, 23)' : 'rgb(247, 244, 233)';
+      for (const selector of ['.card-meta', '.submit']) {
+        await expect(card.locator(selector)).toHaveCSS('background-color', background);
+        await expect(card.locator(selector)).toHaveCSS('color', foreground);
+      }
+    };
     await expect(toggle).toHaveClass(/show-original/);
+    await expectPolarity(true);
     await expect(toggle).toHaveAttribute('aria-label', puzzle.original);
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await card.locator('.card-number').hover();
     await toggle.hover({ position: { x: 20, y: 20 } });
     await expect(toggle).toHaveClass(/show-original/);
-    await toggle.click();
+    await card.locator('.card-number').click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(toggle).not.toHaveClass(/show-original/);
+    await expectPolarity(false);
+    await expect(toggle).toHaveAttribute('data-animated-state', 'false');
     await expect(toggle).toHaveAttribute('aria-label', puzzle.question);
     await card.locator('.card-number').hover();
     await toggle.hover({ position: { x: 20, y: 20 } });
     await expect(toggle).not.toHaveClass(/show-original/);
-    await toggle.click();
+    await card.locator('.author').click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle).toHaveClass(/show-original/);
+    await expectPolarity(true);
+    await expect(toggle).toHaveAttribute('data-animated-state', 'true');
     await page.mouse.move(0, 0);
     await toggle.press('Enter');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -103,6 +124,7 @@ test('solved questions start expanded and toggle without hover changes or reflow
     expect(after.width).toBeCloseTo(before.width, 1);
     await toggle.press('Space');
     await expect(toggle).toHaveClass(/show-original/);
+    await expectPolarity(true);
   }
 });
 
@@ -166,8 +188,11 @@ test('solved answers become editable placeholders and repeated submissions prese
   await expect(page.locator('#feedback-2')).toHaveText('请先输入答案。');
   await expect(page.locator('progress')).toHaveJSProperty('value', 2);
   await card.locator('input').fill('错误答案');
+  await card.locator('input').click();
+  await expect(card.locator('.question-toggle')).toHaveClass(/show-original/);
   await card.locator('.submit').click();
   await expect(card.locator('.submit')).toHaveText('错误！');
+  await expect(card.locator('.question-toggle')).toHaveClass(/show-original/);
   await expect(card).toHaveClass(/solved/);
   await expect(page.locator('progress')).toHaveJSProperty('value', 2);
   await card.locator('input').fill('宮崎駿');
@@ -282,7 +307,7 @@ for (const width of [1280, 390, 320]) {
     );
     await card.evaluate((element) => element.scrollIntoView({ block: 'start' }));
     await page.evaluate(() => window.scrollBy(0, -16));
-    await card.locator('.card-number').click();
+    await page.mouse.click(4, 4);
     await page.screenshot({
       path: `.agents/local/protect-privacy-${testInfo.project.name}-consistent-${width}.png`,
     });
@@ -394,7 +419,7 @@ test('touch toggles question layers and the completion file', async ({ browser }
     await expect(question).toHaveClass(/show-original/);
     await question.tap();
     await expect(question).not.toHaveClass(/show-original/);
-    await question.tap();
+    await page.locator('[data-puzzle-id="1"] .card-meta').tap();
     await expect(question).toHaveClass(/show-original/);
     await page.goto('/protect-privacy/?preview=completion');
     const reveal = page.locator('.completion-reveal');
@@ -407,6 +432,74 @@ test('touch toggles question layers and the completion file', async ({ browser }
   } finally {
     await context.close();
   }
+});
+
+test('all English questions use natural word layout and keep both layers aligned', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/protect-privacy/?preview=completion');
+  await page.getByRole('button', { name: '关闭文件' }).click();
+  const expectedWords: Record<number, string[]> = {
+    14: ['J', 'Q', 'F'],
+    19: ['proton', 'CALS', 'Winfrid', 'ClashのRPC'],
+    20: ['i'],
+    27: ['“tiger”'],
+    34: ['"Voila!', 'vaudevillian'],
+  };
+  for (const [id, expected] of Object.entries(expectedWords)) {
+    const card = page.locator(`[data-puzzle-id="${id}"]`);
+    const readLayout = (layer: string) =>
+      card.locator(layer).evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const rect = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return [box.x - bounds.x, box.y - bounds.y, box.width, box.height].map(
+            (value) => Math.round(value * 100) / 100,
+          );
+        };
+        return {
+          width: bounds.width,
+          words: Array.from(element.querySelectorAll('.question-word'), (word) => ({
+            text: Array.from(
+              word.querySelectorAll('.question-letter-size'),
+              (letter) => letter.textContent,
+            ).join(''),
+            bounds: rect(word),
+            letters: Array.from(word.querySelectorAll('.question-letter'), (letter) => {
+              const range = document.createRange();
+              range.selectNodeContents(letter.querySelector('.question-letter-size')!);
+              return { bounds: rect(letter), naturalWidth: range.getBoundingClientRect().width };
+            }),
+          })),
+          slots: Array.from(element.querySelectorAll('[data-slot]'), rect),
+        };
+      });
+    const original = await readLayout('.question-original');
+    expect(
+      original.words.map((word) => word.text.replace(/[，、。；：！？）】》」』]+$/u, '')),
+    ).toEqual(expect.arrayContaining(expected));
+    for (const word of original.words) {
+      expect(word.bounds[0]).toBeGreaterThanOrEqual(0);
+      expect(word.bounds[0] + word.bounds[2]).toBeLessThanOrEqual(original.width + 0.1);
+      expect(new Set(word.letters.map((letter) => letter.bounds[1])).size).toBe(1);
+      for (const letter of word.letters)
+        expect(letter.bounds[2]).toBeCloseTo(letter.naturalWidth, 1);
+    }
+    await card.locator('.question-toggle').press('Enter');
+    await expect(card.locator('.question-toggle')).not.toHaveClass(/show-original/);
+    expect((await readLayout('.question-encoded')).slots).toEqual(original.slots);
+    await card.locator('.question-toggle').press('Space');
+    await expect(card.locator('.question-toggle')).toHaveClass(/show-original/);
+    if (id === '19' || id === '27') {
+      await card.screenshot({
+        path: `.agents/local/protect-privacy-${testInfo.project.name}-english-question-${id}.png`,
+      });
+    }
+  }
+  await expect(page.locator('[data-puzzle-id="1"] .question-word')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 for (const width of [1280, 768, 390, 320]) {
