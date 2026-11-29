@@ -110,10 +110,12 @@
 .sort-notes {
   font-size: var(--text-meta);
 }
-.problem-question[data-proof-toggle]:hover {
+[data-question-toggle]:hover {
   background: transparent;
 }
-.question-proof-toggle:focus-visible,
+.question-proof-toggle:focus-visible {
+  text-decoration: none;
+}
 .document-reader :focus,
 .document-reader :focus-visible {
   outline: none;
@@ -154,9 +156,6 @@
 }
 .proof {
   font-size: var(--text-sub);
-}
-.qed {
-  font-size: 1em;
 }
 .document-reader * {
   animation: none !important;

@@ -30,10 +30,16 @@ export function usePrintLayout(documentRef: RefObject<HTMLElement | null>) {
       { view: HTMLElement; top: number; left: number; focused: HTMLElement | null } | undefined;
     let mediaEntered = printMedia.matches;
     let frame = 0;
+    let restoringView: HTMLElement | undefined;
+    const cancelRestore = () => {
+      cancelAnimationFrame(frame);
+      restoringView?.removeAttribute('data-restoring-print');
+      restoringView = undefined;
+    };
     const beforePrint = () => {
       if (saved) return;
       const view = documentRef.current!.closest<HTMLElement>('.reader-viewport')!;
-      cancelAnimationFrame(frame);
+      cancelRestore();
       mediaEntered = printMedia.matches;
       saved = {
         view,
@@ -49,10 +55,14 @@ export function usePrintLayout(documentRef: RefObject<HTMLElement | null>) {
       const position = saved;
       saved = undefined;
       mediaEntered = false;
+      restoringView = position.view;
+      // Settle the screen font sizes before restoring the saved scroll offset.
+      restoringView.setAttribute('data-restoring-print', '');
       flushSync(() => setPrinting(false));
       frame = requestAnimationFrame(() => {
         position.view.scrollTo({ top: position.top, left: position.left, behavior: 'instant' });
         position.focused?.focus({ preventScroll: true });
+        cancelRestore();
       });
     };
     const onPrintMediaChange = (event: MediaQueryListEvent) => {
@@ -69,7 +79,7 @@ export function usePrintLayout(documentRef: RefObject<HTMLElement | null>) {
       window.removeEventListener('beforeprint', beforePrint);
       window.removeEventListener('afterprint', afterPrint);
       printMedia.removeEventListener('change', onPrintMediaChange);
-      cancelAnimationFrame(frame);
+      cancelRestore();
     };
   }, [documentRef]);
   return printing;
