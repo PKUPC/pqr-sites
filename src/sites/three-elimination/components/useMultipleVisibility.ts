@@ -51,7 +51,7 @@ function clickedMultipleTrigger(event: MouseEvent) {
   }
   if (
     target.closest(
-      `a, label, ${editable}, button:not(.question-proof-toggle), .feedback, .storage-warning, .running-head, .page-footer, .completion-art`,
+      `a, button, label, ${editable}, .problem-question, .feedback, .storage-warning, .running-head, .page-footer, .completion-art`,
     )
   ) {
     return false;

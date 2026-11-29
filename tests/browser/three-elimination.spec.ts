@@ -81,6 +81,21 @@ test('fifth edition: text clicks hide and restore whole multiples of three', asy
   await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
   await title.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+
+  const card = page.locator('[data-puzzle-id="6"]');
+  const input = card.locator('input');
+  await input.fill('法语');
+  await input.press('Enter');
+  const toggle = card.locator('.question-proof-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await card.locator('.question-change .number-run').filter({ hasText: /^75$/ }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(260);
+  await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+
+  await page.keyboard.press('Alt+3');
+  await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('fifth edition: paper glyphs use the intended embedded font faces', async ({
