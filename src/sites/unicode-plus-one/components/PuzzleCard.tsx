@@ -86,23 +86,13 @@ export function PuzzleCard({
           >
             <div className="card-top">
               <div>
-                <div className="question-title">
-                  <Question puzzle={puzzle} solved={solved} />
-                  <div className="tags">
-                    {Object.entries(puzzle.tags ?? {}).map(([tag, text], tagIndex) => (
-                      <Note
-                        key={tag}
-                        id={`tag-${puzzle.id}-${tagIndex}`}
-                        className="tag"
-                        tag={tag}
-                        label={tag}
-                        text={text}
-                      >
-                        {tag}
-                      </Note>
-                    ))}
-                  </div>
-                </div>
+                <Question puzzle={puzzle} solved={solved} />
+                {Object.entries(puzzle.tags ?? {}).map(([tag, text]) => (
+                  <p className="tag-description" key={tag}>
+                    <span className="tag">{tag}</span>
+                    <span>{text}</span>
+                  </p>
+                ))}
                 {puzzle.author && <p className="author">{puzzle.author}</p>}
               </div>
               <div className="card-tools">{tools}</div>
