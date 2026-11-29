@@ -16,13 +16,13 @@ for (const width of [1280, 390]) {
               'pqr:three-elimination:progress:v1',
               JSON.stringify({ version: 1, solved: ids }),
             );
+            localStorage.setItem('pqr:three-elimination:completion-seen:v1', '1');
           },
           puzzles.map((puzzle) => puzzle.id),
         );
       }
       await page.goto('/three-elimination/');
       await page.evaluate(() => document.fonts.ready);
-      if (solved) await page.getByRole('button', { name: '关闭' }).click();
       await expect(page.locator('.problem .question-text')).toHaveText(
         puzzles.map((puzzle) => (solved ? puzzle.originalQuestion : puzzle.question)),
         { useInnerText: true },

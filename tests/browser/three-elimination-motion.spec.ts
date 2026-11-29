@@ -82,6 +82,58 @@ for (const width of [1280, 390]) {
       expect(current.y).toBeGreaterThan(previous.y + previous.height);
     }
   });
+
+  test(`fifth edition motion: the Sudoku board moves the answer line gradually at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const card = page.locator('[data-puzzle-id="23"]');
+    const board = card.locator('.number-lines');
+    const input = card.locator('input');
+    await input.fill('数独');
+
+    const sampleAnswerOffset = (opening: boolean) =>
+      card.evaluate(async (element, opening) => {
+        const form = element.querySelector<HTMLFormElement>('.answer-form')!;
+        const panel = element.querySelector('.question-board-reveal')!;
+        const answerOffset = () =>
+          form.getBoundingClientRect().top - element.getBoundingClientRect().top;
+        const start = answerOffset();
+        const transitions = await new Promise<Animation[]>((resolve) => {
+          const observer = new MutationObserver(() => {
+            observer.disconnect();
+            resolve(panel.getAnimations());
+          });
+          observer.observe(panel, { attributeFilter: ['data-open'] });
+          if (opening) form.requestSubmit();
+          else element.querySelector<HTMLButtonElement>('.question-proof-toggle')!.click();
+        });
+        const transition = transitions.find(
+          (animation) =>
+            'transitionProperty' in animation &&
+            animation.transitionProperty === 'grid-template-rows',
+        );
+        if (!transition) throw new Error('The Sudoku board did not start a height transition.');
+        transition.pause();
+        transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
+        const middle = answerOffset();
+        transition.finish();
+        return { start, middle, end: answerOffset() };
+      }, opening);
+
+    const opening = await sampleAnswerOffset(true);
+    expect(opening.middle).toBeGreaterThan(opening.start + 5);
+    expect(opening.middle).toBeLessThan(opening.end - 5);
+    await settleMotion(card);
+    await expect(board.locator('div')).toHaveCount(9);
+    const closing = await sampleAnswerOffset(false);
+    expect(closing.middle).toBeLessThan(closing.start - 5);
+    expect(closing.middle).toBeGreaterThan(closing.end + 5);
+    await expect(board).toBeHidden();
+  });
 }
 
 test('fifth edition motion: feedback expires and repeated attempts restart its timer', async ({

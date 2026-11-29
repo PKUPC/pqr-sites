@@ -1,14 +1,37 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import puzzles from '../../src/sites/three-elimination/puzzles.json' with { type: 'json' };
 import { settleMotion } from './motion-utils';
 
 const path = '/three-elimination/';
 const storageKey = 'pqr:three-elimination:progress:v1';
+const mainCompletionSeenKey = 'pqr:three-elimination:main-completion-seen:v1';
 const completionSeenKey = 'pqr:three-elimination:completion-seen:v1';
 const dlcPuzzles = puzzles.filter((puzzle) => puzzle.dlc);
 const mainTotal = '80';
 const dlcTotal = '41';
+
+async function clickText(target: Locator, text: string) {
+  await target.scrollIntoViewIfNeeded();
+  const point = await target.evaluate((element, text) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (
+      let node = walker.nextNode() as Text | null;
+      node;
+      node = walker.nextNode() as Text | null
+    ) {
+      const start = node.data.indexOf(text);
+      if (start === -1) continue;
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + text.length);
+      const rect = range.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    }
+    throw new Error(`Missing click text: ${text}`);
+  }, text);
+  await target.page().mouse.click(point.x, point.y);
+}
 
 test('fifth edition: text clicks hide and restore whole multiples of three', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
@@ -34,6 +57,26 @@ test('fifth edition: text clicks hide and restore whole multiples of three', asy
   expect(await hiddenNumbers('#problem-6')).toEqual(['3']);
   expect(await hiddenNumbers('#problem-13')).toEqual(['15', '3']);
   expect(await hiddenNumbers('#question-35')).toEqual(['33']);
+
+  await title.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+  const card = page.locator('[data-puzzle-id="6"]');
+  const input = card.locator('input');
+  await input.fill('法语');
+  await input.press('Enter');
+  const toggle = card.locator('.question-proof-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await clickText(page.locator('.score-table .score-multiple').filter({ hasText: /^3$/ }), '3');
+  await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
+  await clickText(page.locator('.running-counts').first(), '3');
+  await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+  await clickText(card.locator('.problem-attribution .number-run'), '3');
+  await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await clickText(page.locator('.page-folio').filter({ hasText: /^3$/ }), '3');
+  await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+  await title.click();
+  await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
 
   const answer = page.locator('#answer-15');
   await answer.fill('3,628,800');
@@ -69,24 +112,14 @@ test('fifth edition: text clicks hide and restore whole multiples of three', asy
   await page.waitForTimeout(260);
   await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
   const exampleNumber = page.locator('.opening .number-run');
-  await exampleNumber.scrollIntoViewIfNeeded();
-  const numberBounds = await exampleNumber.evaluate((element) => {
-    const range = document.createRange();
-    range.setStart(element.firstChild!, 0);
-    range.setEnd(element.firstChild!, 2);
-    const rect = range.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  });
-  await page.mouse.click(numberBounds.x, numberBounds.y);
+  await clickText(exampleNumber, ':');
+  await page.waitForTimeout(260);
+  await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
+  await clickText(exampleNumber, '21');
   await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
   await title.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
 
-  const card = page.locator('[data-puzzle-id="6"]');
-  const input = card.locator('input');
-  await input.fill('法语');
-  await input.press('Enter');
-  const toggle = card.locator('.question-proof-toggle');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await card.locator('.question-change .number-run').filter({ hasText: /^75$/ }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -113,7 +146,7 @@ test('fifth edition: paper glyphs use the intended embedded font faces', async (
   const { nodeIds } = await client.send('DOM.querySelectorAll', {
     nodeId: root.nodeId,
     selector:
-      '.question-text, .problem-attribution, .proof-heading h4, .qed, .explanation, .paper-title h1, .section-heading, .solution-label, .submit',
+      '.question-text, .problem-attribution, .proof-heading h4, .explanation, .paper-title h1, .section-heading, .answer-form label, .submit',
   });
   const rendered = await Promise.all(
     nodeIds.map(async (nodeId: number) => {
@@ -126,7 +159,6 @@ test('fifth edition: paper glyphs use the intended embedded font faces', async (
     ['.paper-title h1', 'LMRoman10-Regular'],
     ['.abstract h2', 'NotoSerifSC-Bold'],
     ['.proof-heading h4', 'FandolKai-Regular'],
-    ['.qed', 'NotoSerifSC-Regular'],
   ]) {
     const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
     const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
@@ -176,7 +208,7 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
     [
       27,
       '旋转度后可以用来表示哪个星座的符号？',
-      '69旋转90度后可以用来表示哪个星座的符号？',
+      '69 旋转 90 度后可以用来表示哪个星座的符号？',
       '巨蟹座',
       '屑abandon',
       4,
@@ -258,23 +290,36 @@ for (const lastId of [6, 28]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
     await page.addInitScript(
-      ({ key, ids }) => {
+      ({ key, ids, priorMainKey }) => {
         localStorage.setItem(key, JSON.stringify({ version: 1, solved: ids }));
+        if (priorMainKey) localStorage.setItem(priorMainKey, '1');
       },
       {
         key: storageKey,
-        ids: puzzles.filter((puzzle) => puzzle.id !== lastId).map((puzzle) => puzzle.id),
+        ids: puzzles
+          .filter((puzzle) => puzzle.id !== lastId && (lastId !== 6 || puzzle.id !== 38))
+          .map((puzzle) => puzzle.id),
+        priorMainKey: lastId === 28 ? mainCompletionSeenKey : null,
       },
     );
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
+    const dialog = page.getByRole('dialog');
+    if (lastId === 6) {
+      const dlcAnswer = page.locator('#answer-38');
+      await dlcAnswer.fill('落');
+      await dlcAnswer.press('Enter');
+      await expect(page.locator('.running-head').first()).toContainText(`DLC ${dlcTotal}/41`);
+      await page.waitForTimeout(750);
+      await expect(dialog).toBeHidden();
+    }
     const input = page.locator(`#answer-${lastId}`);
     const card = page.locator(`[data-puzzle-id="${lastId}"]`);
     const puzzle = puzzles.find((puzzle) => puzzle.id === lastId)!;
     await input.fill([puzzle.answers].flat()[0]);
     await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
     await input.press('Enter');
-    await page.clock.runFor(100);
+    await page.clock.runFor(200);
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
     await expect(card.locator('.question-text')).toHaveText(puzzle.originalQuestion, {
       useInnerText: true,
@@ -290,18 +335,17 @@ for (const lastId of [6, 28]) {
     const frameBox = (await frame.boundingBox())!;
     const sheetBox = (await frame.locator('.reader-page').boundingBox())!;
     expect(frameBox.height).toBeGreaterThanOrEqual(sheetBox.height - 1);
-    const dialog = page.getByRole('dialog');
     await expect(dialog).toBeHidden();
-    await page.clock.runFor(500);
+    await page.clock.runFor(200);
     await expect(dialog).toBeHidden();
-    await page.clock.runFor(100);
+    await page.clock.resume();
     await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('全部题目。');
     await page.keyboard.press('Escape');
-    await page.clock.runFor(50);
     await expect(dialog).toBeHidden();
     await expect(input).toBeFocused();
     await input.press('Enter');
-    await page.clock.runFor(1000);
+    await page.waitForTimeout(750);
     await expect(dialog).toBeHidden();
     await expect(page.locator('.running-head').first()).toContainText(
       `正篇 ${mainTotal}/80 · DLC ${dlcTotal}/41`,
@@ -329,7 +373,7 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
     ),
   ).toEqual(dlcPuzzles.map((puzzle) => puzzle.id));
   const question = card.locator('.question-text');
-  await expect(question).toHaveText('小行星B是哪一位虚构角色的家？', { useInnerText: true });
+  await expect(question).toHaveText('小行星 B 是哪一位虚构角色的家？', { useInnerText: true });
   await expect(card.locator('.problem-attribution')).toHaveText('（DOxide，2分）');
   await expect(page.locator('.header-progress')).toContainText(`0 / ${mainTotal}`);
   const input = card.locator('input');
@@ -339,7 +383,7 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
   await input.fill('小王子');
   await input.press('Enter');
   await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-  await expect(question).toHaveText('小行星B612是哪一位虚构角色的家？', { useInnerText: true });
+  await expect(question).toHaveText('小行星 B612 是哪一位虚构角色的家？', { useInnerText: true });
   await expect(card.locator('.proof')).toHaveCount(0);
   await input.fill(' 小王子 ');
   await input.press('Enter');
@@ -491,7 +535,7 @@ test('fifth edition: pages pack short questions and preserve drafts through refl
   });
   await page.locator('#answer-1').fill('金蝉遭贬');
   await page.locator('#answer-1').press('Enter');
-  await page.locator('[data-puzzle-id="1"] .problem-question').click();
+  await page.locator('[data-puzzle-id="1"] .question-text').click();
   const draft = page.locator('#answer-8');
   await draft.fill('保留这份草稿');
   await draft.evaluate((element) => (element as HTMLInputElement).setSelectionRange(2, 4));
@@ -590,7 +634,11 @@ test('fifth edition: solution feedback, original question, persistence, filter a
   await expect(input).toBeEditable();
   await expect(question).toHaveText(original, { useInnerText: true });
   await expect(card.locator('.proof')).toHaveCount(0);
-  await card.locator('.question-proof-toggle').focus();
+  const toggle = card.locator('.question-proof-toggle');
+  await page.keyboard.press('Shift+Tab');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS('outline-style', 'none');
+  await expect(toggle).toHaveCSS('text-decoration-line', 'underline');
   await page.keyboard.press('Space');
   await expect(question).toHaveText(masked, { useInnerText: true });
   await page.keyboard.press('Enter');
@@ -632,7 +680,7 @@ test('fifth edition: whole number rows disappear and spatial originals restore a
   await board.locator('input').fill('数独');
   await board.locator('input').press('Enter');
   expect(await board.locator('.number-lines > div').allTextContents()).toEqual(original);
-  await board.locator('.problem-question').click();
+  await board.locator('.number-lines').click();
   await expect(board.locator('.number-lines')).toBeHidden();
   const rebus = page.locator('[data-puzzle-id="38"]');
   expect(await rebus.locator('td').allTextContents()).toEqual([
@@ -781,7 +829,7 @@ for (const width of [1280, 390, 320]) {
         new DOMMatrixReadOnly(getComputedStyle(element.closest('.reader-page')!).transform).a,
     );
     const proofTitle = (await card.getByRole('heading', { name: '解析.' }).boundingBox())!;
-    const answerLabel = (await card.locator('.solution-label').boundingBox())!;
+    const answerLabel = (await card.locator('.answer-form label').boundingBox())!;
     expect(annotation.height).toBeCloseTo(wrongFeedback.height, 0);
     expect(annotation.height).toBeGreaterThanOrEqual(40 * displayScale);
     expect(annotation.height).toBeLessThanOrEqual(44 * displayScale);
@@ -805,9 +853,21 @@ for (const width of [1280, 390, 320]) {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();
     expect(accessibility.violations).toEqual([]);
-    await card.locator('.problem-question .question-text').click();
+    const questionArea = card.locator('.problem-question');
+    const question = questionArea.locator('.question-text');
+    const attribution = questionArea.locator('.problem-attribution');
+    await attribution.hover();
+    await expect(questionArea).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(question).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await clickText(attribution, 'Clash');
+    await expect(card.locator('.question-proof-toggle')).toHaveAttribute('aria-expanded', 'true');
+    await question.getByText('75', { exact: true }).hover();
+    await expect(question).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(questionArea).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await question.click();
     await expect(card.locator('.question-proof-toggle')).toHaveAttribute('aria-expanded', 'false');
     await expect(card.locator('.question-proof-toggle')).toBeFocused();
+    await expect(card.locator('.question-proof-toggle')).toHaveCSS('outline-style', 'none');
     await expect(card.locator('.proof-heading')).toBeHidden();
     await input.fill('错误答案');
     await expect(card.locator('.feedback')).toBeEmpty();
@@ -846,11 +906,26 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('fifth edition: solving the set opens completion and restores keyboard focus', async ({
+test('fifth edition: main and full completion persist across reloads and restore keyboard focus', async ({
   page,
 }) => {
   await page.goto(path);
-  for (const puzzle of puzzles) {
+  for (const puzzle of puzzles.filter((puzzle) => !puzzle.dlc)) {
+    const input = page.locator(`[data-puzzle-id="${puzzle.id}"] input`);
+    await input.fill([puzzle.answers].flat()[0]);
+    await input.press('Enter');
+  }
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('全部正篇');
+  expect(await page.evaluate((key) => localStorage.getItem(key), mainCompletionSeenKey)).toBe('1');
+  expect(await page.evaluate((key) => localStorage.getItem(key), completionSeenKey)).toBeNull();
+  await page.reload();
+  await expect(page.locator('.problem.solved')).toHaveCount(puzzles.length - dlcPuzzles.length);
+  await page.waitForTimeout(750);
+  await expect(dialog).toBeHidden();
+
+  for (const puzzle of dlcPuzzles) {
     const input = page.locator(`[data-puzzle-id="${puzzle.id}"] input`);
     await input.fill([puzzle.answers].flat()[0]);
     await input.press('Enter');
@@ -858,14 +933,14 @@ test('fifth edition: solving the set opens completion and restores keyboard focu
   await expect(page.locator('.running-head').first()).toContainText(
     `正篇 ${mainTotal}/80 · DLC ${dlcTotal}/41`,
   );
-  const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('三消Quiz');
+  await expect(dialog).toContainText('全部题目。');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page.locator(`#answer-${puzzles.at(-1)!.id}`)).toBeFocused();
   await page.reload();
   await expect(page.locator('.problem.solved')).toHaveCount(puzzles.length);
+  await page.waitForTimeout(750);
   await expect(dialog).toBeHidden();
   await expect(page.locator('.completion-hint')).toHaveText('↑ 点这里查看通关页面！');
   expect(await page.evaluate((key) => localStorage.getItem(key), completionSeenKey)).toBe('1');
@@ -873,11 +948,47 @@ test('fifth edition: solving the set opens completion and restores keyboard focu
   await expect(dialog).toBeVisible();
   await page.getByRole('button', { name: '关闭' }).click();
   await expect(page.locator('.completion-hint')).toBeFocused();
+  await page.evaluate((key) => localStorage.removeItem(key), mainCompletionSeenKey);
   const returnVisit = await page.context().newPage();
   await returnVisit.goto(path);
+  await returnVisit.waitForTimeout(750);
   await expect(returnVisit.getByRole('dialog')).toBeHidden();
   await expect(returnVisit.locator('.completion-hint')).toBeVisible();
   await returnVisit.close();
+});
+
+test('fifth edition: completion artwork loops only after the last DLC answer', async ({ page }) => {
+  const last = dlcPuzzles.at(-1)!;
+  await page.addInitScript(
+    ({ key, mainSeenKey, ids }) => {
+      localStorage.setItem(key, JSON.stringify({ version: 1, solved: ids }));
+      localStorage.setItem(mainSeenKey, '1');
+    },
+    {
+      key: storageKey,
+      mainSeenKey: mainCompletionSeenKey,
+      ids: puzzles.filter((puzzle) => puzzle.id !== last.id).map(({ id }) => id),
+    },
+  );
+  await page.goto(path);
+  await page.locator('.completion-hint').click();
+  const dialog = page.getByRole('dialog');
+  const canvas = dialog.locator('canvas');
+  const artwork = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  await expect(dialog).toContainText('欢迎继续挑战 DLC。');
+  await page.evaluate(() => document.fonts.ready);
+  const first = await artwork();
+  await page.waitForTimeout(250);
+  expect(await artwork()).toBe(first);
+
+  await dialog.getByRole('button', { name: '关闭' }).click();
+  const input = page.locator(`#answer-${last.id}`);
+  await input.fill([last.answers].flat()[0]);
+  await input.press('Enter');
+  await expect(dialog).toContainText('全部题目。');
+  await expect.poll(artwork).not.toBe(first);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(artwork).toBe(first);
 });
 
 test('fifth edition: completion preview preserves progress and dialog accessibility', async ({
@@ -886,6 +997,7 @@ test('fifth edition: completion preview preserves progress and dialog accessibil
   await page.goto(`${path}?preview=completion`);
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+  expect(await page.evaluate((key) => localStorage.getItem(key), mainCompletionSeenKey)).toBeNull();
   expect(await page.evaluate((key) => localStorage.getItem(key), completionSeenKey)).toBeNull();
   await settleMotion(page.locator('.document-reader'));
   await settleMotion(page.getByRole('dialog'));
@@ -910,29 +1022,54 @@ test('fifth edition: completion preview preserves progress and dialog accessibil
   await expect(page.locator(`#answer-${puzzles[0].id}`)).toBeFocused();
 });
 
-test('fifth edition: main completion unlocks clicking score table to open dialog', async ({
+test('fifth edition: the last main answer opens completion and unlocks the score table', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await page.addInitScript(
     ({ key, ids }) => {
       localStorage.setItem(key, JSON.stringify({ version: 1, solved: ids }));
     },
     {
       key: storageKey,
-      ids: puzzles.filter((puzzle) => !puzzle.dlc).map((puzzle) => puzzle.id),
+      ids: puzzles.filter((puzzle) => !puzzle.dlc && puzzle.id !== 25).map((puzzle) => puzzle.id),
     },
   );
   await page.goto(path);
   const dialog = page.getByRole('dialog');
+  const scoreTrigger = page.locator('.header-progress-trigger');
+  await expect(scoreTrigger).toHaveCount(0);
+  const answer = page.locator('#answer-25');
+  await answer.fill('格罗滕迪克');
+  await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
+  await answer.press('Enter');
+  await page.clock.runFor(1000);
+  await page.clock.resume();
+  await expect(page.locator('[data-puzzle-id="25"] .feedback-title')).toHaveText('解答正确');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('全部正篇，欢迎继续挑战 DLC。');
+  await page.getByRole('button', { name: '关闭' }).click();
+  await expect(answer).toBeFocused();
+  await expect(scoreTrigger).toBeVisible();
   await expect(dialog).toBeHidden();
-  await page.locator('.header-progress-trigger').click();
+  const scoreMultiple = page.locator('.score-table .score-multiple');
+  await scoreTrigger.hover();
+  await expect(scoreTrigger).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(scoreMultiple).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await clickText(scoreMultiple, '0');
+  await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('Alt+3');
+  await scoreTrigger.click();
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.completion-score')).toHaveText(
     `正篇 ${mainTotal} / ${mainTotal} 分 · DLC 0 / ${dlcTotal} 分`,
   );
   await page.getByRole('button', { name: '关闭' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.header-progress-trigger')).toBeFocused();
+  await expect(scoreTrigger).toBeFocused();
+  expect(await page.evaluate((key) => localStorage.getItem(key), mainCompletionSeenKey)).toBe('1');
   expect(await page.evaluate((key) => localStorage.getItem(key), completionSeenKey)).toBeNull();
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -944,6 +1081,20 @@ test('fifth edition: main completion unlocks clicking score table to open dialog
     ).toBeTruthy();
     await hint.click();
     await expect(dialog).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const description = dialog.locator('.completion-description');
+    const clauses = description.locator(':scope > span');
+    await expect(clauses).toHaveText(['你已经解出《三消Quiz》的全部正篇，', '欢迎继续挑战 DLC。']);
+    const [first, second] = await clauses.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { top, height } = element.getBoundingClientRect();
+        return { top, height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) };
+      }),
+    );
+    expect(first.height, `first clause at ${width}px`).toBeLessThanOrEqual(first.lineHeight + 1);
+    expect(second.height, `second clause at ${width}px`).toBeLessThanOrEqual(second.lineHeight + 1);
+    if (width === 1280) expect(second.top).toBeCloseTo(first.top, 0);
+    else expect(second.top).toBeGreaterThanOrEqual(first.top + first.height - 1);
     await page.keyboard.press('Escape');
     await expect(hint).toBeFocused();
   }
