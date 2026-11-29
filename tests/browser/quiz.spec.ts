@@ -124,21 +124,19 @@ test('unicode: DLC markers and H2 suit decode on a narrow screen', async ({ page
 
   const dlc = page.getByRole('region', { name: 'DLC' });
   await expect(dlc.locator('.card:visible')).toHaveCount(5);
-  await expect(dlc.locator('.tag')).toHaveText(['X2', 'H2']);
+  await expect(dlc.locator('.tag-description')).toHaveCount(2);
   await expect(dlc.getByRole('button', { name: /^[XH]2$/ })).toHaveCount(0);
   const x2 = dlc.locator('[data-puzzle-id="28"]');
   const h2 = dlc.locator('[data-puzzle-id="29"]');
-  for (const [card, marker, initial] of [
-    [x2, 'X2', 'X'],
-    [h2, 'H2', 'H'],
+  for (const [card, number, marker, initial] of [
+    [x2, 28, 'X2', 'X'],
+    [h2, 29, 'H2', 'H'],
   ] as const) {
-    await expect(
-      card
-        .locator('.answer-heading')
-        .getByText(
-          `随蓝符号 ${marker} 按原样显示。${initial} 表示答案拼音的首字母，2 表示答案的字数。`,
-        ),
-    ).toBeVisible();
+    const answer = card.locator('.answer-field');
+    await expect(answer.locator('label')).toHaveText(`第 ${number} 题 · 答案为【${marker}】`);
+    const description = answer.locator('.tag-description');
+    await expect(description).toHaveText(`${initial} 表示答案拼音的首字母，2 表示答案的字数。`);
+    await expect(description).toBeVisible();
   }
   await expect(h2.locator('.question-encoded')).toContainText('🍏。🩹。♧。📖。🆒');
   await h2.locator('input').fill('红色');

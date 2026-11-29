@@ -507,32 +507,11 @@ main {
   }
 }
 
-.answer-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-
 .tag-description {
-  display: flex;
-  flex: 1 1 18rem;
-  align-items: baseline;
-  gap: 8px;
   margin: 0;
   color: var(--muted);
   font-size: var(--text-small);
   line-height: 1.5;
-}
-
-.tag {
-  flex: none;
-  padding: 2px 9px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: var(--weight-semibold);
 }
 
 .float-note {

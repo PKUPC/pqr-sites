@@ -33,6 +33,10 @@ export function PuzzleCard({
   const hints = (Array.isArray(puzzle.hint) ? puzzle.hint : (puzzle.hint ?? '').split(/[；;]/))
     .map((hint) => hint.trim())
     .filter(Boolean);
+  const tags = Object.entries(puzzle.tags ?? {});
+  const answerLabel = tags.length
+    ? `答案为${tags.map(([tag]) => `【${tag}】`).join('')}`
+    : '输入答案';
   const tools = (
     <>
       {puzzle.difficulty !== undefined && <Difficulty level={puzzle.difficulty} />}
@@ -93,17 +97,14 @@ export function PuzzleCard({
             </div>
 
             <div className="answer-field">
-              <div className="answer-heading">
-                <label className="answer-label" htmlFor={`answer-${puzzle.id}`}>
-                  第 {index + 1} 题 · 输入答案
-                </label>
-                {Object.entries(puzzle.tags ?? {}).map(([tag, text]) => (
-                  <p className="tag-description" key={tag}>
-                    <span className="tag">{tag}</span>
-                    <span>{text}</span>
-                  </p>
-                ))}
-              </div>
+              <label className="answer-label" htmlFor={`answer-${puzzle.id}`}>
+                第 {index + 1} 题 · {answerLabel}
+              </label>
+              {tags.map(([tag, text]) => (
+                <p className="tag-description" key={tag}>
+                  {text}
+                </p>
+              ))}
               <form onSubmit={answer.onSubmit}>
                 <input
                   {...answer.inputProps}
