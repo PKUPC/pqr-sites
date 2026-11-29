@@ -47,7 +47,7 @@ export function PuzzleCard({
       while (!cancelled) {
         const pending = Array.from(
           card.current?.querySelectorAll<HTMLElement>(
-            '.motion-panel, .answer-form, .question-change, .question-restored-board, .question-restored-cell',
+            '.motion-panel, .answer-form, .question-change, .question-board-reveal, .question-restored-cell',
           ) ?? [],
         )
           .flatMap((element) => element.getAnimations())
@@ -146,27 +146,18 @@ export function PuzzleCard({
             data-feedback={feedbackType}
             aria-labelledby={`problem-${puzzle.id}`}
           >
-            <div
-              className="problem-question"
-              id={`question-${puzzle.id}`}
-              data-proof-toggle={canToggleOriginal ? '' : undefined}
-              onClick={
-                canToggleOriginal
-                  ? (event) => {
-                      if (event.target instanceof Element && event.target.closest('button')) return;
-                      if (window.getSelection()?.isCollapsed === false) return;
-                      const trigger =
-                        event.currentTarget.querySelector<HTMLButtonElement>(
-                          '.question-proof-toggle',
-                        );
-                      trigger?.click();
-                    }
-                  : undefined
-              }
-            >
+            <div className="problem-question" id={`question-${puzzle.id}`}>
               <Question
                 puzzle={puzzle}
                 original={showOriginal}
+                onToggle={
+                  canToggleOriginal
+                    ? () =>
+                        card.current
+                          ?.querySelector<HTMLButtonElement>('.question-proof-toggle')
+                          ?.click()
+                    : undefined
+                }
                 heading={
                   <h3 className="problem-heading" id={`problem-${puzzle.id}`}>
                     <span className="problem-number">
@@ -174,6 +165,7 @@ export function PuzzleCard({
                         <button
                           type="button"
                           className="question-proof-toggle"
+                          data-question-toggle=""
                           aria-expanded={showOriginal}
                           aria-controls={`question-${puzzle.id}${explanation ? ` proof-${puzzle.id}` : ''}`}
                           title={showOriginal ? '切回三消题面' : '还原原题'}
@@ -209,8 +201,8 @@ export function PuzzleCard({
               />
             </div>
             {puzzle.source && <p className="source-note">{puzzle.source}</p>}
-            <form className="answer-form solution" onSubmit={answer.onSubmit}>
-              <label className="solution-label" htmlFor={`answer-${puzzle.id}`}>
+            <form className="answer-form" onSubmit={answer.onSubmit}>
+              <label htmlFor={`answer-${puzzle.id}`}>
                 <span aria-hidden="true">解.</span>
                 <span className="sr-only">第 {index + 1} 题的解答</span>
               </label>
@@ -251,11 +243,9 @@ export function PuzzleCard({
               onDismiss={dismissFeedback}
             />
             {solved && (
-              <>
-                <span className="sr-only" id={`reference-${puzzle.id}`}>
-                  参考解：{answer.referenceAnswer}
-                </span>
-              </>
+              <span className="sr-only" id={`reference-${puzzle.id}`}>
+                参考解：{answer.referenceAnswer}
+              </span>
             )}
             {solved && explanation && (
               <Collapsible.Panel
@@ -268,14 +258,9 @@ export function PuzzleCard({
                     <h4 id={`proof-title-${puzzle.id}`}>解析.</h4>
                   </div>
                   <div className="proof-body">
-                    <div className="proof-content">
-                      <p className="explanation">
-                        <NumberText>{explanation}</NumberText>
-                      </p>
-                      <span className="qed" aria-label="证毕">
-                        □
-                      </span>
-                    </div>
+                    <p className="explanation">
+                      <NumberText>{explanation}</NumberText>
+                    </p>
                   </div>
                 </section>
               </Collapsible.Panel>

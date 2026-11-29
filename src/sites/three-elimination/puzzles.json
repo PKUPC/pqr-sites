@@ -49,17 +49,17 @@
   },
   {
     "id": 6,
-    "question": "为了表达这个数，在英语里会用seventy和five两个词，在哪种语言里会用和两个词？",
-    "originalQuestion": "为了表达75这个数，在英语里会用seventy和five两个词，在哪种语言里会用soixante和quinze两个词？",
+    "question": "为了表达这个数，在英语里会用 seventy 和 five 两个词，在哪种语言里会用和两个词？",
+    "originalQuestion": "为了表达 75 这个数，在英语里会用 seventy 和 five 两个词，在哪种语言里会用 soixante 和 quinze 两个词？",
     "answers": ["法语", "法文", "French", "français"],
     "author": "ClashのRPC",
     "difficulty": 3,
-    "explanation": "与其它语言不同，法语是用60+15来表示75的。"
+    "explanation": "与其它语言不同，法语是用 60 + 15 来表示 75 的。"
   },
   {
     "id": 7,
     "question": "客服热线为的中国大电信运营商之一的企业是什么？",
-    "originalQuestion": "客服热线为10086的中国三大电信运营商之一的企业是什么？",
+    "originalQuestion": "客服热线为 10086 的中国三大电信运营商之一的企业是什么？",
     "answers": ["中国移动", "移动", "China Mobile"],
     "author": "Winfrid",
     "difficulty": 3
@@ -75,7 +75,7 @@
   {
     "id": 9,
     "question": "在团里，许多做了个的项目是什么？",
-    "originalQuestion": "在702团里，许三多做了333个的项目是什么？",
+    "originalQuestion": "在 702 团里，许三多做了 333 个的项目是什么？",
     "answers": ["腹部绕杠", "腹部绕杆", "腹绕杠"],
     "author": "Winfrid",
     "difficulty": 3
@@ -91,7 +91,7 @@
   {
     "id": 11,
     "question": "据某项年的统计，某样东西最常见的种分别是、、qwerty、、和。这样东西是什么？",
-    "originalQuestion": "据某项2016年的统计，某样东西最常见的6种分别是123456、123456789、qwerty、12345678、111111和1234567890。这样东西是什么？",
+    "originalQuestion": "据某项 2016 年的统计，某样东西最常见的 6 种分别是 123456、123456789、qwerty、12345678、111111 和 1234567890。这样东西是什么？",
     "answers": ["密码", "口令", "password"],
     "author": "ClashのRPC",
     "difficulty": 3
@@ -130,8 +130,8 @@
   },
   {
     "id": 15,
-    "question": "1, 2, , , , , ……这个数列的第10项是什么？",
-    "originalQuestion": "1, 2, 6, 24, 120, 720, 5040……这个数列的第10项是什么？",
+    "question": "1, 2, , , , , ……这个数列的第 10 项是什么？",
+    "originalQuestion": "1, 2, 6, 24, 120, 720, 5040……这个数列的第 10 项是什么？",
     "answers": ["3628800", "3,628,800", "10!", "10！"],
     "author": "Winfrid",
     "difficulty": 4
@@ -139,7 +139,7 @@
   {
     "id": 16,
     "question": "有着天的公元年对应的生肖是什么？",
-    "originalQuestion": "有着366天的公元2028年对应的生肖是什么？",
+    "originalQuestion": "有着 366 天的公元 2028 年对应的生肖是什么？",
     "answers": ["猴", "猴年", "申猴"],
     "author": "Winfrid",
     "difficulty": 4
@@ -147,7 +147,7 @@
   {
     "id": 17,
     "question": "是恶魔，是大奖，是发财，是什么？",
-    "originalQuestion": "666是恶魔，777是大奖，888是发财，999是什么？",
+    "originalQuestion": "666 是恶魔，777 是大奖，888 是发财，999 是什么？",
     "answers": ["感冒灵", "皮炎平", "三九感冒灵", "999感冒灵", "三九皮炎平", "999皮炎平"],
     "author": "proton",
     "difficulty": 4
@@ -171,7 +171,7 @@
   {
     "id": 27,
     "question": "旋转度后可以用来表示哪个星座的符号？",
-    "originalQuestion": "69旋转90度后可以用来表示哪个星座的符号？",
+    "originalQuestion": "69 旋转 90 度后可以用来表示哪个星座的符号？",
     "answers": ["巨蟹座", "巨蟹"],
     "author": "屑abandon",
     "difficulty": 4
@@ -199,7 +199,7 @@
   {
     "id": 24,
     "question": "上一次发生在年，预计下一次将在年发生，这一事件是什么？",
-    "originalQuestion": "上一次发生在1986年，预计下一次将在2061年发生，这一事件是什么？",
+    "originalQuestion": "上一次发生在 1986 年，预计下一次将在 2061 年发生，这一事件是什么？",
     "answers": [
       "哈雷彗星回归",
       "哈雷彗星到达近日点",
@@ -215,10 +215,11 @@
   {
     "id": 25,
     "question": "一般被称为什么质数？",
-    "originalQuestion": "57一般被称为什么质数？",
+    "originalQuestion": "57 一般被称为什么质数？",
     "answers": [
       "格罗滕迪克质数",
       "格罗滕迪克素数",
+      "格罗滕迪克",
       "格洛滕迪克质数",
       "格洛滕迪克素数",
       "Grothendieck prime"
@@ -228,8 +229,8 @@
   },
   {
     "id": 28,
-    "question": "小行星B是哪一位虚构角色的家？",
-    "originalQuestion": "小行星B612是哪一位虚构角色的家？",
+    "question": "小行星 B 是哪一位虚构角色的家？",
+    "originalQuestion": "小行星 B612 是哪一位虚构角色的家？",
     "answers": "小王子",
     "author": "DOxide",
     "difficulty": 2,
@@ -268,7 +269,7 @@
   {
     "id": 32,
     "question": "英文单词 s 的意思是，单词 m 的意思是什么？",
-    "originalQuestion": "英文单词 six 的意思是6，单词 mix 的意思是什么？",
+    "originalQuestion": "英文单词 six 的意思是 6，单词 mix 的意思是什么？",
     "answers": ["混合", "混合物", "混杂", "搅拌"],
     "author": "ClashのRPC",
     "difficulty": 4,
@@ -278,7 +279,7 @@
   {
     "id": 33,
     "question": "植物大战僵尸中，花费为阳光，一次对僵尸造成点伤害的植物是？",
-    "originalQuestion": "在植物大战僵尸中花费为150阳光，一次对僵尸造成1800点伤害的植物是？",
+    "originalQuestion": "在植物大战僵尸中花费为 150 阳光，一次对僵尸造成 1800 点伤害的植物是？",
     "answers": "樱桃炸弹",
     "author": "Shellium",
     "difficulty": 4,
@@ -305,8 +306,8 @@
   },
   {
     "id": 36,
-    "question": "我们知道，baker's 是13，那么是多少？",
-    "originalQuestion": "我们知道，baker's dozen是13，那么dozen是多少？",
+    "question": "我们知道，baker's 是 13，那么是多少？",
+    "originalQuestion": "我们知道，baker's dozen 是 13，那么 dozen 是多少？",
     "answers": ["12", "十二", "一打"],
     "author": "东风咕早苗",
     "difficulty": 4,
@@ -315,7 +316,7 @@
   {
     "id": 37,
     "question": "由第号元素和第号元素化合成的常见材料的俗名是什么？",
-    "originalQuestion": "由第6号元素和第9号元素化合成的常见材料的俗名是什么？",
+    "originalQuestion": "由第 6 号元素和第 9 号元素化合成的常见材料的俗名是什么？",
     "answers": ["特氟龙", "铁氟龙", "Teflon"],
     "author": "Seleclipse",
     "difficulty": 5,

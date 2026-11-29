@@ -29,6 +29,21 @@
 .proof-reveal {
   transition-delay: 40ms;
 }
+.question-board-reveal {
+  --board-reveal: 260ms;
+  transition: grid-template-rows var(--board-reveal) var(--motion-ease);
+}
+.question-board-reveal[data-open] {
+  --board-reveal: 320ms;
+}
+.question-board-clip {
+  transition:
+    opacity var(--motion-state) ease-out,
+    visibility 0s var(--board-reveal);
+}
+.question-board-reveal[data-open] .question-board-clip {
+  transition-delay: 0s;
+}
 .answer-form input {
   transition:
     background-color var(--motion-state) ease-out,
@@ -40,16 +55,14 @@
   transition:
     background-color var(--motion-state) ease-out,
     color var(--motion-state) ease-out,
-    border-color var(--motion-state) ease-out,
     text-decoration-color var(--motion-state) ease-out,
-    transform 100ms ease-out,
-    filter 100ms ease-out;
+    transform 100ms ease-out;
 }
 .submit:active,
 .completion-dismiss:active {
   transform: translateY(1px);
 }
-.problem-question[data-proof-toggle] {
+[data-question-toggle] {
   transition: background-color var(--motion-fast) ease-out;
 }
 .question-change {
@@ -63,7 +76,6 @@
   transition-delay: var(--question-slide), 0ms, 0ms;
   transition-duration: 0s, var(--question-slide), 80ms;
 }
-.question-restored-board,
 .question-restored-cell {
   animation: question-content-appear var(--motion-reveal) var(--motion-ease);
 }
@@ -78,7 +90,7 @@
     color var(--motion-state) ease-out,
     border-color var(--motion-state) ease-out;
 }
-.feedback-message[data-fresh] .feedback-copy {
+.feedback-copy {
   animation: verdict-appear var(--motion-state) var(--motion-ease);
 }
 @keyframes verdict-appear {

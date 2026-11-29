@@ -59,11 +59,7 @@ export function VerdictFeedback({
     >
       <Collapsible.Panel ref={panel} className="motion-panel feedback-panel">
         <div className="feedback-padding">
-          <div
-            className="feedback-message"
-            data-verdict={content.result}
-            data-fresh={content.attempt > 0 ? '' : undefined}
-          >
+          <div className="feedback-message" data-verdict={content.result}>
             <span className="feedback-copy" key={content.attempt}>
               <span className="feedback-icon" aria-hidden="true">
                 {content.result === 'correct' ? '✓' : content.result === 'incorrect' ? '×' : '!'}

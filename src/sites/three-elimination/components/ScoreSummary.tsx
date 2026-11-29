@@ -20,12 +20,16 @@ export function ScoreSummary({
         <tbody>
           <tr>
             <th scope="row">得分</th>
-            <td>
-              {progress.main.score} / {progress.main.total}
-            </td>
-            <td>
-              {progress.dlc.score} / {progress.dlc.total}
-            </td>
+            {(['main', 'dlc'] as const).map((group) => {
+              const { score, total } = progress[group];
+              return (
+                <td key={group}>
+                  <span className={score % 3 === 0 ? 'score-multiple' : undefined}>{score}</span>
+                  {' / '}
+                  <span className={total % 3 === 0 ? 'score-multiple' : undefined}>{total}</span>
+                </td>
+              );
+            })}
           </tr>
         </tbody>
       </table>

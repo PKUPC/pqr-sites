@@ -57,11 +57,11 @@ export function Introduction({ mainCount, dlcCount }: { mainCount: number; dlcCo
           </div>
         </dl>
       </section>
-      <section className="rules-chapter" aria-labelledby="rules-chapter-title">
+      <section aria-labelledby="rules-chapter-title">
         <h2 className="section-heading" id="rules-chapter-title">
           <span>1</span> 规则与例题
         </h2>
-        <div className="rules-block" id="rules">
+        <div id="rules">
           <p>
             <strong>规则：</strong>题目中所隐去的数均为 3 的倍数。请根据剩余信息回答问题。
           </p>

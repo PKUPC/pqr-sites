@@ -50,9 +50,8 @@ function clickedMultipleTrigger(event: MouseEvent) {
     return false;
   }
   if (
-    target.closest(
-      `a, button, label, ${editable}, .problem-question, .feedback, .storage-warning, .running-head, .page-footer, .completion-art`,
-    )
+    target.closest(`a, button, label, ${editable}, .feedback, .storage-warning, .completion-art`) ||
+    (target.closest('.problem-question') && !target.closest('.problem-heading'))
   ) {
     return false;
   }
