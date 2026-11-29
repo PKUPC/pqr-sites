@@ -2,6 +2,42 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import puzzles from '../../src/sites/protect-privacy/puzzles.json' with { type: 'json' };
 
+test('explanation dismissal restores internal focus and respects outside input', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/protect-privacy/');
+  const puzzle = puzzles.find((entry) => entry.id === 6)!;
+  await page.locator('#answer-6').fill([puzzle.answers].flat()[0]);
+  await page.locator('#answer-6').press('Enter');
+  const trigger = page.getByRole('button', { name: '第 6 题解析', exact: true });
+  const popup = page.getByRole('dialog', { name: '第 6 题解析', exact: true });
+  const close = popup.getByRole('button', { name: '关闭解析', exact: true });
+
+  for (const method of ['escape', 'close-click', 'close-enter']) {
+    await trigger.press('Enter');
+    await expect(popup).toBeVisible();
+    await expect(trigger).toBeFocused();
+    await close.focus();
+    await expect(close).toBeFocused();
+    if (method === 'escape') await page.keyboard.press('Escape');
+    else if (method === 'close-enter') await page.keyboard.press('Enter');
+    else await close.click();
+    await expect(popup).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await close.focus();
+  const input = page.locator('#answer-11');
+  await input.click();
+  await expect(popup).toBeHidden();
+  await expect(input).toBeFocused();
+  await page.keyboard.type('继续输入');
+  await expect(input).toHaveValue('继续输入');
+});
+
 test('explanations unlock after solving and open independently as bubbles', async ({ page }) => {
   await page.goto('/protect-privacy/');
   await expect(page.locator('.explanation-trigger')).toHaveCount(0);

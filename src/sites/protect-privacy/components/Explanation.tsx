@@ -18,7 +18,7 @@ export function Explanation({ id, text }: { id: number; text: string }) {
           sideOffset={8}
           collisionPadding={12}
         >
-          <Popover.Popup className="explanation-popup" initialFocus={false} finalFocus={false}>
+          <Popover.Popup className="explanation-popup" initialFocus={false}>
             <Popover.Arrow className="explanation-arrow" />
             <div className="explanation-heading">
               <Popover.Title>{label}</Popover.Title>
