@@ -11,8 +11,8 @@
     "id": "unicode-plus-one",
     "title": "unicode+1",
     "edition": 3,
-    "count": 20,
-    "description": "还原 Unicode 码位加一后的问句，再回答问题。挑战来自 3 位作者的 20 道文字谜题，支持提示、难度排序、原问句切换和本地进度保存。",
+    "count": 29,
+    "description": "还原 Unicode 码位加一后的问句，再回答问题。6 位作者带来 20 道正题和 9 道 DLC，支持提示、难度排序、原问句切换和本地进度保存。",
     "themeColor": "#963a31"
   },
   {

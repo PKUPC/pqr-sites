@@ -33,6 +33,10 @@ export function PuzzleCard({
   const hints = (Array.isArray(puzzle.hint) ? puzzle.hint : (puzzle.hint ?? '').split(/[；;]/))
     .map((hint) => hint.trim())
     .filter(Boolean);
+  const tags = Object.entries(puzzle.tags ?? {});
+  const answerLabel = tags.length
+    ? `答案为${tags.map(([tag]) => `【${tag}】`).join('')}`
+    : '输入答案';
   const tools = (
     <>
       {puzzle.difficulty !== undefined && <Difficulty level={puzzle.difficulty} />}
@@ -86,23 +90,7 @@ export function PuzzleCard({
           >
             <div className="card-top">
               <div>
-                <div className="question-title">
-                  <Question puzzle={puzzle} solved={solved} />
-                  <div className="tags">
-                    {Object.entries(puzzle.tags ?? {}).map(([tag, text], tagIndex) => (
-                      <Note
-                        key={tag}
-                        id={`tag-${puzzle.id}-${tagIndex}`}
-                        className="tag"
-                        tag={tag}
-                        label={tag}
-                        text={text}
-                      >
-                        {tag}
-                      </Note>
-                    ))}
-                  </div>
-                </div>
+                <Question puzzle={puzzle} solved={solved} />
                 {puzzle.author && <p className="author">{puzzle.author}</p>}
               </div>
               <div className="card-tools">{tools}</div>
@@ -110,8 +98,13 @@ export function PuzzleCard({
 
             <div className="answer-field">
               <label className="answer-label" htmlFor={`answer-${puzzle.id}`}>
-                第 {index + 1} 题 · 输入答案
+                第 {index + 1} 题 · {answerLabel}
               </label>
+              {tags.map(([tag, text]) => (
+                <p className="tag-description" key={tag}>
+                  {text}
+                </p>
+              ))}
               <form onSubmit={answer.onSubmit}>
                 <input
                   {...answer.inputProps}

@@ -158,5 +158,74 @@
     "answers": "ハ",
     "hint": "寻找引号里内容的对应性吧！",
     "difficulty": 4
+  },
+  {
+    "id": 21,
+    "question": "赸溑亏91。:1幵令亓聕罒－彣妃”θκ隼愀弍另魮笒－莫炕錈よ嘟敵箈國舃つ„戗”♁遈覌υáj旪－昏百夫遳〃遏厼う－我镸う－tゔj祜う〃♃„皅斈存召仁义＠",
+    "author": "ClashのRPC",
+    "answers": "火星文",
+    "dlc": true
+  },
+  {
+    "id": 22,
+    "question": "圩丁丫甶跰重－𝄁𝇆令衩甶污－Ⓑ令衩甶浂衩－▮令衩甶阼－⊘令衩仁义＠",
+    "author": "ClashのRPC",
+    "answers": "灯泡",
+    "dlc": true
+  },
+  {
+    "id": 23,
+    "question": "敱孧重－笧司№令衩兩佔臫焷敱－笧司℥令衩兩佔敵敱－笧司℞令衩兩佔実敱－笧司℃令衩皅刚昰仁义＠",
+    "author": "ClashのRPC",
+    "answers": "复数",
+    "dlc": true
+  },
+  {
+    "id": 24,
+    "question": "朁庀主亻矦皅苲斈qbohsbn重－丼诮皅邤叫助牪昰仁义额艳皅＠",
+    "author": "琳奈",
+    "answers": "棕色",
+    "dlc": true
+  },
+  {
+    "id": 25,
+    "question": "甲腻嘍呥。鸠嘍呥。胹腻嘨啷咍胟嘨啷5秎碲埻。脲氨根糗咍磸酹枅我皅甠牪切孑昰仁义＠",
+    "author": "H2O",
+    "answers": "DNA",
+    "dlc": true
+  },
+  {
+    "id": 26,
+    "question": "圩4E穻闵丮袬讥主叫朊6秎－仦柑丫哳孧宷呾后皅丁籼夛靣佔召仁义＠",
+    "author": "琳奈",
+    "answers": "柏拉图多面体",
+    "dlc": true
+  },
+  {
+    "id": 27,
+    "question": "”雿锂屲夵屲锂雿－太迟氵尿氵迟太„迚剰寺聕近甩亇仁义牺刬皅俯辟扌泖＠",
+    "author": "proton",
+    "answers": "回文",
+    "dlc": true
+  },
+  {
+    "id": 28,
+    "question": "额斈存)╰‶▢″*╰︶┼│┼令衩皅助佝昰仁义＠",
+    "author": "ClashのRPC",
+    "answers": "掀桌",
+    "dlc": true,
+    "tags": {
+      "X2": "X 表示答案拼音的首字母，2 表示答案的字数。"
+    }
+  },
+  {
+    "id": 29,
+    "question": "🍏。🩹。♧。📖。🆒；迚凡丫Fnpkj皅兲名為昰仁义＠",
+    "author": "ClashのRPC",
+    "answers": "红色",
+    "dlc": true,
+    "tags": {
+      "H2": "H 表示答案拼音的首字母，2 表示答案的字数。"
+    }
   }
 ]

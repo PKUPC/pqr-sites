@@ -349,6 +349,16 @@ main {
   gap: 19px 17px;
 }
 
+.dlc-section {
+  margin-top: 24px;
+}
+
+.dlc-section > h2 {
+  margin: 0 0 12px;
+  color: var(--accent-dark);
+  font-size: 1.125rem;
+}
+
 .card {
   position: relative;
   isolation: isolate;
@@ -415,22 +425,7 @@ main {
   background: var(--accent);
 }
 
-.question-title,
-.tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.question-title {
-  column-gap: 9px;
-}
-.tags:empty {
-  display: none;
-}
-
-.question-title h2,
+.card-top h2,
 .example-question {
   min-width: 0;
   width: 100%;
@@ -512,20 +507,11 @@ main {
   }
 }
 
-.tag {
-  min-height: 29px;
-  padding: 2px 9px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--ink);
+.tag-description {
+  margin: 0;
+  color: var(--muted);
   font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-}
-
-.tag:hover,
-.tag[aria-expanded='true'] {
-  border-color: var(--accent);
+  line-height: 1.5;
 }
 
 .float-note {
