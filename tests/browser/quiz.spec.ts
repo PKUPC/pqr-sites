@@ -133,9 +133,11 @@ test('unicode: DLC markers and H2 suit decode on a narrow screen', async ({ page
     [h2, 'H2', 'H'],
   ] as const) {
     await expect(
-      card.getByText(
-        `随蓝符号 ${marker} 按原样显示。${initial} 表示答案拼音的首字母，2 表示答案的字数。`,
-      ),
+      card
+        .locator('.answer-heading')
+        .getByText(
+          `随蓝符号 ${marker} 按原样显示。${initial} 表示答案拼音的首字母，2 表示答案的字数。`,
+        ),
     ).toBeVisible();
   }
   await expect(h2.locator('.question-encoded')).toContainText('🍏。🩹。♧。📖。🆒');

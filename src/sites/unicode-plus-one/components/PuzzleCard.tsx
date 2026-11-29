@@ -87,21 +87,23 @@ export function PuzzleCard({
             <div className="card-top">
               <div>
                 <Question puzzle={puzzle} solved={solved} />
-                {Object.entries(puzzle.tags ?? {}).map(([tag, text]) => (
-                  <p className="tag-description" key={tag}>
-                    <span className="tag">{tag}</span>
-                    <span>{text}</span>
-                  </p>
-                ))}
                 {puzzle.author && <p className="author">{puzzle.author}</p>}
               </div>
               <div className="card-tools">{tools}</div>
             </div>
 
             <div className="answer-field">
-              <label className="answer-label" htmlFor={`answer-${puzzle.id}`}>
-                第 {index + 1} 题 · 输入答案
-              </label>
+              <div className="answer-heading">
+                <label className="answer-label" htmlFor={`answer-${puzzle.id}`}>
+                  第 {index + 1} 题 · 输入答案
+                </label>
+                {Object.entries(puzzle.tags ?? {}).map(([tag, text]) => (
+                  <p className="tag-description" key={tag}>
+                    <span className="tag">{tag}</span>
+                    <span>{text}</span>
+                  </p>
+                ))}
+              </div>
               <form onSubmit={answer.onSubmit}>
                 <input
                   {...answer.inputProps}
