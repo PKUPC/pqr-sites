@@ -83,6 +83,7 @@ test('explanations unlock after solving and open independently as bubbles', asyn
   await expect(page.locator('.explanation-trigger')).toHaveCount(5);
   await trigger.click();
   await expect(popup).toContainText('韦伯和特斯拉');
+  await expect(popup).toHaveCSS('opacity', '1');
   const accessibility = await new AxeBuilder({ page })
     .include('.explanation-popup')
     .exclude('[data-base-ui-focus-guard]')
