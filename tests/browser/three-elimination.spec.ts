@@ -158,7 +158,9 @@ test('fifth edition: paper glyphs use the intended embedded font faces', async (
   for (const [selector, name] of [
     ['.paper-title h1', 'LMRoman10-Regular'],
     ['.abstract h2', 'NotoSerifSC-Bold'],
+    ['.question-proof-toggle', 'PQRLMRoman10-Bold'],
     ['.proof-heading h4', 'FandolKai-Regular'],
+    ['.proof-heading h4', 'PQRLMRoman10-Italic'],
   ]) {
     const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
     const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });

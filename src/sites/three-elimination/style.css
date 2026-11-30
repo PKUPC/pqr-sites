@@ -7,24 +7,19 @@
 }
 @font-face {
   font-family: 'Latin Modern';
-  src: url('./fonts/LM-bold.woff2') format('woff2');
+  src: url('./fonts/LM-bold-labels.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0020, U+002E, U+0030-0039, U+0043-0044, U+004C, U+0050-0052;
 }
 @font-face {
   font-family: 'Latin Modern';
-  src: url('./fonts/LM-italic.woff2') format('woff2');
+  src: url('./fonts/LM-italic-labels.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
-}
-@font-face {
-  font-family: 'Latin Modern';
-  src: url('./fonts/LM-bold-italic.woff2') format('woff2');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
+  unicode-range: U+0020, U+002E, U+0030-0039;
 }
 @font-face {
   font-family: 'PQR Song';
@@ -43,8 +38,10 @@
   font-style: normal;
   font-display: swap;
   unicode-range:
-    U+00B7, U+2018-201F, U+2026, U+2032-2033, U+25A1, U+3000-30FF, U+3400-9FFF, U+F900-FAFF,
-    U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF;
+    U+4E0E, U+4F8B, U+5165, U+5206, U+5212, U+5219, U+5230, U+5F97, U+6280, U+6301, U+6458, U+652F,
+    U+672F, U+6765, U+6B22, U+6B63, U+786E, U+7AD9, U+7B54, U+7B56, U+7BC7, U+7F51, U+8981, U+89C4,
+    U+89E3, U+8BA1, U+8BBE, U+8BD5, U+8BEF, U+8BF7, U+8C1C, U+8F93, U+8FCE, U+91CD, U+9519, U+9898,
+    U+FF01, U+FF0C, U+FF1A;
 }
 @font-face {
   font-family: 'PQR Song';
@@ -52,9 +49,7 @@
   font-weight: 400;
   font-style: italic;
   font-display: swap;
-  unicode-range:
-    U+00B7, U+2018-201F, U+2026, U+2032-2033, U+25A1, U+3000-30FF, U+3400-9FFF, U+F900-FAFF,
-    U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF;
+  unicode-range: U+6790, U+7684, U+7B2C, U+7B54, U+89E3, U+9898;
 }
 ::highlight(pqr-hidden-multiples) {
   color: transparent;

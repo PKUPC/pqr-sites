@@ -1,0 +1,9 @@
+PQR Latin Modern Roman
+
+LM-regular.woff2 is the 400 regular face distributed by LaTeX.css.
+LM-bold-labels.woff2 is a subset of its LM-bold.woff2, named PQRLMRoman10-Bold.
+LM-italic-labels.woff2 is a subset of its LM-italic.woff2, named PQRLMRoman10-Italic.
+
+The PQR subsets retain the original outlines and metrics of their included glyphs.
+The upstream files are available at https://github.com/vincentdoerig/latex-css/tree/master/fonts.
+Licensing terms are provided in GUST-FONT-LICENSE.txt.

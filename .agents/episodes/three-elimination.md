@@ -39,8 +39,8 @@
 
 字体位于 [fonts](../../src/sites/three-elimination/fonts/)，各字形与许可证均随源码保存，构建时由 Vite 输出 WOFF2 文件。
 
-- 西文使用 [LaTeX.css 提供的 Latin Modern Roman](https://github.com/vincentdoerig/latex-css/tree/master/fonts)，配齐 400 正体、400 斜体、700 粗体及 700 粗斜体，遵循 GUST Font License。
+- 西文正文与输入使用 Latin Modern Roman 400 正体。400 斜体子集覆盖标签句点和无障碍题号，700 粗体子集覆盖粗体标签中的字母、数字和句点。西文字体遵循 GUST Font License。[字体清单](../../src/sites/three-elimination/fonts/MANIFEST-PQR-LatinModern.txt) · [LaTeX.css 字体源码](https://github.com/vincentdoerig/latex-css/tree/master/fonts)
 - 中文正文与标题分别使用 Google Fonts 的 Noto Serif SC 400、700，遵循 SIL Open Font License。`PQR Song` 是本期复合字体的 CSS 名称，按 Unicode 范围负责汉字、假名和中文标点；西文字母、数字与空格交给 Latin Modern。
-- “解／解析”和例题中的中文强调使用 [CTAN 保存的 Fandol Kai](https://ctan.org/pkg/fandol) 400 楷体，作为 `PQR Song` 的 italic 字形，遵循 GPL 与字体例外。此处沿用 CTeX 的中文斜体字体映射方式。`font-synthesis: none` 使字重和斜体使用对应的字体文件。
+- “解／解析”和答题框的无障碍标签使用 Fandol Kai 400 楷体子集，作为 `PQR Song` 的 italic 字形。子集收录“析的第答解题”，遵循 GPL 与字体例外。`font-synthesis: none` 使字重和斜体使用对应的字体文件。[Fandol Kai 字体源码](https://ctan.org/pkg/fandol)
 - 工具栏、页码操作和进度控件使用系统无衬线字体；纸内表单、页眉和正文使用论文复合字体。
-- 中文子集需收录本期源码中的全部非 ASCII 字符，包括作者名的“の”和题面中的 `′`、`″`。更新文字后同步更新子集。实际浏览器字体检查覆盖题面、署名、标题和解析。
+- Noto Serif SC 400 子集覆盖题面、署名和其他正体文字，700 子集覆盖章节标题、题号、制作名单标签、得分表表头和判题提示。新增粗体或斜体文案时，检查对应字形覆盖范围，按需更新字体子集和 `unicode-range`。实际浏览器字体检查覆盖题面、署名、标题和解析。
