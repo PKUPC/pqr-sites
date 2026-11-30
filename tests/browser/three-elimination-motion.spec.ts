@@ -136,6 +136,30 @@ for (const width of [1280, 390]) {
   });
 }
 
+test('fifth edition motion: editing before the first opening frame clears stale feedback', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.goto(path);
+  const card = page.locator('[data-puzzle-id="1"]');
+  const input = card.locator('input');
+  const feedback = card.getByRole('status', { includeHidden: true });
+  await input.fill('错误答案');
+  await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
+  await input.press('Enter');
+  await expect(feedback).toContainText('解答错误，请重试');
+  await expect(feedback).toHaveCSS('height', '0px');
+
+  await input.fill('金蝉遭贬');
+  await expect(feedback).toBeEmpty();
+  await input.press('Enter');
+  await page.clock.runFor(100);
+  await expect(feedback).toContainText('解答正确');
+  await expect(feedback.locator('.feedback-panel')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.header-progress')).toContainText('2 / 80');
+});
+
 test('fifth edition motion: feedback expires and repeated attempts restart its timer', async ({
   page,
 }) => {

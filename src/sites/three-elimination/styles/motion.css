@@ -26,6 +26,10 @@
 .feedback-panel {
   --motion-reveal: 200ms;
 }
+/* An opening canceled at zero height can unmount in the same update. */
+.feedback-panel[data-closed][data-starting-style] {
+  transition: none;
+}
 .proof-reveal {
   transition-delay: 40ms;
 }
