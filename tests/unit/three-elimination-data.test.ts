@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { validatePuzzles } from '../../scripts/validate.mjs';
 import puzzles from '../../src/sites/three-elimination/puzzles.json' with { type: 'json' };
 import type { ThreeEliminationPuzzle } from '../../src/sites/three-elimination/types';
 import type { NumberPart } from '../../src/sites/three-elimination/components/Multiples/numberRuns';
@@ -10,6 +11,11 @@ const text = (parts: NumberPart[]) =>
       typeof part === 'string' ? part : 'multiple' in part ? part.multiple : part.number,
     )
     .join('');
+
+it('accepts structured questions with the validator option enabled', () => {
+  expect(() => validatePuzzles(questions, { allowQuestionParts: true })).not.toThrow();
+  expect(() => validatePuzzles(questions)).toThrow(/Missing question/);
+});
 
 it('preserves the authored punctuation and restores the two ix fragments inside words', () => {
   function read(id: number, original: boolean) {
