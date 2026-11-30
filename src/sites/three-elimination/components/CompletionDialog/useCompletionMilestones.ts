@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { completionSeenKey } from '../../../../lib/progress';
 import { site } from '../../site';
 
 type Milestone = 'main' | 'all';
@@ -12,7 +13,7 @@ interface PendingCompletion {
 
 const seenKeys = {
   main: `pqr:${site.id}:main-completion-seen:v1`,
-  all: `pqr:${site.id}:completion-seen:v1`,
+  all: completionSeenKey(site.id),
 };
 
 function readSeenMilestones() {

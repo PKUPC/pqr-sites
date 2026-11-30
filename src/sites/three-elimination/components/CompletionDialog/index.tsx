@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Dialog } from '../../../../components/Dialog';
+import { site } from '../../site';
 import type { QuizProgress } from '../../types';
 import { NumberValue, QuizTitle } from '../Multiples';
 import { CompletionArtwork } from './CompletionArtwork';
@@ -8,7 +9,6 @@ export function CompletionDialog({
   open,
   allComplete,
   hasMorePuzzles,
-  edition,
   progress,
   onDismiss,
   returnFocus,
@@ -16,7 +16,6 @@ export function CompletionDialog({
   open: boolean;
   allComplete: boolean;
   hasMorePuzzles: boolean;
-  edition: number;
   progress: QuizProgress;
   onDismiss: () => void;
   returnFocus: () => HTMLElement | null;
@@ -36,7 +35,7 @@ export function CompletionDialog({
         ×
       </Dialog.Close>
       <p className="completion-kicker">
-        P&amp;KU 群聊集萃 · 第 <NumberValue value={edition} /> 期
+        P&amp;KU 群聊集萃 · 第 <NumberValue value={site.edition} /> 期
       </p>
       <Dialog.Title render={<h2 />}>恭喜完成！</Dialog.Title>
       <div className="completion-art" role="img" aria-label="举着 100 分牌微笑的红发角色彩色字符画">

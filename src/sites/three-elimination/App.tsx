@@ -207,7 +207,6 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
         open={completion.open}
         allComplete={completion.milestone === 'all'}
         hasMorePuzzles={!quiz.complete}
-        edition={site.edition}
         progress={progress}
         onDismiss={completion.dismiss}
         returnFocus={() =>
