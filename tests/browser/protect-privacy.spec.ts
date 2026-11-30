@@ -128,7 +128,7 @@ test('solved questions start expanded and toggle without hover changes or reflow
   }
 });
 
-test('solved answers become editable placeholders and repeated submissions preserve progress', async ({
+test('correct input stays editable and repeated submissions preserve progress', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -163,7 +163,7 @@ test('solved answers become editable placeholders and repeated submissions prese
   await expect(card.locator('input')).toBeFocused();
   await expect(card.locator('.submit')).toHaveText('答对了');
   await expect(card.locator('.feedback')).toHaveText('第 1 题答对了。');
-  await expect(card.locator('input')).toHaveValue('');
+  await expect(card.locator('input')).toHaveValue('宫崎骏');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '宫崎骏');
   await expect(card.locator('input')).toBeEditable();
   await expect(card.locator('.submit')).toBeEnabled();
@@ -184,6 +184,8 @@ test('solved answers become editable placeholders and repeated submissions prese
   await expect(page.locator('[data-puzzle-id="2"] .submit')).toHaveText('已解');
   await expect(card.locator('.feedback')).toBeEmpty();
   await expect(page.locator('#feedback-2')).toBeEmpty();
+  await expect(page.locator('#answer-2')).toHaveValue('玄武门之变');
+  await page.locator('#answer-2').fill('');
   await page.locator('#answer-2').press('Enter');
   await expect(page.locator('#feedback-2')).toHaveText('请先输入答案。');
   await expect(page.locator('progress')).toHaveJSProperty('value', 2);
@@ -199,14 +201,14 @@ test('solved answers become editable placeholders and repeated submissions prese
   await card.locator('.submit').click();
   await expect(card.locator('.submit')).toHaveText('答对了');
   await expect(card.locator('input')).toBeFocused();
-  await expect(card.locator('input')).toHaveValue('');
+  await expect(card.locator('input')).toHaveValue('宮崎駿');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '宫崎骏');
   await expect(page.locator('progress')).toHaveJSProperty('value', 2);
   await card.locator('.question-toggle').press('Enter');
   await expect(card.locator('.question-toggle')).not.toHaveClass(/show-original/);
   await page.reload();
   await expect(card.locator('.submit')).toHaveText('已解');
-  await expect(card.locator('input')).toHaveValue('');
+  await expect(card.locator('input')).toHaveValue('宫崎骏');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '宫崎骏');
   await expect(card.locator('input')).toBeEditable();
   await expect(card.locator('.submit')).toBeEnabled();
@@ -285,7 +287,7 @@ for (const width of [1280, 390, 320]) {
     await expect(card.locator('.submit')).toHaveCSS('border-top-width', '1px');
     await expect(card.locator('.card-meta')).not.toHaveCSS('background-color', headerColor);
     await expect(card.locator('input')).toHaveCSS('background-color', inputColor);
-    await expect(card.locator('input')).toHaveValue('');
+    await expect(card.locator('input')).toHaveValue('宫崎骏');
     await expect(card.locator('input')).toHaveAttribute('placeholder', '宫崎骏');
     await expect(card.locator('.submit')).toBeEnabled();
     await expect(page.locator('[data-puzzle-id="2"] .submit')).toHaveText('提交');

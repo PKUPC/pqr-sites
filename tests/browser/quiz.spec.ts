@@ -40,9 +40,11 @@ test('abbreviations: wrong answer, both alternatives, persistence, filter and so
     await card.locator('input').fill(answer);
     await card.locator('input').press('Enter');
     await expect(card).toHaveClass(/solved/);
+    await expect(card.locator('input')).toHaveValue(answer);
   }
   await page.reload();
   await expect(page.locator('[data-puzzle-id="88"]')).toHaveClass(/solved/);
+  await expect(card.locator('input')).toHaveValue('附中');
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
   await page.locator('#author-filter').selectOption('小吉');
   await expect(page.locator('.card:visible')).toHaveCount(2);
@@ -99,6 +101,7 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await card.locator('input').fill('数九歌');
   await card.locator('input').press('Enter');
   await expect(card.locator('input')).toHaveAttribute('readonly', '');
+  await expect(card.locator('input')).toHaveValue('数九歌');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '九九歌');
   await expect(card.locator('.submit')).toBeDisabled();
   const toggle = card.locator('.question-toggle');
@@ -108,6 +111,7 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await toggle.press('Space');
   await expect(toggle).not.toHaveClass(/show-original/);
   await page.reload();
+  await expect(card.locator('input')).toHaveValue('九九歌');
   await expect(card.locator('.submit')).toBeDisabled();
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
   await page.locator('#author-filter').selectOption('CALS');

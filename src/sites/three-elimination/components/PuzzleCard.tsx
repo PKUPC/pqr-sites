@@ -123,7 +123,6 @@ export function PuzzleCard({
       solved={solved}
       onSolve={onSolve}
       onAttempt={onAttempt}
-      preserveCorrectValue
     >
       {(answer) => {
         const result = answer.error ?? (attempt?.result === 'correct' ? 'correct' : null);
