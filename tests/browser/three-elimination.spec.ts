@@ -336,24 +336,33 @@ for (const [lastId, originalQuestion] of [
     await input.fill([puzzle.answers].flat()[0]);
     await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
     await input.press('Enter');
-    await page.clock.runFor(200);
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
     await expect(card.locator('.question-text')).toHaveText(originalQuestion, {
       useInnerText: true,
     });
     const target = card.locator(puzzle.explanation ? '.proof-heading' : '.feedback');
-    const targetBox = (await target.boundingBox())!;
-    const viewportBox = (await page.locator('.reader-viewport').boundingBox())!;
-    expect(targetBox.y).toBeGreaterThanOrEqual(viewportBox.y - 1);
-    expect(targetBox.y + targetBox.height).toBeLessThanOrEqual(
-      viewportBox.y + viewportBox.height + 1,
-    );
+    await expect(target).toBeVisible();
+    const frameMs = 16;
+    await expect
+      .poll(
+        async () => {
+          await page.clock.runFor(frameMs);
+          return target.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const viewport = element.closest('.reader-viewport')!.getBoundingClientRect();
+            return Math.max(viewport.top - box.top, box.bottom - viewport.bottom);
+          });
+        },
+        { message: 'Final feedback should fit vertically inside the reader viewport' },
+      )
+      .toBeLessThanOrEqual(1);
     const frame = card.locator('xpath=ancestor::*[contains(@class, "page-frame")]');
     const frameBox = (await frame.boundingBox())!;
     const sheetBox = (await frame.locator('.reader-page').boundingBox())!;
     expect(frameBox.height).toBeGreaterThanOrEqual(sheetBox.height - 1);
     await expect(dialog).toBeHidden();
-    await page.clock.runFor(200);
+    // Scrolling may have completed anywhere within the last sampled frame.
+    await page.clock.runFor(600 - frameMs);
     await expect(dialog).toBeHidden();
     await page.clock.resume();
     await expect(dialog).toBeVisible();
