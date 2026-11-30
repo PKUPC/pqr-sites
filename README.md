@@ -10,12 +10,12 @@
 
 每期活动有自己的规则与例题。打开页面后，先阅读说明，再在题目下方输入答案并按回车提交；页面会提示答案是否正确，并记录解题进度。当前存档无需注册，进度保存在当前浏览器中，更换设备、域名或清除浏览器数据后不会自动同步。
 
-| 期数    | 主题      | 存档入口                                                         |
-| ------- | --------- | ---------------------------------------------------------------- |
-| 第 2 期 | 缩略      | [开始游玩](https://eviations.pqr.pkupuzzle.art/)                 |
-| 第 3 期 | unicode+1 | [开始游玩](https://unicode-plus-one.pqr.pkupuzzle.art/)          |
-| 第 4 期 | 保护隐私  | [本地源码](src/sites/protect-privacy/) · `/protect-privacy/`     |
-| 第 5 期 | 三消Quiz  | [本地源码](src/sites/three-elimination/) · `/three-elimination/` |
+| 期数    | 主题      | 存档入口                                                     |
+| ------- | --------- | ------------------------------------------------------------ |
+| 第 2 期 | 缩略      | [开始游玩](https://pqr.pkupuzzle.art/missing-abbreviations/) |
+| 第 3 期 | unicode+1 | [开始游玩](https://pqr.pkupuzzle.art/unicode-plus-one/)      |
+| 第 4 期 | 保护隐私  | [开始游玩](https://pqr.pkupuzzle.art/protect-privacy/)       |
+| 第 5 期 | 三消Quiz  | [开始游玩](https://pqr.pkupuzzle.art/three-elimination/)     |
 
 ## 关于 P&KU
 
