@@ -21,6 +21,7 @@ export function PuzzleCard({
   onFeedbackPresented: (id: number, target: HTMLElement) => void;
 }) {
   const card = useRef<HTMLElement>(null);
+  const questionToggle = useRef<HTMLButtonElement>(null);
   const animation = useRef<Animation | undefined>(undefined);
   const attemptNumber = useRef(0);
   const [attempt, setAttempt] = useState<{ result: AnswerResult; number: number } | null>(null);
@@ -75,6 +76,11 @@ export function PuzzleCard({
       cancelAnimationFrame(finishedFrame);
     };
   }, [solved, correctAttempt, puzzle.id, onFeedbackPresented]);
+
+  function toggleOriginal() {
+    questionToggle.current?.focus({ preventScroll: true });
+    setOriginalOpen((open) => !open);
+  }
 
   function onAttempt(result: AnswerResult) {
     setAttempt({ result, number: ++attemptNumber.current });
@@ -150,29 +156,20 @@ export function PuzzleCard({
               <Question
                 puzzle={puzzle}
                 original={showOriginal}
-                onToggle={
-                  canToggleOriginal
-                    ? () =>
-                        card.current
-                          ?.querySelector<HTMLButtonElement>('.question-proof-toggle')
-                          ?.click()
-                    : undefined
-                }
+                onToggle={canToggleOriginal ? toggleOriginal : undefined}
                 heading={
                   <h3 className="problem-heading" id={`problem-${puzzle.id}`}>
                     <span className="problem-number">
                       {canToggleOriginal ? (
                         <button
+                          ref={questionToggle}
                           type="button"
                           className="question-proof-toggle"
                           data-question-toggle=""
                           aria-expanded={showOriginal}
                           aria-controls={`question-${puzzle.id}${explanation ? ` proof-${puzzle.id}` : ''}`}
                           title={showOriginal ? '切回三消题面' : '还原原题'}
-                          onClick={(event) => {
-                            event.currentTarget.focus({ preventScroll: true });
-                            setOriginalOpen((open) => !open);
-                          }}
+                          onClick={toggleOriginal}
                         >
                           题 {index + 1}.
                         </button>

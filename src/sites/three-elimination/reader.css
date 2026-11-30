@@ -205,10 +205,6 @@
   --page-pack-height: var(--page-height);
   padding-top: 44px;
 }
-.reader-question-page .running-head {
-  margin-top: 0;
-  margin-bottom: 20px;
-}
 .question-page-heading,
 .question-host {
   display: flow-root;
@@ -266,9 +262,6 @@
 }
 .reader-page .section-heading:first-of-type {
   margin-top: 0;
-}
-.reader-page .abstract {
-  margin-bottom: 28px;
 }
 .reader-page .page-problems {
   scroll-margin-top: 30px;
@@ -377,10 +370,6 @@
     margin-inline: 0;
   }
   .running-head {
-    margin-top: 0;
-    margin-bottom: 16px;
-  }
-  .reader-question-page .running-head {
     margin-bottom: 16px;
   }
   .reader-question-page .problem {

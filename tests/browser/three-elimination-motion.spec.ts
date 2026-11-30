@@ -217,6 +217,27 @@ test('fifth edition motion: narrow tools and zoom animate without losing the pag
     .poll(async () => (await firstFrame.boundingBox())!.width)
     .toBeCloseTo(initialWidth, 0);
   await expect(pageNumber).toHaveValue('2');
+
+  await page.locator('#reader-zoom').evaluate(
+    (select: HTMLSelectElement) =>
+      new Promise<void>((resolve) => {
+        const reader = select.closest('.document-reader')!;
+        const next = reader.querySelector<HTMLButtonElement>('button[aria-label="下一页"]')!;
+        const observer = new MutationObserver(() => {
+          if (!reader.hasAttribute('data-zooming')) return;
+          observer.disconnect();
+          next.click();
+          resolve();
+        });
+        observer.observe(reader, { attributeFilter: ['data-zooming'] });
+        select.value = '150';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }),
+  );
+  await expect
+    .poll(async () => (await firstFrame.boundingBox())!.width)
+    .toBeCloseTo(initialWidth * 1.5, 0);
+  await expect(pageNumber).toHaveValue('3');
 });
 
 test('fifth edition motion: restored text settles before the completion waiting interval', async ({

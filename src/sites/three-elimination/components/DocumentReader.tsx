@@ -122,6 +122,13 @@ function PageSheet({
   );
 }
 
+function captureZoomAnchor(view: HTMLElement | null, page: number) {
+  const target = view?.querySelector<HTMLElement>(`[data-page-number="${page}"]`);
+  if (!view || !target) return null;
+  const box = target.getBoundingClientRect();
+  return { page, offset: (view.getBoundingClientRect().top - box.top) / box.height };
+}
+
 export function DocumentReader({
   pages,
   documentRef,
@@ -195,14 +202,7 @@ export function DocumentReader({
 
   useLayoutEffect(() => {
     if (scale === targetScale || zoomAnchor.current) return;
-    const view = viewport.current;
-    const target = view?.querySelector<HTMLElement>(`[data-page-number="${currentPage}"]`);
-    if (!view || !target) return;
-    const box = target.getBoundingClientRect();
-    zoomAnchor.current = {
-      page: currentPage,
-      offset: (view.getBoundingClientRect().top - box.top) / box.height,
-    };
+    zoomAnchor.current = captureZoomAnchor(viewport.current, currentPage);
   }, [currentPage, scale, targetScale]);
 
   useLayoutEffect(() => {
@@ -217,14 +217,6 @@ export function DocumentReader({
     if (scale === targetScale) zoomAnchor.current = null;
   }, [scale, targetScale, zoom]);
 
-  function captureZoomAnchor(page: number) {
-    const view = viewport.current;
-    const target = view?.querySelector<HTMLElement>(`[data-page-number="${page}"]`);
-    if (!view || !target) return null;
-    const box = target.getBoundingClientRect();
-    return { page, offset: (view.getBoundingClientRect().top - box.top) / box.height };
-  }
-
   function goToPage(value: number) {
     const destination = Number.isFinite(value)
       ? Math.max(1, Math.min(pages.length, Math.round(value)))
@@ -233,7 +225,8 @@ export function DocumentReader({
       `[data-page-number="${destination}"]`,
     );
     target?.scrollIntoView({ block: 'start', inline: 'nearest' });
-    zoomAnchor.current = scale === targetScale ? null : captureZoomAnchor(destination);
+    zoomAnchor.current =
+      scale === targetScale ? null : captureZoomAnchor(viewport.current, destination);
     pageAnimation.current?.cancel();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       pageAnimation.current = target
@@ -245,7 +238,7 @@ export function DocumentReader({
   }
 
   function changeZoom(value: string) {
-    zoomAnchor.current = captureZoomAnchor(currentPage);
+    zoomAnchor.current = captureZoomAnchor(viewport.current, currentPage);
     setZoom(value);
   }
 

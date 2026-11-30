@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 interface PuzzleItem {
@@ -17,7 +17,7 @@ export function PuzzlePage({
 }: {
   ids: number[];
   hosts: Hosts;
-  first: boolean;
+  first?: boolean;
   labelledBy?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -74,11 +74,13 @@ export function usePuzzlePagination({
     .filter((item) => !item.hidden)
     .map((item) => item.id)
     .join(',');
-  const [groups, setGroups] = useState(() => [
-    items.filter((item) => !item.hidden).map((item) => item.id),
-  ]);
+  const visibleIds = useMemo(
+    () => (visibleKey ? visibleKey.split(',').map(Number) : []),
+    [visibleKey],
+  );
+  const [groups, setGroups] = useState(() => [visibleIds]);
   const groupKey = useRef(groups.map((group) => group.join(',')).join('|'));
-  const previousVisibleKey = useRef(visibleKey);
+  const previousVisibleIds = useRef(visibleIds);
   const restore = useRef<{
     element: HTMLElement;
     top: number;
@@ -92,12 +94,11 @@ export function usePuzzlePagination({
     );
     const sheet = firstContainer?.closest<HTMLElement>('.reader-question-page');
     if (!sheet || !firstContainer) return;
-    const ids = visibleKey ? visibleKey.split(',').map(Number) : [];
     let active = true;
     let lastWidth = -1;
     const measure = () => {
       if (!active) return;
-      for (const id of ids) {
+      for (const id of visibleIds) {
         const host = hosts.get(id)!;
         if (!host.isConnected) firstContainer.append(host);
       }
@@ -111,7 +112,7 @@ export function usePuzzlePagination({
       const headingHeight = outerHeight(sheet.querySelector('.question-page-heading'));
       const packed: number[][] = [[]];
       let used = headingHeight;
-      ids.forEach((id) => {
+      visibleIds.forEach((id) => {
         const card = hosts.get(id)!.querySelector<HTMLElement>('.problem')!;
         const cardStyle = getComputedStyle(card);
         const height =
@@ -156,7 +157,7 @@ export function usePuzzlePagination({
       active = false;
       observer.disconnect();
     };
-  }, [visibleKey, hosts, root, labelledBy]);
+  }, [visibleIds, hosts, root, labelledBy]);
 
   useLayoutEffect(() => {
     const saved = restore.current;
@@ -171,12 +172,12 @@ export function usePuzzlePagination({
   }, [groups, root]);
 
   useLayoutEffect(() => {
-    if (previousVisibleKey.current === visibleKey) return;
-    previousVisibleKey.current = visibleKey;
+    if (previousVisibleIds.current === visibleIds) return;
+    previousVisibleIds.current = visibleIds;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const animations: Animation[] = [];
     const frame = requestAnimationFrame(() => {
-      for (const id of visibleKey.split(',').filter(Boolean).map(Number)) {
+      for (const id of visibleIds) {
         const host = hosts.get(id);
         if (!host?.isConnected || host.contains(document.activeElement)) continue;
         animations.push(
@@ -194,7 +195,7 @@ export function usePuzzlePagination({
       cancelAnimationFrame(frame);
       animations.forEach((animation) => animation.cancel());
     };
-  }, [visibleKey, hosts]);
+  }, [visibleIds, hosts]);
 
   return {
     groups,

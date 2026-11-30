@@ -93,7 +93,6 @@
   font-size: 17px;
   line-height: 1.7;
   color: var(--paper-ink);
-  background: var(--paper-surface);
   text-rendering: optimizeLegibility;
 }
 * {
@@ -115,8 +114,7 @@ select {
   color: inherit;
 }
 button,
-select,
-summary {
+select {
   cursor: pointer;
 }
 select {
@@ -232,7 +230,7 @@ a {
   font-weight: 700;
 }
 .abstract {
-  margin: 0 2.6rem 34px;
+  margin: 0 2.6rem 28px;
   font-size: var(--text-sub);
   line-height: 1.65;
 }
@@ -765,21 +763,12 @@ a {
     --text-display: 2rem;
     --text-heading: 1.28rem;
   }
-  .paper-title {
-    margin-bottom: 32px;
-  }
-  .paper-title h1 {
-    margin-bottom: 16px;
-  }
   .edition {
     font-size: var(--text-sub);
   }
   .score-table th,
   .score-table td {
     padding: 3px 11px;
-  }
-  .abstract {
-    margin: 0 0.8rem 30px;
   }
   .problem-controls {
     display: grid;

@@ -28,7 +28,6 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
     { main: { score: 0, total: 0 }, dlc: { score: 0, total: 0 } },
   );
   const mainComplete = puzzles.every((puzzle) => puzzle.dlc || quiz.solved.has(puzzle.id));
-  const canOpenCompletion = mainComplete || preview;
   const completion = useCompletionMilestones({
     preview,
     mainComplete,
@@ -79,7 +78,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
             <p className="edition">P&amp;KU 群聊集萃 · 第 {site.edition} 期</p>
             <div className="header-progress">
               <div className="score-table-link">
-                {canOpenCompletion && (
+                {mainComplete && (
                   <button
                     type="button"
                     className="header-progress-trigger"
@@ -90,7 +89,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
                 )}
                 <ScoreSummary progress={progress} variant="table" />
               </div>
-              {canOpenCompletion && (
+              {mainComplete && (
                 <button
                   type="button"
                   className="completion-hint"
@@ -181,12 +180,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
                   </div>
                 </div>
               )}
-              <PuzzlePage
-                ids={group}
-                hosts={dlcPagination.hosts}
-                first={false}
-                labelledBy="dlc-title"
-              />
+              <PuzzlePage ids={group} hosts={dlcPagination.hosts} labelledBy="dlc-title" />
             </>
           ),
         }))

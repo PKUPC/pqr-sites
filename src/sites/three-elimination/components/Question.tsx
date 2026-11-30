@@ -11,7 +11,7 @@ export function Question({
 }: {
   puzzle: ThreeEliminationPuzzle;
   original: boolean;
-  heading?: ReactNode;
+  heading: ReactNode;
   onToggle?: () => void;
 }) {
   const parts = useMemo(
