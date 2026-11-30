@@ -58,7 +58,10 @@ for (const [slug, puzzles] of [
     await expect(dialog).toBeVisible();
     await page.getByRole('button', { name: '关闭', exact: true }).click();
     await expect(replay).toBeFocused();
-    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(solved);
+    expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), key))!)).toEqual({
+      ...JSON.parse(solved),
+      answers: { [last.id]: [last.answers].flat()[0] },
+    });
   });
 
   test(`${slug}: completed progress supports touch and preview preserves saved state`, async ({

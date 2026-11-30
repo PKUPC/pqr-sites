@@ -208,7 +208,7 @@ test('correct input stays editable and repeated submissions preserve progress', 
   await expect(card.locator('.question-toggle')).not.toHaveClass(/show-original/);
   await page.reload();
   await expect(card.locator('.submit')).toHaveText('已解');
-  await expect(card.locator('input')).toHaveValue('宫崎骏');
+  await expect(card.locator('input')).toHaveValue('宮崎駿');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '宫崎骏');
   await expect(card.locator('input')).toBeEditable();
   await expect(card.locator('.submit')).toBeEnabled();

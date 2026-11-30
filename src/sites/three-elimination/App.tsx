@@ -46,12 +46,12 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
     content: (
       <PuzzleCard
         {...item}
-        onSolve={(id, input) => {
+        onSolve={(id, input, answer) => {
           if (!item.solved) {
             const finishesMain = !item.puzzle.dlc && remainingMain === 1;
             completion.queue(id, input, finishesMain, quiz.solved.size + 1 === quiz.total);
           }
-          quiz.solve(id, input);
+          quiz.solve(id, input, answer);
         }}
         onFeedbackPresented={completion.onFeedbackPresented}
       />

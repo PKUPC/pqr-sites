@@ -193,6 +193,7 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   await page.reload();
   await expect(cover.locator('.paper-title .header-progress')).toContainText(`5 / ${mainTotal}`);
   await expect(page.locator('.problem.solved')).toHaveCount(2);
+  await expect(page.locator('#answer-6')).toHaveValue('法语');
   const mainCards = page.locator('.page-problems[aria-labelledby="puzzle-title"] .problem');
   await expect(mainCards).toHaveCount(25);
   expect(await mainCards.getByRole('heading', { level: 3 }).allTextContents()).toEqual(
@@ -233,7 +234,7 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   }
   for (const [id, answer] of [
     [1, '金蝉遭贬'],
-    [6, '法语'],
+    [6, 'French'],
     [28, '小王子'],
     [29, '两个'],
   ] as const) {
@@ -257,6 +258,8 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   await page.locator('#answer-1').fill('修改中的解答');
   await expect(page.locator('.running-head').first()).toContainText('正篇 14/80 · DLC 5/41');
   await page.reload();
+  await expect(page.locator('#answer-6')).toHaveValue('French');
+  await expect(page.locator('#answer-1')).toHaveValue('金蝉遭贬');
   await expect(cover.locator('.paper-title .header-progress')).toContainText('14 / 80');
   await expect(cover.locator('.paper-title .header-progress')).toContainText('5 / 41');
   for (const width of [1280, 851, 850, 390, 320]) {
@@ -424,7 +427,7 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
   await expect(rebus.getByRole('table', { name: '完整字谜' })).toContainText('708');
   await expect(rebus.locator('.explanation')).toContainText('七零八落');
   await page.reload();
-  await expect(input).toHaveValue('小王子');
+  await expect(input).toHaveValue(' 小王子 ');
   await expect(page.locator('.header-progress')).toContainText('7 / 41');
   await input.focus();
   await page.screenshot({
@@ -655,7 +658,8 @@ test('fifth edition: solution feedback, original question, persistence, filter a
   await expect(page.locator('.header-progress')).toContainText('5 / 80');
   await expect(card).toHaveClass(/solved/);
   await expect(question).toHaveText(original, { useInnerText: true });
-  await expect(input).toHaveValue('金蝉遭贬');
+  await expect(input).toHaveValue('金蝉子遭贬');
+  await expect(deepThought).toHaveValue('  deep thought  ');
   await expect(input).toBeEditable();
   await expect(card.locator('.feedback')).toBeEmpty();
   await expect(card.locator('.submit')).toHaveText('核对');

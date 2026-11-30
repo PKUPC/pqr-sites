@@ -12,6 +12,7 @@ export function PuzzleCard({
   puzzle,
   index,
   solved,
+  savedAnswer,
   hidden,
   onSolve,
   onFeedbackPresented,
@@ -116,6 +117,7 @@ export function PuzzleCard({
       id={puzzle.id}
       answers={puzzle.answers}
       solved={solved}
+      savedAnswer={savedAnswer}
       onSolve={onSolve}
       onAttempt={onAttempt}
     >

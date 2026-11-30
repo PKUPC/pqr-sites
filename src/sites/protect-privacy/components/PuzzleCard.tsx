@@ -11,6 +11,7 @@ export function PuzzleCard({
   puzzle,
   index,
   solved,
+  savedAnswer,
   hidden,
   onSolve,
 }: QuizCardProps<PrivacyPuzzle>) {
@@ -65,6 +66,7 @@ export function PuzzleCard({
       id={puzzle.id}
       answers={acceptedAnswers}
       solved={solved}
+      savedAnswer={savedAnswer}
       onSolve={onSolve}
       onAttempt={onAttempt}
     >

@@ -6,8 +6,11 @@ export function completionSeenKey(id: string) {
   return `pqr:${id}:completion-seen:v1`;
 }
 
-export function decodeProgress(raw: string | null, validIds: number[]): Set<number> {
-  if (!raw) return new Set();
+export function decodeProgress(raw: string | null, validIds: number[]) {
+  const solved = new Set<number>();
+  const answers: Record<number, string> = {};
+  const progress = { solved, answers };
+  if (!raw) return progress;
   try {
     const data: unknown = JSON.parse(raw);
     if (
@@ -18,16 +21,27 @@ export function decodeProgress(raw: string | null, validIds: number[]): Set<numb
       !('solved' in data) ||
       !Array.isArray(data.solved)
     )
-      return new Set();
+      return progress;
+    const savedAnswers =
+      'answers' in data &&
+      data.answers &&
+      typeof data.answers === 'object' &&
+      !Array.isArray(data.answers)
+        ? (data.answers as Record<number, unknown>)
+        : {};
     const valid = new Set(validIds);
-    return new Set(
-      data.solved.filter((id): id is number => typeof id === 'number' && valid.has(id)),
-    );
+    for (const id of data.solved) {
+      if (typeof id !== 'number' || !valid.has(id)) continue;
+      solved.add(id);
+      const answer = savedAnswers[id];
+      if (typeof answer === 'string' && answer.trim()) answers[id] = answer;
+    }
   } catch {
-    return new Set();
+    // Malformed storage starts a fresh quiz.
   }
+  return progress;
 }
 
-export function encodeProgress(solved: Set<number>) {
-  return JSON.stringify({ version: 1, solved: [...solved].sort((a, b) => a - b) });
+export function encodeProgress(solved: Set<number>, answers?: Record<number, string>) {
+  return JSON.stringify({ version: 1, solved: [...solved].sort((a, b) => a - b), answers });
 }

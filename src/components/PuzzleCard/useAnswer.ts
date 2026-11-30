@@ -26,6 +26,7 @@ export function useAnswer({
   id,
   answers,
   solved,
+  savedAnswer,
   onSolve,
   lockWhenSolved = false,
   policy,
@@ -34,13 +35,15 @@ export function useAnswer({
   id: number;
   answers: string | string[];
   solved: boolean;
-  onSolve: (id: number, input: HTMLInputElement | null) => void;
+  savedAnswer?: string;
+  onSolve: (id: number, input: HTMLInputElement | null, answer: string) => void;
   lockWhenSolved?: boolean;
   policy?: AnswerPolicy;
   onAttempt?: (result: AnswerResult) => void;
 }): AnswerState {
   const referenceAnswer = [answers].flat()[0];
-  const [value, setValue] = useState(() => (solved ? referenceAnswer : ''));
+  const [draft, setDraft] = useState<string>();
+  const value = draft ?? (solved ? (savedAnswer ?? referenceAnswer) : '');
   const [error, setError] = useState<AnswerState['error']>(null);
   const [recentIncorrect, setRecentIncorrect] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -68,7 +71,7 @@ export function useAnswer({
     }
     setError(null);
     onAttempt?.('correct');
-    onSolve(id, inputRef.current);
+    onSolve(id, inputRef.current, value);
   };
 
   return {
@@ -87,7 +90,7 @@ export function useAnswer({
         composing.current = false;
       },
       onChange: (event) => {
-        setValue(event.target.value);
+        setDraft(event.target.value);
         setError(null);
       },
     },
