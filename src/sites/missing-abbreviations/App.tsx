@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import catalog from '../catalog.json' with { type: 'json' };
 import { FloatingNotes } from '../../components/FloatingNotes';
 import { useQuiz } from '../../hooks/useQuiz';
 import type { Puzzle } from '../../types/puzzle';
@@ -7,7 +6,7 @@ import { Introduction } from './components/Introduction';
 import { PuzzleCard } from './components/PuzzleCard';
 import { Completion, useCompletion } from '../../components/Completion';
 
-const site = catalog.find((site) => site.id === 'missing-abbreviations')!;
+const site = { id: 'missing-abbreviations', title: '缩略', edition: 2 } as const;
 
 export function App({ puzzles }: { puzzles: Puzzle[] }) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';

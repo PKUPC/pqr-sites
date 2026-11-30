@@ -1,3 +1,1 @@
-import catalog from '../catalog.json' with { type: 'json' };
-
-export const site = catalog.find((entry) => entry.id === 'three-elimination')!;
+export const site = { id: 'three-elimination', edition: 5 } as const;

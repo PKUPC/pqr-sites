@@ -38,7 +38,7 @@ npm run preview
 
 ## 分期维护
 
-[活动目录](src/sites/catalog.json) 记录期数、站点 ID、活动名称、简介、题数和主题色，供首页及构建元信息使用。维护某一期时，阅读 [`.agents/episodes/`](.agents/episodes) 下以站点 ID 命名的 Markdown 文件。每期一个文件，用来记录该期的路径、题库、专属规则和验证入口。
+[活动目录](src/sites/catalog.json) 记录期数、站点 ID、活动名称、简介、题数和主题色，供首页及构建使用。各期页面直接定义自己用到的站点 ID、期数和标题。维护某一期时，阅读 [`.agents/episodes/`](.agents/episodes) 下以站点 ID 命名的 Markdown 文件。每期一个文件，用来记录该期的路径、题库、专属规则和验证入口。
 
 ## 内容与代码组织
 
