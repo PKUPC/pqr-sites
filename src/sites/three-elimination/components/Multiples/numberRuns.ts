@@ -54,7 +54,7 @@ function hanMultiple(token: string) {
   return sum % 3 === 0;
 }
 
-export function numberRuns(text: string): NumberRun[] {
+function numberRuns(text: string): NumberRun[] {
   const runs: NumberRun[] = [];
   for (const { 0: token, index: start } of text.matchAll(tokens)) {
     const add = (offset: number, length: number, multiple: boolean) => {
@@ -90,4 +90,18 @@ export function numberRuns(text: string): NumberRun[] {
     }
   }
   return runs;
+}
+
+export type NumberPart = string | { number: string; multiple: boolean };
+
+export function prepareNumberText(text: string): NumberPart[] {
+  const parts: NumberPart[] = [];
+  let offset = 0;
+  for (const { start, end, multiple } of numberRuns(text)) {
+    if (offset < start) parts.push(text.slice(offset, start));
+    parts.push({ number: text.slice(start, end), multiple });
+    offset = end;
+  }
+  if (offset < text.length) parts.push(text.slice(offset));
+  return parts;
 }

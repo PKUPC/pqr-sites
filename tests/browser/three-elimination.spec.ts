@@ -43,9 +43,12 @@ test('fifth edition: text clicks hide and restore whole multiples of three', asy
     page
       .locator(selector)
       .evaluate((element) =>
-        [...(CSS.highlights.get('pqr-hidden-multiples') ?? [])]
-          .filter((range) => element.contains(range.startContainer))
-          .map((range) => range.toString()),
+        [...element.querySelectorAll('[data-multiple]')]
+          .filter(
+            (node) =>
+              !node.closest('[data-question-hidden]') && getComputedStyle(node).opacity === '0',
+          )
+          .map((node) => node.textContent),
       );
 
   await title.click();
@@ -66,7 +69,7 @@ test('fifth edition: text clicks hide and restore whole multiples of three', asy
   await input.press('Enter');
   const toggle = card.locator('.question-proof-toggle');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await clickText(page.locator('.score-table .score-multiple').filter({ hasText: /^3$/ }), '3');
+  await clickText(page.locator('.score-table [data-multiple]').filter({ hasText: /^3$/ }), '3');
   await expect(page.locator('html')).toHaveAttribute('data-hide-multiples', '');
   await clickText(page.locator('.running-counts').first(), '3');
   await expect(page.locator('html')).not.toHaveAttribute('data-hide-multiples');
@@ -1037,7 +1040,7 @@ test('fifth edition: the last main answer opens completion and unlocks the score
   await expect(answer).toBeFocused();
   await expect(scoreTrigger).toBeVisible();
   await expect(dialog).toBeHidden();
-  const scoreMultiple = page.locator('.score-table .score-multiple');
+  const scoreMultiple = page.locator('.score-table [data-multiple]');
   await scoreTrigger.hover();
   await expect(scoreTrigger).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(scoreMultiple).toHaveCSS('background-color', 'rgb(255, 255, 255)');

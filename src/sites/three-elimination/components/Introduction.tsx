@@ -1,3 +1,4 @@
+import { NumberValue, QuizTitle } from './Multiples';
 import { AuthorNames } from './AuthorNames';
 
 export function Introduction({ mainCount, dlcCount }: { mainCount: number; dlcCount: number }) {
@@ -9,17 +10,20 @@ export function Introduction({ mainCount, dlcCount }: { mainCount: number; dlcCo
           <p>
             <strong>欢迎来到 PQR！</strong>
             <br />
-            这是 P&amp;KU 群在每周五晚 <span className="number-run">21:00</span> 举行的 Quiz /
-            微型谜题企划 P&amp;ku Quiz Research！本期主题是
+            这是 P&amp;KU 群在每周五晚{' '}
+            <span className="number-run">
+              <span data-multiple="">21</span>:<span data-multiple="">00</span>
+            </span>{' '}
+            举行的 Quiz / 微型谜题企划 P&amp;ku Quiz Research！本期主题是
             <span className="inline-title">
-              「三消<span lang="en">Quiz</span>」
+              「<QuizTitle />」
             </span>
             。
           </p>
           <p>
             前四期企划分别为「说文解字」「缩略」「unicode+1」「保护隐私」。PQR
             每期围绕一种共同的规则展开，将日常问答与文字、数字、符号的变化结合起来，再把群聊中的题目整理成可以随时游玩的线上存档。本期正篇收录{' '}
-            {mainCount} 题，另有 {dlcCount} 道
+            <NumberValue value={mainCount} /> 题，另有 <NumberValue value={dlcCount} /> 道
             DLC，保留原有题序、署名和分数。作答时可从句式、标点与上下文寻找线索，在各题「解.」处填写答案。解题进度自动保存在当前浏览器中，方便下次继续。
           </p>
         </div>
@@ -63,11 +67,12 @@ export function Introduction({ mainCount, dlcCount }: { mainCount: number; dlcCo
         </h2>
         <div id="rules">
           <p>
-            <strong>规则：</strong>题目中所隐去的数均为 3 的倍数。请根据剩余信息回答问题。
+            <strong>规则：</strong>题目中所隐去的数均为 <span data-multiple="">3</span>{' '}
+            的倍数。请根据剩余信息回答问题。
           </p>
           <section className="rule-example" aria-labelledby="example-title">
             <h3 id="example-title">
-              <strong>例题.</strong>刘备三顾茅庐请出的军师是谁？
+              <strong>例题.</strong>刘备<span data-multiple="">三</span>顾茅庐请出的军师是谁？
             </h3>
             <dl className="example-steps">
               <div>
@@ -84,7 +89,10 @@ export function Introduction({ mainCount, dlcCount }: { mainCount: number; dlcCo
                 <dt>
                   <em>解析.</em>
                 </dt>
-                <dd>「三」是 3 的倍数，被隐去了；还原「三顾茅庐」即可答出诸葛亮。</dd>
+                <dd>
+                  「<span data-multiple="">三</span>」是 <span data-multiple="">3</span>{' '}
+                  的倍数，被隐去了；还原「<span data-multiple="">三</span>顾茅庐」即可答出诸葛亮。
+                </dd>
               </div>
             </dl>
           </section>

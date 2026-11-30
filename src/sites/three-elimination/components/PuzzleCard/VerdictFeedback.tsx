@@ -1,6 +1,6 @@
 import { Collapsible } from '@base-ui/react/collapsible';
 import { useLayoutEffect, useRef } from 'react';
-import type { AnswerResult } from '../../../components/PuzzleCard';
+import type { AnswerResult } from '../../../../components/PuzzleCard';
 
 export function VerdictFeedback({
   id,

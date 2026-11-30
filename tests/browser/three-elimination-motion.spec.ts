@@ -280,11 +280,12 @@ test('fifth edition motion: restored text settles before the completion waiting 
   await expect(card.locator('.question-text')).toHaveText('九九八十一难的第一难是什么？', {
     useInnerText: true,
   });
+  const timeline = page.locator('html');
+  await expect(timeline).toHaveAttribute('data-motion-restored-at', /\d+/, { timeout: 15_000 });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  const restoredAt = Number(await page.locator('html').getAttribute('data-motion-restored-at'));
-  const openedAt = Number(await page.locator('html').getAttribute('data-motion-dialog-at'));
-  expect(restoredAt).toBeGreaterThan(0);
+  const restoredAt = Number(await timeline.getAttribute('data-motion-restored-at'));
+  const openedAt = Number(await timeline.getAttribute('data-motion-dialog-at'));
   expect(openedAt - restoredAt).toBeGreaterThanOrEqual(590);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

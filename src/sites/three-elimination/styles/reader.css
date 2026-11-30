@@ -196,11 +196,6 @@
 .reader-file-short [lang='en'] {
   margin-left: 0.24em;
 }
-.running-counts {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-}
 .reader-question-page {
   --page-pack-height: var(--page-height);
   padding-top: 44px;

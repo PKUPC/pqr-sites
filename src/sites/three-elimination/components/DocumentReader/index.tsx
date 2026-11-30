@@ -7,9 +7,10 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import type { QuizProgress } from '../types';
-import { site } from '../site';
-import { ScoreSummary } from './ScoreSummary';
+import type { QuizProgress } from '../../types';
+import { site } from '../../site';
+import { NumberValue, QuizTitle } from '../Multiples';
+import { ScoreSummary } from '../ScoreSummary';
 import { useAnimatedZoom } from './useAnimatedZoom';
 
 interface DocumentPage {
@@ -100,7 +101,7 @@ function PageSheet({
         {index > 0 && (
           <header className="running-head">
             <span className="running-title">
-              三消<span lang="en">Quiz</span>
+              <QuizTitle />
             </span>
             <span className="running-counts">
               <ScoreSummary progress={progress} />
@@ -111,7 +112,7 @@ function PageSheet({
         <footer className="page-footer">
           <span className="page-footer-edition">PQR · {String(site.edition).padStart(2, '0')}</span>
           <span className="page-folio" aria-label={`第 ${index + 1} 页，共 ${total} 页`}>
-            {index + 1}
+            <NumberValue value={index + 1} />
           </span>
           <a className="page-footer-site" href="/" aria-label="返回 PQR 存档首页">
             pqr.pkupuzzle.art
@@ -295,7 +296,7 @@ export function DocumentReader({
             PQR05_Three-Elimination.pdf
           </span>
           <span className="reader-file-short">
-            三消<span lang="en">Quiz</span>
+            <QuizTitle />
           </span>
         </div>
         <div className="reader-controls">
@@ -327,7 +328,7 @@ export function DocumentReader({
                 onBlur={() => goToPage(Number(pageEntry))}
               />
               <span className="reader-page-total" aria-label={`共 ${pages.length} 页`}>
-                / {pages.length}
+                / <NumberValue value={pages.length} />
               </span>
             </form>
             <button

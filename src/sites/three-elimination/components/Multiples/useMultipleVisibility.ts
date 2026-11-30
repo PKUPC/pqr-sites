@@ -1,31 +1,7 @@
 import { useEffect } from 'react';
-import { numberRuns } from './numberRuns';
 
-const highlightName = 'pqr-hidden-multiples';
 const editable = 'input, select, textarea, [contenteditable]';
 const clickDelayMs = 220;
-
-function refreshHiddenMultiples() {
-  const highlight = new Highlight();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    if (
-      node.parentElement?.closest(
-        'script, style, textarea, select, svg, .completion-art, [data-question-hidden]',
-      )
-    ) {
-      continue;
-    }
-    for (const { start, end, multiple } of numberRuns(node.data)) {
-      if (!multiple) continue;
-      const range = document.createRange();
-      range.setStart(node, start);
-      range.setEnd(node, end);
-      highlight.add(range);
-    }
-  }
-  CSS.highlights.set(highlightName, highlight);
-}
 
 function pointInRange(range: Range, event: MouseEvent) {
   return Array.from(range.getClientRects()).some(
@@ -56,43 +32,25 @@ function clickedMultipleTrigger(event: MouseEvent) {
     return false;
   }
 
-  const inTitle = Boolean(target.closest('.paper-title h1'));
+  const trigger = target.closest('[data-multiple], .paper-title h1');
+  if (!trigger) return false;
   const range = document.createRange();
-  for (const child of target.childNodes) {
-    if (child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim()) continue;
-    if (inTitle) {
-      range.selectNodeContents(child);
-      if (pointInRange(range, event)) return true;
-      continue;
-    }
-    for (const { start, end, multiple } of numberRuns(child.textContent)) {
-      if (!multiple) continue;
-      range.setStart(child, start);
-      range.setEnd(child, end);
-      if (pointInRange(range, event)) return true;
-    }
-  }
-  return false;
+  range.selectNodeContents(trigger);
+  return pointInRange(range, event);
 }
 
 export function useMultipleVisibility() {
   useEffect(() => {
-    if (!('highlights' in CSS) || typeof Highlight === 'undefined') return;
     const root = document.documentElement;
     let pendingReveal: Animation | undefined;
     let pendingClick: ReturnType<typeof setTimeout> | undefined;
-    const refresh = () => {
-      if (root.hasAttribute('data-multiples-active')) refreshHiddenMultiples();
-    };
     const clear = () => {
       root.removeAttribute('data-multiples-active');
-      CSS.highlights.delete(highlightName);
     };
     const toggle = () => {
       pendingReveal = undefined;
       if (root.toggleAttribute('data-hide-multiples')) {
         root.setAttribute('data-multiples-active', '');
-        refresh();
         return;
       }
       const fade = root
@@ -152,20 +110,12 @@ export function useMultipleVisibility() {
     document.addEventListener('click', onClick);
     document.addEventListener('dblclick', onDoubleClick);
     document.addEventListener('keydown', onKeyDown);
-    const observer = new MutationObserver(refresh);
-    observer.observe(document.body, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-      attributeFilter: ['data-question-hidden'],
-    });
     return () => {
       pendingReveal = undefined;
       cancelPendingClick();
       document.removeEventListener('click', onClick);
       document.removeEventListener('dblclick', onDoubleClick);
       document.removeEventListener('keydown', onKeyDown);
-      observer.disconnect();
       root.removeAttribute('data-hide-multiples');
       clear();
     };

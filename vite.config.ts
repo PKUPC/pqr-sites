@@ -45,6 +45,14 @@ export default defineConfig({
         const sourceFiles = catalog.map((site) =>
           normalizePath(resolve(import.meta.dirname, 'src', 'sites', site.id, 'puzzles.json')),
         );
+        sourceFiles.push(
+          normalizePath(
+            resolve(
+              import.meta.dirname,
+              'src/sites/three-elimination/components/Multiples/numberRuns.ts',
+            ),
+          ),
+        );
         const transformerDirectory = normalizePath(
           resolve(import.meta.dirname, 'scripts', 'transformer'),
         );

@@ -1,3 +1,4 @@
+import { NumberValue } from './Multiples';
 import type { QuizProgress } from '../types';
 
 export function ScoreSummary({
@@ -24,9 +25,9 @@ export function ScoreSummary({
               const { score, total } = progress[group];
               return (
                 <td key={group}>
-                  <span className={score % 3 === 0 ? 'score-multiple' : undefined}>{score}</span>
+                  <NumberValue value={score} />
                   {' / '}
-                  <span className={total % 3 === 0 ? 'score-multiple' : undefined}>{total}</span>
+                  <NumberValue value={total} />
                 </td>
               );
             })}
@@ -37,8 +38,8 @@ export function ScoreSummary({
   }
   return (
     <>
-      正篇 {progress.main.score}/{progress.main.total} · DLC {progress.dlc.score}/
-      {progress.dlc.total}
+      正篇 <NumberValue value={progress.main.score} />/<NumberValue value={progress.main.total} /> ·
+      DLC <NumberValue value={progress.dlc.score} />/<NumberValue value={progress.dlc.total} />
     </>
   );
 }

@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { useQuiz } from '../../hooks/useQuiz';
 import { CompletionDialog } from './components/CompletionDialog';
 import { DocumentReader } from './components/DocumentReader';
+import { NumberValue, QuizTitle } from './components/Multiples';
 import { Introduction } from './components/Introduction';
 import { PuzzleCard } from './components/PuzzleCard';
-import { PuzzlePage, usePuzzlePagination } from './components/PuzzlePagination';
+import { PuzzlePage, usePuzzlePagination } from './components/DocumentReader/PuzzlePagination';
 import { ScoreSummary } from './components/ScoreSummary';
-import { useCompletionMilestones } from './components/useCompletionMilestones';
-import { useMultipleVisibility } from './components/useMultipleVisibility';
+import { useCompletionMilestones } from './components/CompletionDialog/useCompletionMilestones';
+import { useMultipleVisibility } from './components/Multiples/useMultipleVisibility';
 import type { QuizProgress, ThreeEliminationPuzzle } from './types';
 import { getAuthors, site } from './site';
 
@@ -73,9 +74,11 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
         <>
           <header className="paper-title">
             <h1>
-              三消<span lang="en">Quiz</span>
+              <QuizTitle />
             </h1>
-            <p className="edition">P&amp;KU 群聊集萃 · 第 {site.edition} 期</p>
+            <p className="edition">
+              P&amp;KU 群聊集萃 · 第 <NumberValue value={site.edition} /> 期
+            </p>
             <div className="header-progress">
               <div className="score-table-link">
                 {mainComplete && (
@@ -122,8 +125,9 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
               </h2>
               <div className="sort-notes">
                 <p>
-                  下面是正篇部分，共 {mainCount} 题，满分 {progress.main.total} 分，已获得{' '}
-                  {progress.main.score}{' '}
+                  下面是正篇部分，共 <NumberValue value={mainCount} /> 题，满分{' '}
+                  <NumberValue value={progress.main.total} /> 分，已获得{' '}
+                  <NumberValue value={progress.main.score} />{' '}
                   分。请在各题「解.」处输入答案，按回车或点击「核对」提交。答对后会还原题面。有解析的题会自动展开解析。点击题面可收起或展开。
                 </p>
               </div>
@@ -169,12 +173,13 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
               {index === 0 && (
                 <div className="question-page-heading">
                   <h2 className="section-heading" id="dlc-title">
-                    <span>3</span> DLC
+                    <span data-multiple="">3</span> DLC
                   </h2>
                   <div className="sort-notes">
                     <p>
-                      下面是 DLC 部分，共 {dlc.length} 题，满分 {progress.dlc.total} 分，已获得{' '}
-                      {progress.dlc.score}{' '}
+                      下面是 DLC 部分，共 <NumberValue value={dlc.length} /> 题，满分{' '}
+                      <NumberValue value={progress.dlc.total} /> 分，已获得{' '}
+                      <NumberValue value={progress.dlc.score} />{' '}
                       分，单独计分。本部分的题可能会更加不本格，也可能涉及一些略微冷门的内容，请大家酌情尝试。
                     </p>
                   </div>
@@ -198,7 +203,6 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
         open={completion.open}
         allComplete={completion.milestone === 'all'}
         hasMorePuzzles={!quiz.complete}
-        title={site.title}
         edition={site.edition}
         progress={progress}
         onDismiss={completion.dismiss}

@@ -1,13 +1,13 @@
 @font-face {
   font-family: 'Latin Modern';
-  src: url('./fonts/LM-regular.woff2') format('woff2');
+  src: url('../fonts/LM-regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Latin Modern';
-  src: url('./fonts/LM-bold-labels.woff2') format('woff2');
+  src: url('../fonts/LM-bold-labels.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -15,7 +15,7 @@
 }
 @font-face {
   font-family: 'Latin Modern';
-  src: url('./fonts/LM-italic-labels.woff2') format('woff2');
+  src: url('../fonts/LM-italic-labels.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -23,7 +23,7 @@
 }
 @font-face {
   font-family: 'PQR Song';
-  src: url('./fonts/noto-serif-sc-400.woff2') format('woff2');
+  src: url('../fonts/noto-serif-sc-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -33,7 +33,7 @@
 }
 @font-face {
   font-family: 'PQR Song';
-  src: url('./fonts/noto-serif-sc-700.woff2') format('woff2');
+  src: url('../fonts/noto-serif-sc-700.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -45,16 +45,14 @@
 }
 @font-face {
   font-family: 'PQR Song';
-  src: url('./fonts/fandol-kai-400.woff2') format('woff2');
+  src: url('../fonts/fandol-kai-400.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
   unicode-range: U+6790, U+7684, U+7B2C, U+7B54, U+89E3, U+9898;
 }
-::highlight(pqr-hidden-multiples) {
-  color: transparent;
-  color: color-mix(in srgb, currentColor var(--pqr-multiple-ink), transparent);
-  text-shadow: none;
+[data-multiple] {
+  opacity: var(--pqr-multiple-ink);
 }
 @property --pqr-multiple-ink {
   syntax: '<percentage>';
@@ -152,13 +150,13 @@ a {
   line-height: 1.35;
   margin-bottom: 18px;
 }
-.paper-title h1 span {
+.paper-title h1 [lang='en'] {
   margin-left: 0.24em;
 }
 .inline-title {
   white-space: nowrap;
 }
-.inline-title [lang='en'] {
+.introduction .inline-title [lang='en'] {
   margin-left: 0.24em;
 }
 .edition {
@@ -205,7 +203,7 @@ a {
 .header-progress-trigger:hover {
   background: #0000000a;
 }
-.score-multiple {
+.score-table [data-multiple] {
   position: relative;
   z-index: 1;
   background: var(--paper-surface);

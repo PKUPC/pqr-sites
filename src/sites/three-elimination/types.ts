@@ -1,4 +1,5 @@
 import type { Puzzle } from '../../types/puzzle';
+import type { NumberPart } from './components/Multiples/numberRuns';
 
 export interface QuizProgress {
   main: { score: number; total: number };
@@ -6,11 +7,13 @@ export interface QuizProgress {
 }
 
 export interface ThreeEliminationPuzzle extends Puzzle {
-  originalQuestion?: string;
   dlc?: boolean;
-  explanation?: string;
-  source?: string;
-  originalBoard?: string[];
-  rebus?: string[][];
-  originalRebus?: string[][];
+  hasReveal: boolean;
+  questionParts: { runs: NumberPart[]; originalOnly?: boolean }[];
+  authorNames: NumberPart[][];
+  referenceParts: NumberPart[];
+  explanation?: NumberPart[];
+  source?: NumberPart[];
+  board?: NumberPart[][];
+  rebus?: { masked: NumberPart[]; original?: NumberPart[] }[][];
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { site } from '../site';
+import { site } from '../../site';
 
 type Milestone = 'main' | 'all';
 

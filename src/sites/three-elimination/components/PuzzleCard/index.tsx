@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
-import { PuzzleCard as AnswerCard, type AnswerResult } from '../../../components/PuzzleCard';
-import type { QuizCardProps } from '../../../hooks/useQuiz';
-import type { ThreeEliminationPuzzle } from '../types';
-import { getAuthors } from '../site';
-import { AuthorNames } from './AuthorNames';
-import { NumberText } from './NumberText';
+import { PuzzleCard as AnswerCard, type AnswerResult } from '../../../../components/PuzzleCard';
+import type { QuizCardProps } from '../../../../hooks/useQuiz';
+import type { ThreeEliminationPuzzle } from '../../types';
+import { AuthorNames } from '../AuthorNames';
+import { AnswerField, NumberText, NumberValue } from '../Multiples';
 import { Question } from './Question';
 import { VerdictFeedback } from './VerdictFeedback';
-import { numberRuns } from './numberRuns';
 
 export function PuzzleCard({
   puzzle,
@@ -30,9 +28,7 @@ export function PuzzleCard({
   const [feedbackVisible, setFeedbackVisible] = useState(false);
   const [correctAttempt, setCorrectAttempt] = useState(0);
   const explanation = puzzle.explanation;
-  const canToggleOriginal =
-    solved &&
-    Boolean(puzzle.originalQuestion || puzzle.originalBoard || puzzle.originalRebus || explanation);
+  const canToggleOriginal = solved && puzzle.hasReveal;
   const showOriginal = canToggleOriginal && originalOpen;
   useEffect(() => () => animation.current?.cancel(), []);
   const dismissFeedback = useCallback((number: number) => {
@@ -137,7 +133,6 @@ export function PuzzleCard({
                 : '';
         const feedbackType = result ?? (solved && !editing ? 'correct' : undefined);
         const answerText = String(answer.inputProps.value ?? '');
-        const hasMultiple = numberRuns(answerText).some(({ multiple }) => multiple);
         return (
           <Collapsible.Root
             render={<article />}
@@ -170,21 +165,26 @@ export function PuzzleCard({
                           title={showOriginal ? '切回三消题面' : '还原原题'}
                           onClick={toggleOriginal}
                         >
-                          题 {index + 1}.
+                          题 <NumberValue value={index + 1} />.
                         </button>
                       ) : (
-                        <>题 {index + 1}.</>
+                        <>
+                          题 <NumberValue value={index + 1} />.
+                        </>
                       )}
                     </span>
                     <span className="problem-attribution">
                       （
                       <AuthorNames
-                        authors={getAuthors(puzzle)}
+                        authors={puzzle.authorNames}
                         suffix={
                           <>
                             {puzzle.difficulty !== undefined && (
                               <>
-                                ，<span className="number-run">{puzzle.difficulty}分</span>
+                                ，
+                                <span className="number-run">
+                                  <NumberValue value={puzzle.difficulty} />分
+                                </span>
                               </>
                             )}
                             ）
@@ -196,13 +196,21 @@ export function PuzzleCard({
                 }
               />
             </div>
-            {puzzle.source && <p className="source-note">{puzzle.source}</p>}
+            {puzzle.source && (
+              <p className="source-note">
+                <NumberText parts={puzzle.source} />
+              </p>
+            )}
             <form className="answer-form" onSubmit={answer.onSubmit}>
               <label htmlFor={`answer-${puzzle.id}`}>
                 <span aria-hidden="true">解.</span>
                 <span className="sr-only">第 {index + 1} 题的解答</span>
               </label>
-              <div className="answer-field" data-mask-answer={hasMultiple ? '' : undefined}>
+              <AnswerField
+                value={answerText}
+                reference={answer.referenceAnswer}
+                referenceParts={puzzle.referenceParts}
+              >
                 <input
                   {...answer.inputProps}
                   ref={answer.inputRef}
@@ -221,12 +229,7 @@ export function PuzzleCard({
                   aria-invalid={Boolean(answer.error)}
                   aria-describedby={`feedback-${puzzle.id}${solved ? ` reference-${puzzle.id}` : ''}`}
                 />
-                {hasMultiple && (
-                  <span className="answer-reading-value" aria-hidden="true">
-                    {answerText}
-                  </span>
-                )}
-              </div>
+              </AnswerField>
               <button type="submit" className="submit">
                 核对
               </button>
@@ -240,7 +243,8 @@ export function PuzzleCard({
             />
             {solved && (
               <span className="sr-only" id={`reference-${puzzle.id}`}>
-                参考解：{answer.referenceAnswer}
+                参考解：
+                <NumberText parts={puzzle.referenceParts} />
               </span>
             )}
             {solved && explanation && (
@@ -255,7 +259,7 @@ export function PuzzleCard({
                   </div>
                   <div className="proof-body">
                     <p className="explanation">
-                      <NumberText>{explanation}</NumberText>
+                      <NumberText parts={explanation} />
                     </p>
                   </div>
                 </section>
