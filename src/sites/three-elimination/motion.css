@@ -104,7 +104,7 @@
   }
 }
 .reader-toolbar button,
-.reader-actions a,
+.reader-right a,
 .page-controls input,
 .problem-controls select,
 .zoom-controls select {
@@ -116,7 +116,7 @@
     transform 100ms ease-out;
 }
 .reader-toolbar button:active:not(:disabled),
-.reader-actions a:active {
+.reader-right a:active {
   transform: translateY(1px);
 }
 .document-reader [data-number-multiple] {

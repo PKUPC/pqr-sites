@@ -11,8 +11,6 @@ import type { QuizProgress } from '../types';
 import { site } from '../site';
 import { ScoreSummary } from './ScoreSummary';
 import { useAnimatedZoom } from './useAnimatedZoom';
-import { canBrowserPrint } from './usePrintLayout';
-import printStyles from '../print.css?inline';
 
 interface DocumentPage {
   id: string;
@@ -20,18 +18,13 @@ interface DocumentPage {
   content: ReactNode;
 }
 
-function Icon({
-  name,
-}: {
-  name: 'document' | 'previous' | 'next' | 'minus' | 'plus' | 'print' | 'home';
-}) {
+function Icon({ name }: { name: 'document' | 'previous' | 'next' | 'minus' | 'plus' | 'home' }) {
   const paths = {
     document: 'M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8l-6-6Zm0 0v6h6',
     previous: 'm15 5-7 7 7 7',
     next: 'm9 5 7 7-7 7',
     minus: 'M5 12h14',
     plus: 'M5 12h14M12 5v14',
-    print: 'M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7v-7Zm10-3h.01',
     home: 'm3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7',
   };
   return (
@@ -70,7 +63,6 @@ function PageSheet({
   scale,
   total,
   progress,
-  printing,
 }: {
   page: DocumentPage;
   index: number;
@@ -78,22 +70,19 @@ function PageSheet({
   scale: number;
   total: number;
   progress: QuizProgress;
-  printing: boolean;
 }) {
   const sheet = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (printing) return;
     const element = sheet.current!;
     const measure = () => {
-      if (matchMedia('print').matches) return;
       frame.current!.style.height = `${element.offsetHeight * scale}px`;
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [width, scale, page.content, printing]);
+  }, [width, scale, page.content]);
   const style = {
     '--page-width': `${width}px`,
     '--page-height': `${width * Math.SQRT2}px`,
@@ -137,12 +126,10 @@ export function DocumentReader({
   pages,
   documentRef,
   progress,
-  printing,
 }: {
   pages: DocumentPage[];
   documentRef: RefObject<HTMLElement | null>;
   progress: QuizProgress;
-  printing: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
@@ -152,7 +139,6 @@ export function DocumentReader({
   const [zoom, setZoom] = useState('fit');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageEntry, setPageEntry] = useState('1');
-  const [printSupported, setPrintSupported] = useState(() => canBrowserPrint());
   const zoomAnchor = useRef<{ page: number; offset: number } | null>(null);
   const pageAnimation = useRef<Animation | undefined>(undefined);
   const availableWidth = viewportWidth - horizontalPadding;
@@ -165,10 +151,8 @@ export function DocumentReader({
   useEffect(() => () => pageAnimation.current?.cancel(), []);
 
   useLayoutEffect(() => {
-    if (printing) return;
     const element = viewport.current!;
     const measure = () => {
-      if (matchMedia('print').matches) return;
       setViewportWidth(element.clientWidth);
       const pageStyle = getComputedStyle(documentRef.current!);
       setHorizontalPadding(parseFloat(pageStyle.paddingLeft) + parseFloat(pageStyle.paddingRight));
@@ -177,14 +161,12 @@ export function DocumentReader({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [printing, documentRef]);
+  }, [documentRef]);
 
   useEffect(() => {
-    if (printing) return;
     const element = viewport.current!;
     let frame = 0;
     const update = () => {
-      if (matchMedia('print').matches) return;
       const top = element.getBoundingClientRect().top + Math.min(180, element.clientHeight / 3);
       const sheets = Array.from(element.querySelectorAll<HTMLElement>('.page-frame'));
       let active = 1;
@@ -207,7 +189,7 @@ export function DocumentReader({
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [pages.length, documentRef, printing]);
+  }, [pages.length, documentRef]);
 
   useEffect(() => setPageEntry(String(currentPage)), [currentPage]);
 
@@ -311,30 +293,8 @@ export function DocumentReader({
       </button>
     </div>
   );
-  function handlePrint() {
-    try {
-      window.print();
-    } catch {
-      setPrintSupported(false);
-    }
-  }
-
-  const documentActions = (
-    <>
-      {printSupported && (
-        <button type="button" aria-label="打印" title="打印" onClick={handlePrint}>
-          <Icon name="print" />
-        </button>
-      )}
-      <a href="/" aria-label="返回 PQR 存档首页" title="返回 PQR 存档首页">
-        <Icon name="home" />
-      </a>
-    </>
-  );
-
   return (
     <div className="document-reader" data-zooming={scale !== targetScale ? '' : undefined}>
-      <style media={printing ? 'all' : 'print'}>{printStyles}</style>
       <header className="reader-toolbar" aria-label="文档阅读工具">
         <div className="reader-file">
           <Icon name="document" />
@@ -391,7 +351,9 @@ export function DocumentReader({
           {zoomControls}
         </div>
         <div className="reader-right">
-          <div className="reader-actions">{documentActions}</div>
+          <a href="/" aria-label="返回 PQR 存档首页" title="返回 PQR 存档首页">
+            <Icon name="home" />
+          </a>
         </div>
       </header>
       <div className="reader-viewport" ref={viewport}>
@@ -405,7 +367,6 @@ export function DocumentReader({
               width={pageWidth}
               scale={scale}
               progress={progress}
-              printing={printing}
             />
           ))}
         </main>

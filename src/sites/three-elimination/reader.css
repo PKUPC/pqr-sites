@@ -34,13 +34,11 @@
 .reader-controls,
 .page-controls,
 .zoom-controls,
-.reader-actions,
 .page-controls form {
   display: flex;
   align-items: center;
 }
 .reader-file {
-  flex: 1;
   min-width: 0;
   gap: 10px;
   font-weight: 500;
@@ -61,7 +59,7 @@
   flex: 0 0 auto;
 }
 .reader-toolbar button,
-.reader-actions a {
+.reader-right a {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -74,7 +72,7 @@
   color: inherit;
 }
 .reader-toolbar button:hover:not(:disabled),
-.reader-actions a:hover {
+.reader-right a:hover {
   background: var(--reader-hover);
 }
 .reader-toolbar button:disabled {
@@ -94,7 +92,6 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
   width: 100%;
   min-width: 0;
 }
@@ -140,11 +137,6 @@
   color: inherit;
   font-size: 12.5px;
 }
-.reader-actions {
-  flex: 0 0 auto;
-  justify-content: flex-end;
-  gap: 6px;
-}
 .reader-viewport {
   flex: 1;
   min-height: 0;
@@ -152,9 +144,6 @@
   background: var(--reader-canvas);
   overscroll-behavior: contain;
   scrollbar-color: #929b95 var(--reader-canvas);
-}
-.reader-viewport[data-restoring-print] * {
-  transition: none !important;
 }
 .reader-pages {
   display: flex;
@@ -278,17 +267,8 @@
 .reader-page .section-heading:first-of-type {
   margin-top: 0;
 }
-.reader-page .paper-title {
-  margin-bottom: 34px;
-}
-.reader-page .paper-title h1 {
-  margin-bottom: 18px;
-}
 .reader-page .abstract {
   margin-bottom: 28px;
-}
-.reader-page .problem {
-  scroll-margin-top: 30px;
 }
 .reader-page .page-problems {
   scroll-margin-top: 30px;
@@ -307,9 +287,6 @@
   .reader-file {
     gap: 6px;
   }
-  .reader-actions {
-    gap: 2px;
-  }
   .reader-controls {
     gap: 8px;
   }
@@ -325,12 +302,10 @@
     grid-column: 1;
     grid-row: 1;
     padding: 6px 8px 6px 12px;
-    font-size: 13px;
   }
   .reader-right {
     grid-column: 2;
     grid-row: 1;
-    gap: 0;
     padding: 6px 12px 6px 0;
   }
   .reader-controls {
@@ -338,7 +313,6 @@
     grid-row: 2;
     justify-self: stretch;
     justify-content: center;
-    gap: 8px;
     padding: 4px 8px 6px;
     border-top: 1px solid var(--reader-line);
   }
@@ -366,16 +340,13 @@
     padding: 3px 20px 3px 6px;
   }
   .reader-toolbar button,
-  .reader-actions a {
+  .reader-right a {
     width: 32px;
     height: 34px;
   }
   .page-controls button,
   .zoom-controls button {
     width: 30px;
-  }
-  .reader-actions {
-    gap: 4px;
   }
   .reader-pages {
     padding: 12px 8px calc(28px + env(safe-area-inset-bottom));

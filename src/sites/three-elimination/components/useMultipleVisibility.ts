@@ -152,8 +152,6 @@ export function useMultipleVisibility() {
     document.addEventListener('click', onClick);
     document.addEventListener('dblclick', onDoubleClick);
     document.addEventListener('keydown', onKeyDown);
-    // Print pagination can move puzzle text to new pages before capture.
-    window.addEventListener('beforeprint', refresh);
     const observer = new MutationObserver(refresh);
     observer.observe(document.body, {
       childList: true,
@@ -167,7 +165,6 @@ export function useMultipleVisibility() {
       document.removeEventListener('click', onClick);
       document.removeEventListener('dblclick', onDoubleClick);
       document.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('beforeprint', refresh);
       observer.disconnect();
       root.removeAttribute('data-hide-multiples');
       clear();

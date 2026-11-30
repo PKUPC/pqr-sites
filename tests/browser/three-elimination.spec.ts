@@ -424,7 +424,7 @@ test('fifth edition: narrow reader toolbar keeps all tools expanded without over
     await page.setViewportSize({ width, height: 844 });
     await expect(page.getByRole('button', { name: '更多阅读工具' })).toHaveCount(0);
     await expect(zoom).toBeVisible();
-    await expect(toolbar.getByRole('button', { name: '打印' })).toBeVisible();
+    await expect(toolbar.getByRole('button')).toHaveCount(4);
     await expect(toolbar.getByRole('link', { name: '返回 PQR 存档首页' })).toBeVisible();
     expect(
       await toolbar.evaluate((element) => element.scrollWidth <= element.clientWidth),
@@ -563,24 +563,6 @@ test('fifth edition: pages pack short questions and preserve drafts through refl
   await expect(draft).toHaveValue('保留这份草稿');
   await expect(page.locator('.problem').first()).toHaveAttribute('data-puzzle-id', '24');
   await expect(page.locator('.header-progress')).toContainText('2 / 80');
-});
-
-test('fifth edition: reader print layout exposes the full document', async ({ page }) => {
-  await page.goto(path);
-  await page.getByLabel('缩放', { exact: true }).selectOption('150');
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.reader-toolbar')).toBeHidden();
-  await expect(page.locator('.running-head').first()).toBeVisible();
-  await expect(page.locator('.reader-page').first().locator('.header-progress')).toBeVisible();
-  expect(
-    await page
-      .locator('.reader-viewport')
-      .evaluate((element) => getComputedStyle(element).overflow),
-  ).toBe('visible');
-  for (const sheet of await page.locator('.reader-page').all()) {
-    expect(await sheet.evaluate((element) => getComputedStyle(element).transform)).toBe('none');
-  }
-  await expect(page.locator('.problem')).toHaveCount(puzzles.length);
 });
 
 test('fifth edition: static entry, metadata, assets and home link', async ({ browser, page }) => {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { createPortal } from 'react-dom';
 
 interface PuzzleItem {
   id: number;
@@ -55,12 +55,10 @@ export function usePuzzlePagination({
   items,
   root,
   labelledBy,
-  printing,
 }: {
   items: PuzzleItem[];
   root: RefObject<HTMLElement | null>;
   labelledBy: string;
-  printing: boolean;
 }) {
   const [hosts] = useState<Hosts>(
     () =>
@@ -95,7 +93,6 @@ export function usePuzzlePagination({
     const sheet = firstContainer?.closest<HTMLElement>('.reader-question-page');
     if (!sheet || !firstContainer) return;
     const ids = visibleKey ? visibleKey.split(',').map(Number) : [];
-    const printMedia = matchMedia('print');
     let active = true;
     let lastWidth = -1;
     const measure = () => {
@@ -105,12 +102,8 @@ export function usePuzzlePagination({
         if (!host.isConnected) firstContainer.append(host);
       }
       const style = getComputedStyle(sheet);
-      const printLayout = printing || printMedia.matches;
-      const pageHeight = printLayout
-        ? parseFloat(style.minHeight)
-        : parseFloat(style.getPropertyValue('--page-pack-height'));
       const capacity =
-        pageHeight -
+        parseFloat(style.getPropertyValue('--page-pack-height')) -
         parseFloat(style.paddingTop) -
         parseFloat(style.paddingBottom) -
         outerHeight(sheet.querySelector('.running-head')) -
@@ -121,13 +114,12 @@ export function usePuzzlePagination({
       ids.forEach((id) => {
         const card = hosts.get(id)!.querySelector<HTMLElement>('.problem')!;
         const cardStyle = getComputedStyle(card);
-        const height = printLayout
-          ? outerHeight(card)
-          : outerHeight(card.querySelector('.problem-question')) +
-            outerHeight(card.querySelector('.answer-form')) +
-            outerHeight(card.querySelector('.source-note')) +
-            parseFloat(cardStyle.marginTop) +
-            parseFloat(cardStyle.marginBottom);
+        const height =
+          outerHeight(card.querySelector('.problem-question')) +
+          outerHeight(card.querySelector('.answer-form')) +
+          outerHeight(card.querySelector('.source-note')) +
+          parseFloat(cardStyle.marginTop) +
+          parseFloat(cardStyle.marginBottom);
         if (packed[packed.length - 1].length && used + height > capacity) {
           packed.push([]);
           used = 0;
@@ -139,7 +131,6 @@ export function usePuzzlePagination({
       if (nextKey === groupKey.current) return;
       const focused = document.activeElement;
       if (
-        !printLayout &&
         focused instanceof HTMLElement &&
         focused.closest('.page-problems')?.getAttribute('aria-labelledby') === labelledBy
       ) {
@@ -153,9 +144,6 @@ export function usePuzzlePagination({
       groupKey.current = nextKey;
       setGroups(packed);
     };
-    // Commit the A4 groups before the browser captures the printed document.
-    const onPrintChange = () => flushSync(measure);
-    printMedia.addEventListener('change', onPrintChange);
     measure();
     const observer = new ResizeObserver(([entry]) => {
       if (entry.contentRect.width === lastWidth) return;
@@ -167,9 +155,8 @@ export function usePuzzlePagination({
     return () => {
       active = false;
       observer.disconnect();
-      printMedia.removeEventListener('change', onPrintChange);
     };
-  }, [visibleKey, hosts, root, labelledBy, printing]);
+  }, [visibleKey, hosts, root, labelledBy]);
 
   useLayoutEffect(() => {
     const saved = restore.current;

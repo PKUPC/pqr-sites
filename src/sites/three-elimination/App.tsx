@@ -7,7 +7,6 @@ import { PuzzleCard } from './components/PuzzleCard';
 import { PuzzlePage, usePuzzlePagination } from './components/PuzzlePagination';
 import { ScoreSummary } from './components/ScoreSummary';
 import { useCompletionMilestones } from './components/useCompletionMilestones';
-import { usePrintLayout } from './components/usePrintLayout';
 import { useMultipleVisibility } from './components/useMultipleVisibility';
 import type { QuizProgress, ThreeEliminationPuzzle } from './types';
 import { getAuthors, site } from './site';
@@ -17,7 +16,6 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
   const questionNumbers = new Map(puzzles.map((puzzle, index) => [puzzle.id, index + 1]));
   const quiz = useQuiz({ storageId: site.id, puzzles, preview, getAuthors });
   const paper = useRef<HTMLElement>(null);
-  const printing = usePrintLayout(paper);
   useMultipleVisibility();
   const progress = puzzles.reduce<QuizProgress>(
     (summary, puzzle) => {
@@ -62,13 +60,11 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
     root: paper,
     items: items.filter((item) => !item.dlc),
     labelledBy: 'puzzle-title',
-    printing,
   });
   const dlcPagination = usePuzzlePagination({
     root: paper,
     items: dlc,
     labelledBy: 'dlc-title',
-    printing,
   });
   const pages = [
     {
@@ -201,7 +197,7 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
       <a href="#puzzles" className="skip-link">
         跳到题目
       </a>
-      <DocumentReader pages={pages} documentRef={paper} progress={progress} printing={printing} />
+      <DocumentReader pages={pages} documentRef={paper} progress={progress} />
       {mainPagination.portals}
       {dlcPagination.portals}
       <CompletionDialog
