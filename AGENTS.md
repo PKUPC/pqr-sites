@@ -61,7 +61,7 @@ npm run preview
 
 普通题库校验后可直接生成。需要额外处理时，在 `scripts/transformer/` 添加与活动 ID 同名的 `.mjs` 文件，导出 `transform(puzzles)`。该函数接收完整题库数组，返回转换后的数组或解析为数组的 Promise。
 
-页面直接导入已标注的 `puzzles.json` 时，在活动目录设置 `directData: true`。准备步骤只校验这类题库，开发时 Vite 直接监听页面导入的 JSON。
+页面直接导入已标注的 `puzzles.json` 时，在 [直读题库清单](scripts/direct-puzzle-sources.json) 中按活动 ID 登记校验选项。准备步骤只校验这类题库，开发时 Vite 直接监听页面导入的 JSON。
 
 `scripts/prepare.mjs` 按文件名自动导入转换器。开发时修改题库或转换器会重新生成数据。转换器只在本地开发和构建阶段处理生成数据，原始题库文件保持原样。转换器导入或执行失败时，题库准备步骤会中止。
 

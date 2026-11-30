@@ -2,6 +2,7 @@ import { defineConfig, normalizePath } from 'vite';
 import react from '@vitejs/plugin-react';
 import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import directPuzzleSources from './scripts/direct-puzzle-sources.json' with { type: 'json' };
 import catalog from './src/sites/catalog.json' with { type: 'json' };
 
 const escape = (value: string) =>
@@ -43,7 +44,7 @@ export default defineConfig({
           next();
         });
         const sourceFiles = catalog
-          .filter((site) => !site.directData)
+          .filter((site) => !Object.hasOwn(directPuzzleSources, site.id))
           .map((site) =>
             normalizePath(resolve(import.meta.dirname, 'src', 'sites', site.id, 'puzzles.json')),
           );

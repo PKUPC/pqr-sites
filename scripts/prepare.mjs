@@ -1,4 +1,5 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import directPuzzleSources from './direct-puzzle-sources.json' with { type: 'json' };
 import { validatePuzzles } from './validate.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -10,10 +11,11 @@ for (const site of catalog) {
   const puzzles = JSON.parse(
     await readFile(new URL(`src/sites/${site.id}/puzzles.json`, root), 'utf8'),
   );
-  validatePuzzles(puzzles, { allowQuestionParts: site.directData });
+  const direct = Object.hasOwn(directPuzzleSources, site.id);
+  validatePuzzles(puzzles, direct ? directPuzzleSources[site.id] : undefined);
   if (puzzles.length !== site.count)
     throw new Error(`${site.id}: catalog count differs from question count`);
-  if (site.directData) {
+  if (direct) {
     console.log(`${site.id}: validated ${puzzles.length} puzzles`);
     continue;
   }

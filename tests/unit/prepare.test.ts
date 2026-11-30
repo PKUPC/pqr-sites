@@ -17,7 +17,7 @@ function fixture(run: (root: string) => void) {
   try {
     mkdirSync(join(root, 'scripts/transformer'), { recursive: true });
     mkdirSync(join(root, 'src/sites/example'), { recursive: true });
-    for (const name of ['prepare.mjs', 'validate.mjs'])
+    for (const name of ['prepare.mjs', 'validate.mjs', 'direct-puzzle-sources.json'])
       copyFileSync(new URL(`../../scripts/${name}`, import.meta.url), join(root, 'scripts', name));
     writeFileSync(
       join(root, 'src/sites/catalog.json'),
@@ -46,10 +46,8 @@ it('passes ordinary question data through without a transformer', () =>
 
 it('validates a directly imported puzzle list without generating a copy', () =>
   fixture((root) => {
-    writeFileSync(
-      join(root, 'src/sites/catalog.json'),
-      JSON.stringify([{ id: 'example', count: 1, directData: true }]),
-    );
+    const directSources = join(root, 'scripts/direct-puzzle-sources.json');
+    writeFileSync(directSources, JSON.stringify({ example: {} }));
     const source = join(root, 'src/sites/example/puzzles.json');
     writeFileSync(
       source,
@@ -57,6 +55,8 @@ it('validates a directly imported puzzle list without generating a copy', () =>
         { id: 1, question: [{ hidden: [{ multiple: '三' }] }, '沙市'], answers: '海南' },
       ]),
     );
+    expect(() => prepare(root)).toThrow(/Missing question/);
+    writeFileSync(directSources, JSON.stringify({ example: { allowQuestionParts: true } }));
     prepare(root);
     expect(existsSync(join(root, 'src/generated/example.json'))).toBe(false);
     writeFileSync(source, JSON.stringify([{ id: 1, question: [], answers: '海南' }]));
