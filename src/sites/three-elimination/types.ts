@@ -6,14 +6,15 @@ export interface QuizProgress {
   dlc: { score: number; total: number };
 }
 
-export interface ThreeEliminationPuzzle extends Puzzle {
+export type QuestionPart = NumberPart | { hidden: NumberPart[] } | { masked: NumberPart[] };
+
+export interface ThreeEliminationPuzzle extends Omit<Puzzle, 'question' | 'author'> {
   dlc?: boolean;
-  hasReveal: boolean;
-  questionParts: { runs: NumberPart[]; originalOnly?: boolean }[];
-  authorNames: NumberPart[][];
-  referenceParts: NumberPart[];
+  authors: string[];
+  question: QuestionPart[];
+  referenceParts?: NumberPart[];
   explanation?: NumberPart[];
-  source?: NumberPart[];
-  board?: NumberPart[][];
-  rebus?: { masked: NumberPart[]; original?: NumberPart[] }[][];
+  source?: string | NumberPart[];
+  originalBoard?: string[];
+  rebus?: (NumberPart[] | { hidden: NumberPart[] })[][];
 }

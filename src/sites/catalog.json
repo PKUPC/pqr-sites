@@ -25,6 +25,7 @@
   },
   {
     "id": "three-elimination",
+    "directData": true,
     "title": "三消Quiz",
     "edition": 5,
     "count": 36,

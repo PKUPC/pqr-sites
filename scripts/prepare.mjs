@@ -10,9 +10,13 @@ for (const site of catalog) {
   const puzzles = JSON.parse(
     await readFile(new URL(`src/sites/${site.id}/puzzles.json`, root), 'utf8'),
   );
-  validatePuzzles(puzzles);
+  validatePuzzles(puzzles, { allowQuestionParts: site.directData });
   if (puzzles.length !== site.count)
     throw new Error(`${site.id}: catalog count differs from question count`);
+  if (site.directData) {
+    console.log(`${site.id}: validated ${puzzles.length} puzzles`);
+    continue;
+  }
   let prepared = puzzles;
   const transformerFile = `${site.id}.mjs`;
   if (transformerFiles.has(transformerFile)) {

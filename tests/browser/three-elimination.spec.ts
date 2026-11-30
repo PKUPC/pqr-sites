@@ -198,7 +198,10 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   expect(await mainCards.getByRole('heading', { level: 3 }).allTextContents()).toEqual(
     puzzles
       .filter((puzzle) => !puzzle.dlc)
-      .map((puzzle, index) => `题 ${index + 1}.（${puzzle.author}，${puzzle.difficulty}分）`),
+      .map(
+        (puzzle, index) =>
+          `题 ${index + 1}.（${puzzle.authors.join('，')}，${puzzle.difficulty}分）`,
+      ),
   );
   for (const [id, question, original, answer, author, points] of [
     [39, '沙市是哪个省的地级市？', '三沙市是哪个省的地级市？', '海南', '真桐绯梨华', 2],
@@ -288,7 +291,13 @@ test('fifth edition: weighted score stays global, persists and fits every viewpo
   await page.getByLabel('缩放', { exact: true }).selectOption('fit');
 });
 
-for (const lastId of [6, 28]) {
+for (const [lastId, originalQuestion] of [
+  [
+    6,
+    '为了表达 75 这个数，在英语里会用 seventy 和 five 两个词，在哪种语言里会用 soixante 和 quinze 两个词？',
+  ],
+  [28, '小行星 B612 是哪一位虚构角色的家？'],
+] as const) {
   test(`fifth edition: final question ${lastId} is presented before delayed completion`, async ({
     page,
   }) => {
@@ -326,7 +335,7 @@ for (const lastId of [6, 28]) {
     await input.press('Enter');
     await page.clock.runFor(200);
     await expect(card.locator('.feedback-title')).toHaveText('解答正确');
-    await expect(card.locator('.question-text')).toHaveText(puzzle.originalQuestion, {
+    await expect(card.locator('.question-text')).toHaveText(originalQuestion, {
       useInnerText: true,
     });
     const target = card.locator(puzzle.explanation ? '.proof-heading' : '.feedback');
@@ -401,8 +410,13 @@ test('fifth edition: chapter three paginates DLC questions and preserves their p
   await expect(input).toHaveValue(' 小王子 ');
   await page.locator('#author-filter').selectOption('');
   await expect(card).toHaveClass(/solved/);
-  await page.locator('#author-filter').selectOption('flowers@Abyssal Puzzle');
   const rebus = dlcCards.filter({ has: page.getByRole('table') });
+  for (const author of ['Winfrid', 'flowers@Abyssal Puzzle']) {
+    await page.locator('#author-filter').selectOption(author);
+    await expect(rebus.locator('.problem-attribution')).toHaveText(
+      '（Winfrid，flowers@Abyssal Puzzle，5分）',
+    );
+  }
   await expect(rebus.getByRole('table', { name: '题目字谜' })).not.toContainText('369');
   await rebus.locator('input').fill('落');
   await rebus.locator('input').press('Enter');

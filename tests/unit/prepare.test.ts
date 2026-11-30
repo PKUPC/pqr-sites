@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -34,6 +42,25 @@ it('passes ordinary question data through without a transformer', () =>
   fixture((root) => {
     prepare(root);
     expect(output(root)).toEqual([{ id: 1, question: '问', answers: '答' }]);
+  }));
+
+it('validates a directly imported puzzle list without generating a copy', () =>
+  fixture((root) => {
+    writeFileSync(
+      join(root, 'src/sites/catalog.json'),
+      JSON.stringify([{ id: 'example', count: 1, directData: true }]),
+    );
+    const source = join(root, 'src/sites/example/puzzles.json');
+    writeFileSync(
+      source,
+      JSON.stringify([
+        { id: 1, question: [{ hidden: [{ multiple: '三' }] }, '沙市'], answers: '海南' },
+      ]),
+    );
+    prepare(root);
+    expect(existsSync(join(root, 'src/generated/example.json'))).toBe(false);
+    writeFileSync(source, JSON.stringify([{ id: 1, question: [], answers: '海南' }]));
+    expect(() => prepare(root)).toThrow(/Missing question/);
   }));
 
 it('discovers a same-named asynchronous transformer without changing prepare', () =>

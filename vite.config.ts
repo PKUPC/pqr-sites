@@ -42,17 +42,11 @@ export default defineConfig({
           request.url = `/src/sites/${site.id}/index.html${url.search}`;
           next();
         });
-        const sourceFiles = catalog.map((site) =>
-          normalizePath(resolve(import.meta.dirname, 'src', 'sites', site.id, 'puzzles.json')),
-        );
-        sourceFiles.push(
-          normalizePath(
-            resolve(
-              import.meta.dirname,
-              'src/sites/three-elimination/components/Multiples/numberRuns.ts',
-            ),
-          ),
-        );
+        const sourceFiles = catalog
+          .filter((site) => !site.directData)
+          .map((site) =>
+            normalizePath(resolve(import.meta.dirname, 'src', 'sites', site.id, 'puzzles.json')),
+          );
         const transformerDirectory = normalizePath(
           resolve(import.meta.dirname, 'scripts', 'transformer'),
         );

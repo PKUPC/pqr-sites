@@ -28,8 +28,7 @@ export function PuzzleCard({
   const [feedbackVisible, setFeedbackVisible] = useState(false);
   const [correctAttempt, setCorrectAttempt] = useState(0);
   const explanation = puzzle.explanation;
-  const canToggleOriginal = solved && puzzle.hasReveal;
-  const showOriginal = canToggleOriginal && originalOpen;
+  const showOriginal = solved && originalOpen;
   useEffect(() => () => animation.current?.cancel(), []);
   const dismissFeedback = useCallback((number: number) => {
     if (attemptNumber.current === number) setFeedbackVisible(false);
@@ -150,11 +149,11 @@ export function PuzzleCard({
               <Question
                 puzzle={puzzle}
                 original={showOriginal}
-                onToggle={canToggleOriginal ? toggleOriginal : undefined}
+                onToggle={solved ? toggleOriginal : undefined}
                 heading={
                   <h3 className="problem-heading" id={`problem-${puzzle.id}`}>
                     <span className="problem-number">
-                      {canToggleOriginal ? (
+                      {solved ? (
                         <button
                           ref={questionToggle}
                           type="button"
@@ -176,7 +175,7 @@ export function PuzzleCard({
                     <span className="problem-attribution">
                       （
                       <AuthorNames
-                        authors={puzzle.authorNames}
+                        authors={puzzle.authors}
                         suffix={
                           <>
                             {puzzle.difficulty !== undefined && (
@@ -244,7 +243,7 @@ export function PuzzleCard({
             {solved && (
               <span className="sr-only" id={`reference-${puzzle.id}`}>
                 参考解：
-                <NumberText parts={puzzle.referenceParts} />
+                {answer.referenceAnswer}
               </span>
             )}
             {solved && explanation && (

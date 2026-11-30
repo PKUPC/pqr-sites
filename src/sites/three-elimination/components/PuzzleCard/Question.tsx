@@ -26,9 +26,10 @@ export function Question({
       <div className="question-prose">
         {heading}
         <p className="question-text" {...toggleProps}>
-          {puzzle.questionParts.map(({ runs, originalOnly }, index) => {
-            if (originalOnly === undefined) return <NumberText key={index} parts={runs} />;
-            const concealed = originalOnly !== original;
+          {puzzle.question.map((part, index) => {
+            if (typeof part === 'string' || !('hidden' in part || 'masked' in part))
+              return <NumberText key={index} parts={part} />;
+            const concealed = 'hidden' in part !== original;
             return (
               <span
                 key={index}
@@ -36,13 +37,13 @@ export function Question({
                 data-question-hidden={concealed ? '' : undefined}
                 aria-hidden={concealed || undefined}
               >
-                <NumberText parts={runs} />
+                <NumberText parts={'hidden' in part ? part.hidden : part.masked} />
               </span>
             );
           })}
         </p>
       </div>
-      {puzzle.board && (
+      {puzzle.originalBoard && (
         <div className="question-board-reveal" data-open={original ? '' : undefined}>
           <div
             className="question-board-clip"
@@ -56,9 +57,11 @@ export function Question({
                 aria-label="完整盘面"
                 {...(original ? toggleProps : undefined)}
               >
-                {puzzle.board.map((row, index) => (
+                {puzzle.originalBoard.map((row, index) => (
                   <div key={index}>
-                    <NumberText parts={row} />
+                    <span className="number-run" data-multiple="">
+                      {row}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -76,11 +79,12 @@ export function Question({
             {puzzle.rebus.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {row.map((cell, columnIndex) => {
-                  const parts = original ? (cell.original ?? cell.masked) : cell.masked;
+                  const hidden = !Array.isArray(cell);
+                  const parts = hidden ? (original ? cell.hidden : []) : cell;
                   return (
                     <td
                       key={columnIndex}
-                      className={original && cell.original ? 'question-restored-cell' : undefined}
+                      className={original && hidden ? 'question-restored-cell' : undefined}
                     >
                       {parts.length ? (
                         <NumberText parts={parts} />

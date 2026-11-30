@@ -1,50 +1,43 @@
 import { expect, it } from 'vitest';
-import source from '../../src/sites/three-elimination/puzzles.json' with { type: 'json' };
-import generated from '../../src/generated/three-elimination.json' with { type: 'json' };
+import puzzles from '../../src/sites/three-elimination/puzzles.json' with { type: 'json' };
 import type { ThreeEliminationPuzzle } from '../../src/sites/three-elimination/types';
 import type { NumberPart } from '../../src/sites/three-elimination/components/Multiples/numberRuns';
 
-const prepared: ThreeEliminationPuzzle[] = generated;
+const questions: ThreeEliminationPuzzle[] = puzzles;
 const text = (parts: NumberPart[]) =>
-  parts.map((part) => (typeof part === 'string' ? part : part.number)).join('');
-const multiples = (parts: NumberPart[]) =>
-  parts.flatMap((part) => (typeof part !== 'string' && part.multiple ? [part.number] : []));
+  parts
+    .map((part) =>
+      typeof part === 'string' ? part : 'multiple' in part ? part.multiple : part.number,
+    )
+    .join('');
 
-it('reconstructs both authored versions, labels and spatial clues from the build output', () => {
-  expect(prepared.map(({ id }) => id)).toEqual(source.map(({ id }) => id));
-  prepared.forEach((puzzle, i) => {
-    const raw = source[i];
-    expect(puzzle.hasReveal).toBe(
-      Boolean(raw.originalQuestion || raw.originalBoard || raw.originalRebus || raw.explanation),
-    );
-    for (const original of [false, true]) {
-      const visible = puzzle.questionParts.filter(
-        (part) => part.originalOnly === undefined || part.originalOnly === original,
-      );
-      expect(visible.map((part) => text(part.runs)).join('')).toBe(
-        original ? (raw.originalQuestion ?? raw.question) : raw.question,
-      );
-      expect(
-        puzzle.rebus?.map((row) =>
-          row.map((cell) => text(original ? (cell.original ?? cell.masked) : cell.masked)),
-        ),
-      ).toEqual(original ? (raw.originalRebus ?? raw.rebus) : raw.rebus);
-    }
-    expect(puzzle.board?.map(text)).toEqual(raw.originalBoard);
-    expect(puzzle.explanation && text(puzzle.explanation)).toBe(raw.explanation);
-    expect(puzzle.source && text(puzzle.source)).toBe(raw.source);
-    expect(text(puzzle.referenceParts)).toBe([raw.answers].flat()[0]);
-    expect(puzzle.authorNames.map(text)).toEqual(raw.author.split(', '));
-  });
+it('preserves the authored punctuation and restores the two ix fragments inside words', () => {
+  function read(id: number, original: boolean) {
+    const { question } = questions.find((puzzle) => puzzle.id === id)!;
+    return question
+      .map((part) => {
+        if (typeof part === 'object' && 'hidden' in part) return original ? text(part.hidden) : '';
+        if (typeof part === 'object' && 'masked' in part) return original ? '' : text(part.masked);
+        return text([part]);
+      })
+      .join('');
+  }
+  expect(read(32, false)).toBe('英文单词 s 的意思是，单词 m 的意思是什么？');
+  expect(read(32, true)).toBe('英文单词 six 的意思是 6，单词 mix 的意思是什么？');
+  expect(read(33, false)).toBe('植物大战僵尸中，花费为阳光，一次对僵尸造成点伤害的植物是？');
+  expect(read(33, true)).toBe(
+    '在植物大战僵尸中花费为 150 阳光，一次对僵尸造成 1800 点伤害的植物是？',
+  );
 });
 
-it('marks whole numerical expressions and the nine Sudoku rows before rendering', () => {
-  const language = prepared.find(({ id }) => id === 6)!;
-  expect(multiples(language.explanation!)).toEqual(['60 + 15', '75']);
-  const radius = prepared.find(({ id }) => id === 27)!;
-  expect(radius.questionParts.flatMap((part) => multiples(part.runs))).toEqual(['69', '90']);
-  const sudoku = prepared.find(({ id }) => id === 23)!;
-  expect(sudoku.board!.flatMap(multiples)).toEqual(
-    source.find(({ id }) => id === 23)!.originalBoard,
-  );
+it('keeps whole expressions together and reference markings aligned with accepted answers', () => {
+  const language = questions.find(({ id }) => id === 6)!;
+  expect(
+    language.explanation!.flatMap((part) =>
+      typeof part === 'object' && 'multiple' in part ? [part.multiple] : [],
+    ),
+  ).toEqual(['60 + 15', '75']);
+  for (const puzzle of questions) {
+    if (puzzle.referenceParts) expect(text(puzzle.referenceParts)).toBe([puzzle.answers].flat()[0]);
+  }
 });

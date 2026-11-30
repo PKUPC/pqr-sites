@@ -92,14 +92,15 @@ function numberRuns(text: string): NumberRun[] {
   return runs;
 }
 
-export type NumberPart = string | { number: string; multiple: boolean };
+export type NumberPart = string | { number: string } | { multiple: string };
 
 export function prepareNumberText(text: string): NumberPart[] {
   const parts: NumberPart[] = [];
   let offset = 0;
   for (const { start, end, multiple } of numberRuns(text)) {
     if (offset < start) parts.push(text.slice(offset, start));
-    parts.push({ number: text.slice(start, end), multiple });
+    const token = text.slice(start, end);
+    parts.push(multiple ? { multiple: token } : { number: token });
     offset = end;
   }
   if (offset < text.length) parts.push(text.slice(offset));

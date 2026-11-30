@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useProgress } from './useProgress';
 import type { Puzzle } from '../types/puzzle';
 
-export interface QuizCardProps<T extends Puzzle> {
+export interface QuizCardProps<T> {
   puzzle: T;
   index: number;
   solved: boolean;
@@ -11,7 +11,7 @@ export interface QuizCardProps<T extends Puzzle> {
 }
 
 /** Progress and filtering are independent of a site's layout or question renderer. */
-export function useQuiz<T extends Puzzle>({
+export function useQuiz<T extends Pick<Puzzle, 'id' | 'author' | 'difficulty'>>({
   storageId,
   puzzles,
   preview = false,

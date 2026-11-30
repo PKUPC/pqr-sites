@@ -10,12 +10,17 @@ import { ScoreSummary } from './components/ScoreSummary';
 import { useCompletionMilestones } from './components/CompletionDialog/useCompletionMilestones';
 import { useMultipleVisibility } from './components/Multiples/useMultipleVisibility';
 import type { QuizProgress, ThreeEliminationPuzzle } from './types';
-import { getAuthors, site } from './site';
+import { site } from './site';
 
 export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';
   const questionNumbers = new Map(puzzles.map((puzzle, index) => [puzzle.id, index + 1]));
-  const quiz = useQuiz({ storageId: site.id, puzzles, preview, getAuthors });
+  const quiz = useQuiz({
+    storageId: site.id,
+    puzzles,
+    preview,
+    getAuthors: (puzzle) => puzzle.authors,
+  });
   const paper = useRef<HTMLElement>(null);
   useMultipleVisibility();
   const progress = puzzles.reduce<QuizProgress>(

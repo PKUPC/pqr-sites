@@ -9,13 +9,13 @@ export function QuizTitle() {
   );
 }
 
-export function NumberText({ parts }: { parts: NumberPart[] }) {
-  return parts.map((part, index) =>
+export function NumberText({ parts }: { parts: NumberPart | NumberPart[] }) {
+  return (Array.isArray(parts) ? parts : [parts]).map((part, index) =>
     typeof part === 'string' ? (
       part
     ) : (
-      <span key={index} className="number-run" data-multiple={part.multiple ? '' : undefined}>
-        {part.number}
+      <span key={index} className="number-run" data-multiple={'multiple' in part ? '' : undefined}>
+        {'multiple' in part ? part.multiple : part.number}
       </span>
     ),
   );
@@ -33,14 +33,14 @@ export function AnswerField({
 }: {
   value: string;
   reference: string;
-  referenceParts: NumberPart[];
+  referenceParts?: NumberPart[];
   children: ReactNode;
 }) {
   const parts = useMemo(
-    () => (value === reference ? referenceParts : prepareNumberText(value)),
+    () => (value === reference ? (referenceParts ?? [reference]) : prepareNumberText(value)),
     [value, reference, referenceParts],
   );
-  const masked = parts.some((part) => typeof part !== 'string' && part.multiple);
+  const masked = parts.some((part) => typeof part !== 'string' && 'multiple' in part);
   return (
     <div className="answer-field" data-mask-answer={masked ? '' : undefined}>
       {children}
