@@ -923,12 +923,16 @@ for (const width of [1280, 390, 320]) {
 test('fifth edition: main and full completion persist across reloads and restore keyboard focus', async ({
   page,
 }) => {
-  await page.goto(path);
-  for (const puzzle of puzzles.filter((puzzle) => !puzzle.dlc)) {
-    const input = page.locator(`[data-puzzle-id="${puzzle.id}"] input`);
-    await input.fill([puzzle.answers].flat()[0]);
-    await input.press('Enter');
+  async function solvePart(part: typeof puzzles) {
+    for (const puzzle of part) {
+      const input = page.locator(`#answer-${puzzle.id}`);
+      await input.fill([puzzle.answers].flat()[0]);
+      await input.press('Enter');
+    }
+    await settleMotion(page.locator(`[data-puzzle-id="${part.at(-1)!.id}"]`));
   }
+  await page.goto(path);
+  await solvePart(puzzles.filter((puzzle) => !puzzle.dlc));
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('全部正篇');
@@ -939,11 +943,7 @@ test('fifth edition: main and full completion persist across reloads and restore
   await page.waitForTimeout(750);
   await expect(dialog).toBeHidden();
 
-  for (const puzzle of dlcPuzzles) {
-    const input = page.locator(`[data-puzzle-id="${puzzle.id}"] input`);
-    await input.fill([puzzle.answers].flat()[0]);
-    await input.press('Enter');
-  }
+  await solvePart(dlcPuzzles);
   await expect(page.locator('.running-head').first()).toContainText(
     `正篇 ${mainTotal}/80 · DLC ${dlcTotal}/41`,
   );
