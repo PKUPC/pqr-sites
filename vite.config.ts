@@ -2,7 +2,7 @@ import { defineConfig, normalizePath } from 'vite';
 import react from '@vitejs/plugin-react';
 import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import directPuzzleSources from './scripts/direct-puzzle-sources.json' with { type: 'json' };
+import { existsSync } from 'node:fs';
 import catalog from './src/sites/catalog.json' with { type: 'json' };
 
 const escape = (value: string) =>
@@ -43,21 +43,23 @@ export default defineConfig({
           request.url = `/src/sites/${site.id}/index.html${url.search}`;
           next();
         });
-        const sourceFiles = catalog
-          .filter((site) => !Object.hasOwn(directPuzzleSources, site.id))
-          .map((site) =>
-            normalizePath(resolve(import.meta.dirname, 'src', 'sites', site.id, 'puzzles.json')),
-          );
         const transformerDirectory = normalizePath(
           resolve(import.meta.dirname, 'scripts', 'transformer'),
         );
-        server.watcher.add([...sourceFiles, transformerDirectory]);
+        const transformerBySource = new Map(
+          catalog.map(({ id }) => [
+            normalizePath(resolve(import.meta.dirname, 'src', 'sites', id, 'puzzles.json')),
+            resolve(transformerDirectory, `${id}.mjs`),
+          ]),
+        );
+        server.watcher.add([...transformerBySource.keys(), transformerDirectory]);
         const refreshData = (file: string) => {
           const normalized = normalizePath(file);
           const isTransformer =
             normalizePath(dirname(normalized)) === transformerDirectory &&
             normalized.endsWith('.mjs');
-          if (!sourceFiles.includes(normalized) && !isTransformer) return;
+          const transformer = transformerBySource.get(normalized);
+          if (!isTransformer && !(transformer && existsSync(transformer))) return;
           try {
             execFileSync(process.execPath, ['scripts/prepare.mjs'], {
               cwd: import.meta.dirname,
