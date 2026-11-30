@@ -23,39 +23,38 @@ export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
   });
   const paper = useRef<HTMLElement>(null);
   useMultipleVisibility();
-  const progress = puzzles.reduce<QuizProgress>(
-    (summary, puzzle) => {
-      const group = puzzle.dlc ? summary.dlc : summary.main;
-      const points = puzzle.difficulty ?? 0;
-      group.total += points;
-      if (quiz.solved.has(puzzle.id)) group.score += points;
-      return summary;
-    },
-    { main: { score: 0, total: 0 }, dlc: { score: 0, total: 0 } },
-  );
-  const mainComplete = puzzles.every((puzzle) => puzzle.dlc || quiz.solved.has(puzzle.id));
+  const progress: QuizProgress = { main: { score: 0, total: 0 }, dlc: { score: 0, total: 0 } };
+  let remainingMain = 0;
+  for (const { puzzle, solved } of quiz.items) {
+    const group = puzzle.dlc ? progress.dlc : progress.main;
+    const points = puzzle.difficulty ?? 0;
+    group.total += points;
+    if (solved) group.score += points;
+    else if (!puzzle.dlc) remainingMain++;
+  }
+  const mainComplete = remainingMain === 0;
   const completion = useCompletionMilestones({
     preview,
     mainComplete,
     allComplete: quiz.complete,
   });
 
-  function solve(id: number, input: HTMLInputElement | null) {
-    if (!quiz.solved.has(id)) {
-      const finishesMain =
-        !mainComplete &&
-        puzzles.every((puzzle) => puzzle.dlc || puzzle.id === id || quiz.solved.has(puzzle.id));
-      completion.queue(id, input, finishesMain, quiz.solved.size + 1 === quiz.total);
-    }
-    quiz.solve(id, input);
-  }
-
   const items = quiz.items.map((item) => ({
     id: item.puzzle.id,
     dlc: item.puzzle.dlc,
     hidden: item.hidden,
     content: (
-      <PuzzleCard {...item} onSolve={solve} onFeedbackPresented={completion.onFeedbackPresented} />
+      <PuzzleCard
+        {...item}
+        onSolve={(id, input) => {
+          if (!item.solved) {
+            const finishesMain = !item.puzzle.dlc && remainingMain === 1;
+            completion.queue(id, input, finishesMain, quiz.solved.size + 1 === quiz.total);
+          }
+          quiz.solve(id, input);
+        }}
+        onFeedbackPresented={completion.onFeedbackPresented}
+      />
     ),
   }));
   const dlc = items.filter((item) => item.dlc);
