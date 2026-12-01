@@ -22,5 +22,13 @@
     "count": 34,
     "description": "根据黑条和上下文还原问句，再回答问题。34 道谜题，包含 15 道 DLC，答对后展开原问句，支持题面切换、难度排序和本地进度保存。",
     "themeColor": "#1c1c19"
+  },
+  {
+    "id": "three-elimination",
+    "title": "三消Quiz",
+    "edition": 5,
+    "count": 36,
+    "description": "题目中所隐去的数均为 3 的倍数。根据剩余信息回答 25 道正题和 11 道 DLC，支持分数排序和本地进度保存。",
+    "themeColor": "#ffffff"
   }
 ]

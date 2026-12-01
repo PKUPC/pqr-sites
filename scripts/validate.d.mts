@@ -1,1 +1,1 @@
-export function validatePuzzles(puzzles: unknown): void;
+export function validatePuzzles(puzzles: unknown, options?: { allowQuestionParts?: boolean }): void;

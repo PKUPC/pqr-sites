@@ -40,9 +40,11 @@ test('abbreviations: wrong answer, both alternatives, persistence, filter and so
     await card.locator('input').fill(answer);
     await card.locator('input').press('Enter');
     await expect(card).toHaveClass(/solved/);
+    await expect(card.locator('input')).toHaveValue(answer);
   }
   await page.reload();
   await expect(page.locator('[data-puzzle-id="88"]')).toHaveClass(/solved/);
+  await expect(card.locator('input')).toHaveValue('附小');
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
   await page.locator('#author-filter').selectOption('小吉');
   await expect(page.locator('.card:visible')).toHaveCount(2);
@@ -80,6 +82,7 @@ test('abbreviations: the added hint and optional periods work through the answer
   await expect(page.locator('progress')).toHaveJSProperty('value', 3);
   await page.reload();
   await expect(page.locator('progress')).toHaveJSProperty('value', 3);
+  await expect(page.locator('#answer-86')).toHaveValue('ｉ．ｅ．');
   for (const id of [86, 87, 90]) {
     await expect(page.locator(`[data-puzzle-id="${id}"] .feedback`)).toHaveAttribute(
       'data-state',
@@ -88,7 +91,7 @@ test('abbreviations: the added hint and optional periods work through the answer
   }
 });
 
-test('unicode: new authors, difficulties, readonly canonical answer and persistent original toggle', async ({
+test('unicode: new authors, difficulties, readonly submitted answer and persistent original toggle', async ({
   page,
 }) => {
   await page.goto('/unicode-plus-one/');
@@ -100,6 +103,7 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await card.locator('input').fill('数九歌');
   await card.locator('input').press('Enter');
   await expect(card.locator('input')).toHaveAttribute('readonly', '');
+  await expect(card.locator('input')).toHaveValue('数九歌');
   await expect(card.locator('input')).toHaveAttribute('placeholder', '九九歌');
   await expect(card.locator('.submit')).toBeDisabled();
   const toggle = card.locator('.question-toggle');
@@ -109,6 +113,7 @@ test('unicode: new authors, difficulties, readonly canonical answer and persiste
   await toggle.press('Space');
   await expect(toggle).not.toHaveClass(/show-original/);
   await page.reload();
+  await expect(card.locator('input')).toHaveValue('数九歌');
   await expect(card.locator('.submit')).toBeDisabled();
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
   await page.locator('#author-filter').selectOption('CALS');

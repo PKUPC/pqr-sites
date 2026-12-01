@@ -5,7 +5,14 @@ import { Note } from '../../../components/Note';
 import type { QuizCardProps } from '../../../hooks/useQuiz';
 import type { Puzzle } from '../../../types/puzzle';
 
-export function PuzzleCard({ puzzle, index, solved, hidden, onSolve }: QuizCardProps<Puzzle>) {
+export function PuzzleCard({
+  puzzle,
+  index,
+  solved,
+  savedAnswer,
+  hidden,
+  onSolve,
+}: QuizCardProps<Puzzle>) {
   const card = useRef<HTMLElement>(null);
   const animation = useRef<Animation | undefined>(undefined);
   useEffect(() => () => animation.current?.cancel(), []);
@@ -55,6 +62,7 @@ export function PuzzleCard({ puzzle, index, solved, hidden, onSolve }: QuizCardP
       answers={puzzle.answers}
       policy={{ ignorePeriods: true }}
       solved={solved}
+      savedAnswer={savedAnswer}
       onSolve={onSolve}
       onAttempt={onAttempt}
     >

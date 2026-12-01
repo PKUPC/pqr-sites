@@ -1,0 +1,166 @@
+:root {
+  --motion-fast: 140ms;
+  --motion-state: 180ms;
+  --motion-reveal: 260ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: --pqr-multiple-ink var(--motion-state) ease-in-out;
+}
+.motion-panel {
+  display: flow-root;
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    height var(--motion-reveal) var(--motion-ease),
+    opacity var(--motion-state) ease-out;
+}
+.motion-panel[data-starting-style],
+.motion-panel[data-ending-style] {
+  height: 0;
+  opacity: 0;
+}
+.motion-panel[data-ending-style] {
+  transition-duration: 200ms, 140ms;
+  transition-delay: 0ms;
+}
+.feedback-panel {
+  --motion-reveal: 200ms;
+}
+/* An opening canceled at zero height can unmount in the same update. */
+.feedback-panel[data-closed][data-starting-style] {
+  transition: none;
+}
+.proof-reveal {
+  transition-delay: 40ms;
+}
+.question-board-reveal {
+  --board-reveal: 260ms;
+  transition: grid-template-rows var(--board-reveal) var(--motion-ease);
+}
+.question-board-reveal[data-open] {
+  --board-reveal: 320ms;
+}
+.question-board-clip {
+  transition:
+    opacity var(--motion-state) ease-out,
+    visibility 0s var(--board-reveal);
+}
+.question-board-reveal[data-open] .question-board-clip {
+  transition-delay: 0s;
+}
+.answer-form input {
+  transition:
+    background-color var(--motion-state) ease-out,
+    border-color var(--motion-state) ease-out,
+    box-shadow var(--motion-fast) ease-out;
+}
+.submit,
+.completion-dismiss {
+  transition:
+    background-color var(--motion-state) ease-out,
+    color var(--motion-state) ease-out,
+    text-decoration-color var(--motion-state) ease-out,
+    transform 100ms ease-out;
+}
+.submit:active,
+.completion-dismiss:active {
+  transform: translateY(1px);
+}
+[data-question-toggle] {
+  transition: background-color var(--motion-fast) ease-out;
+}
+.question-change {
+  --question-slide: 220ms;
+  transition:
+    visibility 0s,
+    font-size var(--question-slide) var(--motion-ease),
+    opacity 100ms ease-out var(--question-slide);
+}
+.question-change[data-question-hidden] {
+  transition-delay: var(--question-slide), 0ms, 0ms;
+  transition-duration: 0s, var(--question-slide), 80ms;
+}
+.question-restored-cell {
+  animation: question-content-appear var(--motion-reveal) var(--motion-ease);
+}
+@keyframes question-content-appear {
+  from {
+    opacity: 0;
+  }
+}
+.feedback-message {
+  transition:
+    background-color var(--motion-state) ease-out,
+    color var(--motion-state) ease-out,
+    border-color var(--motion-state) ease-out;
+}
+.feedback-copy {
+  animation: verdict-appear var(--motion-state) var(--motion-ease);
+}
+@keyframes verdict-appear {
+  from {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reader-toolbar button,
+.reader-right a,
+.page-controls input,
+.problem-controls select,
+.zoom-controls select {
+  transition:
+    background-color var(--motion-fast) ease-out,
+    color var(--motion-fast) ease-out,
+    border-color var(--motion-fast) ease-out,
+    opacity var(--motion-fast) ease-out,
+    transform 100ms ease-out;
+}
+.reader-toolbar button:active:not(:disabled),
+.reader-right a:active {
+  transform: translateY(1px);
+}
+.document-reader [data-number-multiple] {
+  transition-property: background-color, border-color;
+}
+.document-reader[data-zooming] .reader-page {
+  will-change: transform;
+}
+.completion-backdrop {
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+.completion-backdrop[data-starting-style],
+.completion-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.completion-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 200ms ease-out,
+    transform 240ms var(--motion-ease);
+}
+.completion-card[data-starting-style],
+.completion-card[data-ending-style] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+}
+.completion-card[data-ending-style] {
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+  .document-reader *,
+  .completion-card,
+  .completion-backdrop,
+  .completion-card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

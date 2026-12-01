@@ -24,12 +24,11 @@ export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
   const dlc = quiz.items.filter(({ puzzle }) => puzzle.dlc);
   const dlcTotal = puzzles.filter((puzzle) => puzzle.dlc).length;
 
-  function solve(id: number, input: HTMLInputElement | null) {
+  function solve(id: number, input: HTMLInputElement | null, answer: string) {
     input?.focus({ preventScroll: true });
-    if (preview || quiz.solved.has(id)) return;
-    const solvedCount = quiz.solved.size + 1;
-    quiz.solve(id, input);
-    if (solvedCount === quiz.total) {
+    if (preview) return;
+    quiz.solve(id, input, answer);
+    if (!quiz.solved.has(id) && quiz.solved.size + 1 === quiz.total) {
       fileReturnFocus.current = input;
     }
   }

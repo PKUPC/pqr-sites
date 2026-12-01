@@ -44,12 +44,30 @@ describe('answer policy', () => {
 describe('progress storage', () => {
   it('rejects malformed and future-version storage without breaking the quiz', () => {
     for (const raw of ['{', 'null', '[]', '{"version":2,"solved":[1]}'])
-      expect([...decodeProgress(raw, [1])]).toEqual([]);
+      expect(decodeProgress(raw, [1])).toEqual({ solved: new Set(), answers: {} });
   });
   it('keeps only known numeric IDs and separates quiz namespaces', () => {
-    expect([...decodeProgress('{"version":1,"solved":[1,1,2,999,"1"]}', [1, 2])]).toEqual([1, 2]);
-    expect([...decodeProgress(encodeProgress(new Set([2, 1])), [1, 2])]).toEqual([1, 2]);
+    expect(decodeProgress('{"version":1,"solved":[1,1,2,999,"1"]}', [1, 2])).toEqual({
+      solved: new Set([1, 2]),
+      answers: {},
+    });
+    const raw = encodeProgress(new Set([2, 1]), { 2: ' Ｆrench ' });
+    expect(decodeProgress(raw, [1, 2])).toEqual({
+      solved: new Set([1, 2]),
+      answers: { 2: ' Ｆrench ' },
+    });
     expect(progressKey('missing-abbreviations')).not.toBe(progressKey('unicode-plus-one'));
+  });
+  it('restores valid answers only for known solved puzzles', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      solved: [1, 2, 3, 5],
+      answers: { 1: 'French', 2: 17, 3: ' ', 4: 'unsolved', 5: 'removed' },
+    });
+    expect(decodeProgress(raw, [1, 2, 3, 4])).toEqual({
+      solved: new Set([1, 2, 3]),
+      answers: { 1: 'French' },
+    });
   });
 });
 

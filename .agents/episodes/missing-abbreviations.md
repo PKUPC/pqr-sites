@@ -1,7 +1,7 @@
 # 第 2 期《缩略》
 
 - 站点 ID 为 `missing-abbreviations`，本地路径为 `/missing-abbreviations/`。
-- 存档入口见 [`eviations.pqr.pkupuzzle.art`](https://eviations.pqr.pkupuzzle.art/)。
+- 存档入口见 [本期页面](https://pqr.pkupuzzle.art/missing-abbreviations/)。
 
 ## 维护入口
 

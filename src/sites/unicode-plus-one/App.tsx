@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import catalog from '../catalog.json' with { type: 'json' };
 import { FloatingNotes } from '../../components/FloatingNotes';
 import { useQuiz } from '../../hooks/useQuiz';
 import type { UnicodePuzzle } from './types';
@@ -8,7 +7,7 @@ import { PuzzleCard } from './components/PuzzleCard';
 import { Completion, useCompletion } from '../../components/Completion';
 import { Difficulty } from './components/Difficulty';
 
-const site = catalog.find((site) => site.id === 'unicode-plus-one')!;
+const site = { id: 'unicode-plus-one', title: 'unicode+1', edition: 3 } as const;
 
 export function App({ puzzles }: { puzzles: UnicodePuzzle[] }) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';

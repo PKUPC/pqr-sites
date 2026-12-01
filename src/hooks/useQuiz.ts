@@ -2,16 +2,17 @@ import { useRef, useState } from 'react';
 import { useProgress } from './useProgress';
 import type { Puzzle } from '../types/puzzle';
 
-export interface QuizCardProps<T extends Puzzle> {
+export interface QuizCardProps<T> {
   puzzle: T;
   index: number;
   solved: boolean;
+  savedAnswer?: string;
   hidden: boolean;
-  onSolve: (id: number, input: HTMLInputElement | null) => void;
+  onSolve: (id: number, input: HTMLInputElement | null, answer: string) => void;
 }
 
 /** Progress and filtering are independent of a site's layout or question renderer. */
-export function useQuiz<T extends Puzzle>({
+export function useQuiz<T extends Pick<Puzzle, 'id' | 'author' | 'difficulty'>>({
   storageId,
   puzzles,
   preview = false,
@@ -41,9 +42,9 @@ export function useQuiz<T extends Puzzle>({
             : puzzle.difficulty;
       return level(a.puzzle) - level(b.puzzle) || a.index - b.index;
     });
-  const solve = (id: number, input: HTMLInputElement | null) => {
+  const solve = (id: number, input: HTMLInputElement | null, answer: string) => {
     returnFocus.current = input;
-    progress.solve(id);
+    progress.solve(id, answer);
   };
   return {
     ...progress,
@@ -60,6 +61,7 @@ export function useQuiz<T extends Puzzle>({
     items: sorted.map((item) => ({
       ...item,
       solved: progress.solved.has(item.puzzle.id),
+      savedAnswer: progress.answers[item.puzzle.id],
       hidden: Boolean(author) && !getAuthors(item.puzzle).includes(author),
     })),
   };

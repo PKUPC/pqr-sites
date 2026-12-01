@@ -12,9 +12,10 @@
 
 | 期数    | 主题      | 存档入口                                                     |
 | ------- | --------- | ------------------------------------------------------------ |
-| 第 2 期 | 缩略      | [开始游玩](https://eviations.pqr.pkupuzzle.art/)             |
-| 第 3 期 | unicode+1 | [开始游玩](https://unicode-plus-one.pqr.pkupuzzle.art/)      |
-| 第 4 期 | 保护隐私  | [本地源码](src/sites/protect-privacy/) · `/protect-privacy/` |
+| 第 2 期 | 缩略      | [开始游玩](https://pqr.pkupuzzle.art/missing-abbreviations/) |
+| 第 3 期 | unicode+1 | [开始游玩](https://pqr.pkupuzzle.art/unicode-plus-one/)      |
+| 第 4 期 | 保护隐私  | [开始游玩](https://pqr.pkupuzzle.art/protect-privacy/)       |
+| 第 5 期 | 三消Quiz  | [开始游玩](https://pqr.pkupuzzle.art/three-elimination/)     |
 
 ## 关于 P&KU
 

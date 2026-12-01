@@ -1,7 +1,7 @@
 # 第 3 期《unicode+1》
 
 - 站点 ID 为 `unicode-plus-one`，本地路径为 `/unicode-plus-one/`。
-- 存档入口见 [`unicode-plus-one.pqr.pkupuzzle.art`](https://unicode-plus-one.pqr.pkupuzzle.art/)。
+- 存档入口见 [本期页面](https://pqr.pkupuzzle.art/unicode-plus-one/)。
 
 ## 维护入口
 
