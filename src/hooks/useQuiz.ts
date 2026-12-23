@@ -20,7 +20,7 @@ export function useQuiz<T extends Pick<Puzzle, 'id' | 'author' | 'difficulty'>>(
 }: {
   storageId: string;
   puzzles: T[];
-  preview?: boolean;
+  preview?: boolean | readonly number[];
   getAuthors?: (puzzle: T) => string[];
 }) {
   const progress = useProgress(storageId, puzzles, preview);
