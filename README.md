@@ -16,6 +16,7 @@
 | 第 3 期 | unicode+1 | [开始游玩](https://pqr.pkupuzzle.art/unicode-plus-one/)      |
 | 第 4 期 | 保护隐私  | [开始游玩](https://pqr.pkupuzzle.art/protect-privacy/)       |
 | 第 5 期 | 三消Quiz  | [开始游玩](https://pqr.pkupuzzle.art/three-elimination/)     |
+| 第 6 期 | 调频广播  | [本地源码](src/sites/fm-radio/) · `/fm-radio/`               |
 
 ## 关于 P&KU
 
