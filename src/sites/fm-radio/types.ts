@@ -1,6 +1,6 @@
 import type { Puzzle } from '../../types/puzzle';
 
-export interface Band {
+interface Band {
   frequency: number;
   /** 同频字按题表中的次序排列，空格只用于分组。 */
   chars: string;
@@ -20,24 +20,25 @@ export function acceptedAnswers({ answers, aliases = [] }: RadioPuzzle) {
   return [...[answers].flat(), ...aliases];
 }
 
+function bandCharacters({ chars }: Band) {
+  return chars.match(/\S/gu) ?? [];
+}
+
 export function spectrumSize(bands: Band[]) {
-  return bands.reduce((size, band) => size + (band.chars.match(/\S/gu)?.length ?? 0), 0);
+  return bands.reduce((size, band) => size + bandCharacters(band).length, 0);
 }
 
 export const pad = (value: number) => String(value).padStart(2, '0');
 
-// Attach spacing to the following character. Neither a gap nor a duplicate takes an extra step.
 export function tune(spectrum: Band[], step: number) {
   let total = 0;
-  const bands = spectrum.map(({ chars, frequency }) => {
+  const bands = spectrum.map((band) => {
+    const { frequency } = band;
+    const chars = bandCharacters(band);
     const offset = total;
-    const visible: string[] = [];
-    const slots = Array.from(chars.matchAll(/( *)(\S)/gu), ([, gap, char]) => {
-      if (total + 1 <= step) visible.push(gap + char.repeat(frequency));
-      total++;
-      return { gap: gap.length, narrow: /^[\x21-\x7e]/.test(char) };
-    });
-    return { frequency, count: slots.length, offset, slots, visible };
+    total += chars.length;
+    const visible = chars.slice(0, Math.max(0, step - offset)).map((ch) => ch.repeat(frequency));
+    return { frequency, count: chars.length, offset, chars, visible };
   });
   const dense =
     bands.length >= 5 ||

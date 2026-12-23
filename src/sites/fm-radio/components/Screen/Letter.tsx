@@ -16,7 +16,7 @@ export function Reception({ used, total, inline }: ReceptionProps) {
   );
 }
 
-type LetterProps = { puzzle: RadioPuzzle; printing: boolean; matches?: string };
+type LetterProps = { puzzle: RadioPuzzle; printing: boolean; matches?: readonly string[] };
 export function Letter({ puzzle, printing, matches }: LetterProps) {
   const { question, explanation } = puzzle;
   const board = question.match(/^(?:[1-9]{9}\n){9}/)?.[0];

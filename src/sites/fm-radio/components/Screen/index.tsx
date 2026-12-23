@@ -8,6 +8,8 @@ import { Letter, Reception } from './Letter';
 import type { Phase } from '../Channel/useExchange';
 import { pad, type TuningControls, type Tuning, type RadioPuzzle } from '../../types';
 
+const isNarrow = (ch: string) => /^[\x21-\x7e]$/.test(ch);
+
 function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void; busy: boolean }) {
   const { bands, step, frequencyAt } = tuning;
   const current = frequencyAt(step);
@@ -49,9 +51,9 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
 
   return (
     <div ref={sheet} className="lines">
-      {bands.map(({ frequency, count, slots, visible, offset }) => {
+      {bands.map(({ frequency, count, chars, visible, offset }) => {
         const Row = visible.length ? 'b' : 'span';
-        const longNumber = frequency >= 40 && slots.every((slot) => slot.narrow);
+        const longNumber = frequency >= 40 && chars.every(isNarrow);
         const indent = columns - String(frequency).length;
         return (
           <div
@@ -71,7 +73,7 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
               </span>
             </span>
             <Row className="runs">
-              {slots.map(({ gap, narrow }, i) => {
+              {chars.map((ch, i) => {
                 const upcoming = offset + i === step;
                 const Slot = upcoming ? 'button' : 'span';
                 return (
@@ -83,9 +85,8 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
                     disabled={upcoming && busy}
                     aria-label={upcoming ? '点亮下一组，出现 ' + frequency + ' 次' : undefined}
                     onClick={upcoming ? openGroup : undefined}
-                    data-narrow={narrow || undefined}
+                    data-narrow={isNarrow(ch) || undefined}
                     data-latest={offset + i === step - 1 || undefined}
-                    style={gap ? { marginInlineStart: gap * 0.34 + 'em' } : undefined}
                   >
                     {longNumber
                       ? Array.from({ length: Math.ceil(frequency / 10) }, (_, j) => (
@@ -126,10 +127,7 @@ export function Screen({
   const correct = original || result === 'correct';
   const [frequency, selectFrequency] = useState<number | null>(null);
   const lookup = original ? { selected: frequency, onSelect: selectFrequency } : undefined;
-  const matches =
-    frequency === null
-      ? undefined
-      : puzzle.spectrum.find((b) => b.frequency === frequency)?.chars.replace(/\s/gu, '');
+  const matches = tuning.bands.find((band) => band.frequency === frequency)?.chars;
   const answers = [puzzle.answers].flat();
   const used = correct ? furthest : null;
   const program = useRef<HTMLDivElement>(null);

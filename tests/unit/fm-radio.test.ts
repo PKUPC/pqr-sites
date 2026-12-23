@@ -137,16 +137,10 @@ it.each(puzzles)('matches every decoded character to the original in channel $id
       .filter(([, n]) => n === band.frequency)
       .map(([c]) => c);
     expect(band.count).toBe(chars.length);
-    expect(band.visible.map((run) => Array.from(run.trim())[0]).sort()).toEqual(chars.sort());
+    expect(band.visible.map((run) => Array.from(run)[0]).sort()).toEqual(chars.sort());
   }
-  expect(
-    Array.from(
-      bands
-        .flatMap((band) => band.visible)
-        .join('')
-        .replace(/\s/g, ''),
-    ).sort(),
-  ).toEqual(source.sort());
+  const decoded = bands.flatMap((band) => band.visible).join('');
+  expect(Array.from(decoded).sort()).toEqual(source.sort());
 });
 
 function decoded(id: number, step = Infinity) {
@@ -161,7 +155,7 @@ it.each(puzzles)('one step reveals exactly one distinct character in channel $id
       .bands.flatMap((band) => band.visible)
       .join('');
     expect(current.startsWith(before)).toBe(true);
-    const added = Array.from(current.slice(before.length).trim());
+    const added = Array.from(current.slice(before.length));
     expect(new Set(added).size).toBe(1);
     expect(before).not.toContain(added[0]);
     before = current;
@@ -173,27 +167,24 @@ it('fine-tunes across repeated and single characters without consuming a step fo
   expect(decoded(1, 2)).toEqual(['音音音音', '歌歌', '']);
   expect(decoded(1, 3)[1]).toBe('歌歌镜镜');
   expect(decoded(1, 4)[1]).toBe('歌歌镜镜别别');
-  expect(decoded(1, 5)[1]).toBe('歌歌镜镜别别 的的');
+  expect(decoded(1, 5)[1]).toBe('歌歌镜镜别别的的');
   expect(decoded(1, 7)[2]).toBe('');
   expect(decoded(1, 8)[2]).toBe('初');
   expect(decoded(1, 9)[2]).toBe('初未');
   expect(decoded(23, 1)[0]).toBe('的的');
-  expect(decoded(23, 2)[0]).toBe('的的 拜拜');
+  expect(decoded(23, 2)[0]).toBe('的的拜拜');
   expect(decoded(6, 3)).toEqual(['娃娃娃娃娃娃娃', '二二', '大']);
 });
 
-it('keeps the authored order and spacing within each frequency', () => {
+it('keeps the authored order without showing grouping spaces', () => {
   expect(decoded(1)).toEqual([
     '音音音音',
-    '歌歌镜镜别别 的的性性位位',
-    '初未来铃连巡流这四虚拟手中   谁与其余几不同',
+    '歌歌镜镜别别的的性性位位',
+    '初未来铃连巡流这四虚拟手中谁与其余几不同',
   ]);
   expect(decoded(14)[0]).toBe('0'.repeat(100));
   expect(byId(23).question).toContain('常常会在哪家店里听到？');
-  expect(decoded(23)).toEqual([
-    '的的 拜拜 嗨嗨 有有 所所 说说 对对 常常',
-    '烦恼快乐会在哪家店里听到',
-  ]);
+  expect(decoded(23)).toEqual(['的的拜拜嗨嗨有有所所说说对对常常', '烦恼快乐会在哪家店里听到']);
   expect(decoded(21)[0]).toBe('!!!!!');
   expect(byId(24).question).toContain('上上下下左右左右 BA');
   expect(decoded(24)).toEqual(['上上下下左左右右', 'BA三十命闯丛林猜游戏']);
