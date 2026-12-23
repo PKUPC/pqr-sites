@@ -5,7 +5,7 @@ import { Icon } from '../Icon';
 import { TuningScale } from '../Tuner/TuningScale';
 import { RadioLink } from './RadioLink';
 import { Letter, Reception } from './Letter';
-import type { Phase } from '../Channel/useExchange';
+import { reducedMotion, revealTiming, type RadioSignal } from '../../motion';
 import { visibleRun, type TuningControls, type RadioPuzzle } from '../../types';
 
 function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
@@ -30,9 +30,8 @@ function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
     }
     const start = previous.current;
     previous.current = step;
-    if (step <= start || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (step <= start || reducedMotion()) return;
     const opened = Array.from(sheet.current!.querySelectorAll('.run')).slice(start, step);
-    const interval = Math.min(32, 110 / Math.max(1, opened.length - 1));
     const lights = opened.map((run, index) =>
       run.animate(
         [
@@ -40,7 +39,7 @@ function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
           { offset: 0.28, opacity: 1, color: '#ffe1a8', textShadow: '0 0 7px #ff9c2866' },
           {},
         ],
-        { duration: 245, delay: index * interval, fill: 'backwards' },
+        revealTiming(opened.length, index),
       ),
     );
     return () => lights.forEach((light) => light.cancel());
@@ -101,11 +100,11 @@ interface ScreenProps extends Omit<TuningControls, 'spectrum'> {
   puzzle: RadioPuzzle;
   original: boolean;
   result: AnswerResult | null;
-  phase?: Phase;
-  duration: number;
+  signal: RadioSignal;
 }
-export function Screen({ puzzle, original, result, phase, duration, ...controls }: ScreenProps) {
+export function Screen({ puzzle, original, result, signal, ...controls }: ScreenProps) {
   const { spectrum, answers, wideAnswer } = puzzle;
+  const { phase, sweep } = signal;
   const { step: level, furthest, disabled: busy } = controls;
   const { total, density, bands } = spectrum;
   const correct = original || result === 'correct';
@@ -182,8 +181,8 @@ export function Screen({ puzzle, original, result, phase, duration, ...controls 
             </span>
           </div>
           <div className="dial-rule">
-            {(phase === 'tx' || phase === 'rx') && (
-              <i aria-hidden="true" key={phase} style={{ animationDuration: duration + 'ms' }} />
+            {sweep > 0 && (
+              <i aria-hidden="true" key={phase} style={{ animationDuration: sweep + 'ms' }} />
             )}
           </div>
           {original && (

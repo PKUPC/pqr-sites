@@ -1,8 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { exchangeTimes, reducedMotion, signalFor, type Phase } from '../../motion';
 
-export const durations = { tx: 310, checking: 160, rx: 310, success: 420, printing: 850 };
-const retryTimes = { ...durations, tx: 160, checking: 80, rx: 160 };
-export type Phase = keyof typeof durations;
 const nextPhase = {
   tx: 'checking',
   checking: 'rx',
@@ -10,18 +8,17 @@ const nextPhase = {
   success: 'printing',
   printing: undefined,
 } as const;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Only the current station owns timers. Its saved view already includes the verdict.
 export function useExchange(retrying: boolean, onReply: () => void, onLetter: () => void) {
   const retry = useRef(retrying);
   const [phase, setPhase] = useState<Phase>();
-  const [timing, setTiming] = useState(durations);
+  const [timing, setTiming] = useState(() => exchangeTimes(retrying));
 
   function transmit(correct: boolean) {
-    setTiming(retry.current ? retryTimes : durations);
+    setTiming(exchangeTimes(retry.current));
     retry.current = !correct;
-    if (!reduced()) return setPhase('tx');
+    if (!reducedMotion()) return setPhase('tx');
     setPhase(undefined);
     if (correct) {
       onReply();
@@ -45,7 +42,6 @@ export function useExchange(retrying: boolean, onReply: () => void, onLetter: ()
     return () => clearTimeout(timer);
   }, [phase, duration]);
 
-  const busy = phase === 'tx' || phase === 'checking' || phase === 'rx';
-  const print = (open: boolean) => setPhase(open && !reduced() ? 'printing' : undefined);
-  return { busy, phase, duration, transmit, print, retry };
+  const print = (open: boolean) => setPhase(open && !reducedMotion() ? 'printing' : undefined);
+  return { signal: signalFor(phase, timing), transmit, print, retry };
 }

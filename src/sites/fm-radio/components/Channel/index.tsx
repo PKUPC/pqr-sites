@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useAnswer, type AnswerResult } from '../../../../components/PuzzleCard/useAnswer';
-import type { RadioPuzzle, ScreenSample } from '../../types';
+import type { RadioPuzzle } from '../../types';
+import type { RadioView } from '../../useRadioView';
 import { readResume, saveReading, saveResume, type Readings } from '../../reception';
 import { Icon } from '../Icon';
 import { Nameplate } from './Nameplate';
@@ -23,8 +24,7 @@ export function initialStations(
   puzzles: RadioPuzzle[],
   solved: ReadonlySet<number>,
   readings: Readings,
-  preview: boolean,
-  sample?: ScreenSample,
+  { preview, sample }: RadioView,
 ) {
   const stations: Record<number, StationMemory> = {};
   for (const { id, spectrum } of puzzles) {
@@ -86,11 +86,7 @@ export function Channel(props: ChannelProps) {
     if (letter === 'unread') props.onRead();
     setLetter('open');
   }
-  const { busy, phase, print, transmit, duration, retry } = useExchange(
-    saved.retry,
-    props.onReply,
-    revealLetter,
-  );
+  const { signal, print, transmit, retry } = useExchange(saved.retry, props.onReply, revealLetter);
 
   // Resolving a correct answer before changing channels opens its letter on return.
   useImperativeHandle(props.ref, () => ({
@@ -107,7 +103,7 @@ export function Channel(props: ChannelProps) {
   }
   function returnToGrid() {
     setFeedback(null);
-    if (original || phase === 'success') print(false);
+    if (original || signal.phase === 'success') print(false);
     if (original) setLetter('closed');
   }
   function openLetter() {
@@ -140,14 +136,15 @@ export function Channel(props: ChannelProps) {
     setLevel(next);
   }
 
+  const { busy, phase, locked } = signal;
   const controls = { step: level, dialTarget, onTune, disabled: busy };
   const result = busy ? null : feedback;
-  const canSend = !busy && phase !== 'success' && !original;
+  const canSend = !locked && !original;
   const invalid = result === 'correct' ? null : result;
   const action = original ? 'next' : result === 'correct' ? 'recall' : 'send';
   return (
     <div className="channel-face">
-      <Nameplate phase={phase} onSecret={props.onSecret} />
+      <Nameplate signal={signal} onSecret={props.onSecret} />
       <div className="receiver" data-action={action} data-puzzle-id={id} data-phase={phase}>
         <Screen
           puzzle={puzzle}
@@ -156,8 +153,7 @@ export function Channel(props: ChannelProps) {
           furthest={furthest}
           original={original}
           result={result}
-          phase={phase}
-          duration={duration}
+          signal={signal}
         />
         <Tuner
           {...controls}

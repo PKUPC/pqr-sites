@@ -1,5 +1,5 @@
 import type { RadioPuzzle } from '../../types';
-import { durations } from '../Channel/useExchange';
+import { letterInterval } from '../../motion';
 import { digitGroups } from '../Instrument';
 
 type ReceptionProps = { used: number; total: number; inline?: boolean };
@@ -22,7 +22,7 @@ export function Letter({ puzzle, printing, selected }: LetterProps) {
     letter: { format, parts, length },
     explanation,
   } = puzzle;
-  const interval = Math.min(24, (durations.printing - 180) / length);
+  const interval = letterInterval(length);
   // Keep the same glyphs, line breaks and note box throughout the transmission.
   function renderPart(part: (typeof parts)[number], partIndex: number) {
     const glyphs = part.map(({ ch, index, frequency, pivot }) =>

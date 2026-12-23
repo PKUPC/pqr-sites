@@ -1,30 +1,29 @@
 import { useEffect, useState, type PointerEvent, type CSSProperties } from 'react';
 import { Completion, useCompletion } from '../../../../components/Completion';
 import { percentOf, storageId, type RadioReport } from '../../reception';
-import { durations } from '../Channel/useExchange';
+import { completionDelay } from '../../motion';
+import type { RadioView } from '../../useRadioView';
 import { ReceiverArt } from './ReceiverArt';
 import { SolvedCount } from '../Instrument';
 
 interface Milestones {
   mainComplete: boolean;
   complete: boolean;
-  preview: boolean;
+  view: RadioView;
   paused: boolean;
 }
-export function useRadioCompletion({ mainComplete, complete, preview, paused }: Milestones) {
+export function useRadioCompletion({ mainComplete, complete, view, paused }: Milestones) {
+  const { preview } = view;
   // A single last answer can finish both banks. In that case only sign off once.
   const stage = complete ? 'all' : mainComplete ? 'main' : null;
   const [ready, setReady] = useState(stage);
   useEffect(() => {
     if (!stage || stage === ready) return;
-    const reveal = matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 0
-      : durations.success + durations.printing;
-    const timer = setTimeout(() => setReady(stage), reveal + 600);
+    const timer = setTimeout(() => setReady(stage), completionDelay());
     return () => clearTimeout(timer);
   }, [stage, ready]);
 
-  const available = !paused && stage !== null && stage === ready;
+  const available = view.completion !== 'off' && !paused && stage !== null && stage === ready;
   const main = useCompletion({
     storageId: storageId + ':main',
     complete: available && !complete,
@@ -37,7 +36,13 @@ export function useRadioCompletion({ mainComplete, complete, preview, paused }: 
     if (finishedMain) main.onDismiss();
     if (finishedAll) all.onDismiss();
   }
-  return { ...(complete ? all : main), available, receiveMilestones };
+  const active = complete ? all : main;
+  return {
+    ...active,
+    open: active.open && (view.completion === 'auto' || active.manuallyOpened),
+    available,
+    receiveMilestones,
+  };
 }
 
 type Bank = RadioReport['banks'][number];

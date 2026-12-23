@@ -4,6 +4,8 @@ import { acceptsAnswer, normalizeAnswer } from '../../src/lib/answers';
 import { mainIds, puzzles, stationIds } from '../../src/sites/fm-radio/data';
 import { visibleRun } from '../../src/sites/fm-radio/types';
 import { receptionReport } from '../../src/sites/fm-radio/reception';
+import { selectStations } from '../../src/sites/fm-radio/selection';
+import { readRadioView } from '../../src/sites/fm-radio/useRadioView';
 import { beginDialMotion } from '../../src/sites/fm-radio/components/Tuner/dialMotion';
 
 const dial = { left: 0, top: 0, width: 200, height: 200 };
@@ -102,6 +104,40 @@ it('aggregates first-solve steps across the completed banks without counting mis
 function byId(id: number) {
   return puzzles.find((puzzle) => puzzle.id === id)!;
 }
+
+it('uses the same filtered order for station keys, wraparound and the last solved letter', () => {
+  const { channels } = receptionReport(new Set([26]), {});
+  const filter = { author: 'Xqbk', unsolved: true };
+  const keys = (id: number) => selectStations(channels, id, filter);
+  expect(stationIds.filter(keys(26).visible)).toEqual([26, 29]);
+  expect([keys(26).adjacent(-1), keys(26).adjacent(1)]).toEqual([29, 29]);
+  expect(stationIds.filter(keys(29).visible)).toEqual([29]);
+  expect(keys(29).adjacent(1)).toBe(29);
+  expect(keys(2).firstMatch).toBe(29);
+  const finished = receptionReport(new Set([26, 29]), {});
+  expect(selectStations(finished.channels, 29, filter).onlyUnsolved).toBe(false);
+});
+
+it('isolates previews and distinguishes manual replay from opening a completion', () => {
+  const view = (search: string) => readRadioView(new URLSearchParams(search));
+  expect(view('layout=bottom')).toMatchObject({ preview: false, initialPlacement: 'bottom' });
+  expect(view('preview=screen&stage=letter')).toMatchObject({
+    preview: true,
+    progress: [],
+    sample: 'letter',
+    completion: 'off',
+  });
+  expect(view('preview=presets&stage=main')).toMatchObject({
+    preview: true,
+    progress: mainIds,
+    completion: 'manual',
+  });
+  expect(view('preview=completion')).toMatchObject({
+    preview: true,
+    progress: true,
+    completion: 'auto',
+  });
+});
 
 it('keeps the programme order and difficulty separate from persistent channel IDs', () => {
   const main = puzzles.slice(0, 18);

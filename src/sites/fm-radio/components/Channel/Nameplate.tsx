@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Phase } from './useExchange';
+import type { RadioSignal } from '../../motion';
 
 export function Nameplate({
-  phase,
+  signal,
   onSecret,
 }: {
-  phase?: Phase;
+  signal: RadioSignal;
   onSecret: (button: HTMLButtonElement) => void;
 }) {
-  const receiving = phase === 'rx' || phase === 'printing';
   const [taps, setTaps] = useState(0);
   useEffect(() => {
     if (!taps) return;
@@ -23,7 +22,7 @@ export function Nameplate({
           className="call-sign row"
           aria-haspopup="dialog"
           title="轻按三次，搜寻隐藏电台"
-          disabled={!!phase && phase !== 'printing'}
+          disabled={signal.locked}
           data-taps={taps || undefined}
           onClick={(event) => {
             if (taps < 2) setTaps(taps + 1);
@@ -39,11 +38,11 @@ export function Nameplate({
       </h1>
       <span className="model">FM-06</span>
       <div className="lamps row" aria-hidden="true">
-        <span className="row" title="发射" data-lit={phase === 'tx' && 'tx'}>
+        <span className="row" title="发射" data-lit={signal.light === 'tx' && 'tx'}>
           <i />
           TX
         </span>
-        <span className="row" title="接收" data-lit={receiving && 'rx'}>
+        <span className="row" title="接收" data-lit={signal.light === 'rx' && 'rx'}>
           <i />
           RX
         </span>
