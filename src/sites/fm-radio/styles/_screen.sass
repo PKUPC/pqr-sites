@@ -1,0 +1,452 @@
+@use 'sass:string'
+@use 'shared' as *
+
+=band-columns($width, $gap)
+  --cols: #{$width}
+  --gutter-x: #{$gap}
+
+=byline($size, $inset)
+  --author-size: #{$size}
+  --author-inset: #{$inset}
+
+=trace($height, $status, $labels, $ticks, $needle, $top)
+  --trace-height: #{$height}
+  --status-height: #{$status}
+  --band-height: #{$labels}
+  --ticks: #{$ticks}
+  --needle-gap: #{$needle}
+  --tick-top: #{$top}
+
+// The glass is a size container. Only the central programme area scrolls.
+.screen
+  --reply: #{$beam}
+  --glow: #{$flare}
+  --figures: 'Bahnschrift', 'DIN Alternate', 'Avenir Next', 'Segoe UI', system-ui, sans-serif
+  --face-cut: color-mix(in srgb, var(--face-soft) 16%, transparent)
+  --face-dim: color-mix(in srgb, var(--face-soft) 27%, transparent)
+  --face-soft: #e1bf8f
+  --face-accent: #ffa346
+  --face-surface: radial-gradient(ellipse at 44% 87%, #e6943a0b, transparent 65%), linear-gradient(145deg, #22241f, #191a18 55%, #141513)
+  grid-area: screen
+  height: var(--screen-h)
+  container-type: inline-size
+  min-width: 0
+  border: 1px solid $dial-edge
+  background: var(--fascia)
+  border-radius: 14px
+  box-shadow: inset 0 1px 1px #ffffff2e, 0 1px 0 white, 0 -1px 2px #1614094a
+  padding: 7px
+
+.display
+  +band-columns(clamp(72px, 13.6cqi, 94px), clamp(16px, 3.6cqi, 26px))
+  --line: clamp(32px, min(7.4cqi, (var(--screen-h) - 176px) / 4), 43px)
+  +trace(56px, 20px, 20px, 24px, 17px, 9px)
+  --body-indent: clamp(0px, (100cqi - 600px) / 5, 22px)
+  position: relative
+  isolation: isolate
+  border: 1px solid #10100f
+  overflow: hidden
+  display: grid
+  grid-template-rows: auto minmax(0, 1fr) calc(var(--trace-height) + var(--band-height) + var(--status-height))
+  background: var(--face-surface)
+  color: $face-text
+  box-shadow: inset 0 2px 9px #0008, 0 1px 1px #ffffff24
+  padding: 10px clamp(13px, 3.8cqi, 26px) 13px
+  border-radius: 7px
+  height: 100%
+  &::before
+    +decoration(0, -1)
+    pointer-events: none
+    background: linear-gradient(158deg, #ffffff06, transparent 51%)
+
+\:is(.readout, .byline, .meter-level, .steps, .step-count, .ratio, .pair), .readout h2
+  +row
+.readout
+  white-space: nowrap
+  +type(14px, $leading: 1.35)
+  font-variant-numeric: tabular-nums
+  color: var(--face-soft)
+  min-height: 26px
+  gap: 14px
+  h2
+    +type(var(--station-label, 15px), 550, 0.06em)
+    gap: var(--title-gap, 7px)
+.station-number
+  padding-top: 2px
+  +digits(var(--station-size, 18px), 550, 0.05em)
+  color: $face-text
+.lamp
+  +disc(6px)
+  flex: none
+  box-shadow: 0 0 5px $flare
+  background: $face-key
+.display:is([data-wrong], [data-empty], [data-correct]) .lamp
+  background: var(--reply)
+  box-shadow: none
+
+.byline, .screen-head, .author
+  min-width: 0
+.byline
+  gap: var(--byline-gap, 18px)
+  flex: 1
+  line-height: 1.25
+.author
+  overflow-wrap: anywhere
+  border-left: 1px solid var(--face-cut)
+  +type(var(--author-size, 14px), 450)
+  padding-inline-start: var(--author-inset, 14px)
+
+.difficulty, .readout .steps
+  font-size: var(--meta-size, 13px)
+  color: $face-quiet
+.meter-level
+  font-weight: 450
+  gap: var(--meter-gap, 7px)
+  margin-left: auto
+.level-pips
+  +row(var(--pip-gap, 3px), end)
+  i
+    background: var(--face-dim)
+    +size(var(--pip-width, 4px), var(--pip-height, 10px))
+    border-radius: 1px
+  [data-on]
+    background: var(--face-accent)
+.difficulty-label::before
+  content: '难度'
+
+.readout .steps
+  padding-left: 16px
+  border-left: 1px solid var(--face-cut)
+  gap: var(--step-gap, 5px)
+  font-weight: 500
+  margin-left: auto
+.step-count
+  flex: none
+  text-align: right
+  justify-content: end
+  +digits(var(--counter-size, 15px), 500, $family: var(--figures))
+  font-variant-numeric: tabular-nums
+  color: var(--face-soft)
+  gap: var(--counter-gap, 0.35em)
+  b
+    min-width: 2ch
+    +type(1.2em, 600)
+    color: var(--face-accent)
+  span
+    font: 400 0.9em/1 var(--sans)
+    opacity: 0.7
+    color: $face-quiet
+
+.dial-rule
+  height: 1px
+  background: var(--face-cut)
+  margin-top: 9px
+  position: relative
+  overflow: hidden
+
+// Reserve the existing bezel gap for the scroll arrows.
+.transmission
+  position: relative
+  margin-right: -10px
+  padding-right: 10px
+  display: grid
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr)
+  align-items: center
+  &::before, &::after
+    position: absolute
+    z-index: 1
+    right: 2px
+    +size(6px)
+    border: solid $crystal
+    border-width: 2px 2px 0 0
+    filter: drop-shadow(0 0 3px var(--glow))
+    pointer-events: none
+  @each $more, $edge, $pseudo, $angle in (above, top, before, -45deg), (below, bottom, after, 135deg)
+    &:is([data-more='#{$more}'], [data-more='both'])
+      --fade-#{$edge}: 11px
+      &::#{$pseudo}
+        content: ''
+        transform: rotate($angle)
+        #{$edge}: 8px
+
+.program
+  position: relative
+  max-height: 100%
+  grid-area: 1/1
+  min-width: 0
+  &:focus-visible
+    +focus(var(--face-accent), 2px)
+    border-radius: 5px
+  &[tabindex]
+    overflow: auto
+    scrollbar-width: thin
+    scrollbar-color: var(--face-dim) transparent
+  // Show complete lines even when a group wraps.
+  &:has(.lines)
+    max-height: string.unquote("round(down, 100%, var(--line))")
+
+.ratio
+  top: 0
+  height: var(--line)
+  position: sticky
+  color: $face-quiet
+  font-size: var(--ratio-size, clamp(15px, 3.45cqi, 21px))
+\:is(.ratio, .letter-station, .field-label)::after
+  +decoration
+  right: 0
+  width: 1px
+  background: var(--face-cut)
+.ratio::after
+  max-height: 24px
+  height: 44%
+
+.lines, .letter:not([data-board]), .letter-summary
+  padding-inline-start: var(--body-indent)
+.band, .letter-field
+  +grid(var(--cols) minmax(0, 1fr), var(--gutter-x), start)
+  min-width: 0
+.pair
+  +digits(1em, 460, $family: var(--figures))
+  font-variant-numeric: tabular-nums
+  gap: var(--pair-gap, 0.21em)
+  padding: 0.1em 0 0 var(--digit-pad)
+  .multiply
+    font: 400 0.62em/1 var(--sans)
+    margin: 0 0.02em
+    opacity: 0.72
+
+// A frequency row has its final line breaks from the first notch.
+.runs
+  min-width: 0
+  text-wrap: balance
+  font: 400 var(--type-size, 21px)/var(--line) var(--sans)
+.band[data-single] .runs
+  --space: var(--single-gap, 0.045em)
+.run
+  position: relative
+  display: inline-block
+  vertical-align: top
+  min-height: var(--line)
+  word-break: break-all
+  &:not(:last-child)
+    margin-inline-end: var(--space, 0.28em)
+  &[data-narrow]
+    --pitch: 1ch
+    font-family: var(--mono)
+.display[data-wrong]
+  --glow: #ff784940
+
+// The station strip and the reply share the display. Only the original
+// question and the station note scroll when a long message is received.
+.transmission[data-more] .program:has(.letter)
+  mask-image: linear-gradient( transparent, black var(--fade-top, 0px), black calc(100% - var(--fade-bottom, 0px)), transparent )
+
+.band[data-long-run] .run
+  +grid(repeat(var(--groups, 2), 10ch))
+  column-gap: 1.5ch
+  font: 550 clamp(12px, 2.15cqi, 15px)/var(--line) var(--mono)
+  width: fit-content
+  text-align: left
+.display:is([data-empty], [data-wrong])
+  --reply: #{$face-alert}
+.run[data-latest], .band[data-current] .ratio
+  color: var(--face-accent)
+.display:not([data-dense]) .band .run[data-latest]
+  font-weight: 550
+.band[data-long-run] .run > span
+  position: relative
+  height: var(--line)
+
+// The dash occupies a fixed slot, so tuning never reflows a row.
+\:is(.run, .band[data-long-run] .run > span):empty::after
+  +decoration(0 min(0.25em, 14%))
+  margin: auto 0
+  height: var(--mark-height, 2px)
+  border-radius: 1px
+  background: var(--mark-ink, var(--face-dim))
+  pointer-events: none
+
+button.run
+  --mark-ink: var(--face-accent)
+  &::before
+    +decoration(0 -4px)
+  &:is(:hover, :focus-visible)
+    --mark-ink: #{$face-text}
+    --mark-height: 3px
+  &:focus-visible
+    --mark-height: 4px
+    outline: none
+.band:not([data-long-run]) .run
+  line-height: string.unquote("round(down, var(--line), 1px)")
+  inline-size: calc(var(--copies) * var(--pitch, 1em))
+  max-inline-size: 100%
+
+.display[data-short]
+  --body-indent: clamp(0px, (100cqi - 515px)/2.6, 75px)
+  --single-gap: 0.1em
+  .band[data-single] .run[data-narrow]
+    --pitch: 1em
+    text-align: center
+.display[data-dense]
+  --space: 0.2em
+  --single-gap: 0px
+  --ratio-size: 16px
+  --line: clamp(18px, (var(--screen-h) - 156px)/8, 24px)
+  --type-size: min(17px, 0.79 * var(--line))
+  +band-columns(64px, 12px)
+  --body-indent: 0px
+  +trace(43px, 18px, 18px, 19px, 13px, 7px)
+  --tick-size: 11px
+  .dial-rule
+    margin-top: 5px
+
+@container (max-width: 450px)
+  .display
+    --space: 0.18em
+@container (max-width: 530px)
+  .display[data-short][data-bands='4']
+    --line: clamp(27px, 9.5cqi, 31px)
+    --type-size: clamp(16px, 5.4cqi, 18px)
+  .readout
+    gap: 10px
+    --byline-gap: 9px
+    +byline(13px, 10px)
+    --meta-size: 12px
+  .display
+    --type-size: 18px
+    +band-columns(53px, 9px)
+    --pair-gap: 0.14em
+    &[data-dense]
+      --space: 0.12em
+      --ratio-size: 14px
+      +band-columns(48px, 7px)
+    &:has(.band[data-long-run], .letter[data-power])
+      --cols: 58px
+@container (min-width: 550px)
+  .display
+    --groups: 5
+  .band[data-long-run] .run
+    column-gap: 0.85ch
+
+@media (forced-colors: active)
+  \:is(.run, .band[data-long-run] .run > span):empty::after
+    forced-color-adjust: none
+    background: var(--mark-ink, GrayText)
+  button.run, button.run:is(:hover, :focus-visible)
+    --mark-ink: Highlight
+
+@container (max-width: 430px)
+  .readout
+    --meter-gap: 5px
+  .display
+    --type-size: 17px
+    &[data-short]
+      --line: clamp(32px, 11.5cqi, 40px)
+      --type-size: clamp(17px, 6.2cqi, 21px)
+      --ratio-size: 16px
+@container (max-width: 320px)
+  .display
+    --type-size: 16px
+    --line: 27px
+@container (min-width: 530px)
+  .display[data-short]
+    --space: 0.44em
+    .band .run:not([data-narrow]), .band[data-single] .run[data-narrow]
+      --pitch: 1.14em
+      letter-spacing: 0.095em
+      text-align: center
+      white-space: nowrap
+    .band:not([data-single]) .run[data-narrow]
+      --pitch: 0.88em
+      letter-spacing: 0.15em
+      white-space: nowrap
+@container (min-width: 485px)
+  .display
+    --type-size: clamp(19px, 3.85cqi, 24px)
+    --line: clamp(30px, (var(--screen-h) - 190px)/4, 43px)
+    &[data-short]
+      --type-size: min(4.85cqi, 0.71 * var(--line), 33px)
+      --ratio-size: clamp(19px, 3.8cqi, 25px)
+      &[data-bands='2']
+        --line: clamp(40px, (var(--screen-h) - 193px)/3, 62px)
+      &[data-bands='3']
+        --line: clamp(30px, (var(--screen-h) - 192px)/4, 48px)
+      &[data-bands='4']
+        --line: clamp(28px, (var(--screen-h) - 179px)/5, 40px)
+        --type-size: min(3.65cqi, 0.71 * var(--line), 24px)
+      &:has(.band[data-single] .run:nth-child(12))
+        --type-size: min(4.1cqi, 0.68 * var(--line), 27px)
+@container (max-width: 484px)
+  .readout
+    --station-size: 16px
+    --title-gap: 5px
+    --station-label: 14px
+    --counter-size: 14px
+    --counter-gap: 3px
+    --pip-width: 3px
+    --pip-height: 8px
+    .steps
+      border: 0
+      padding: 0
+  .display
+    padding-top: 9px
+    --tick-size: 11px
+    --trace-height: 48px
+    &[data-dense]
+      --line: 19px
+      --type-size: 14px
+@container (max-width: 295px)
+  .readout
+    --counter-size: 13px
+@container (min-width: 640px)
+  .display[data-short]
+    &[data-bands='3']
+      --line: clamp(40px, (var(--screen-h) - 190px) / 3, 50px)
+    &[data-bands='4']
+      --line: clamp(30px, (var(--screen-h) - 185px) / 4, 43px)
+@container (max-width: 400px)
+  .readout
+    gap: 8px
+    +byline(12px, 8px)
+    --meter-gap: 0
+    --step-gap: 1px
+  .byline .difficulty-label
+    display: none
+@container (max-width: 300px)
+  .readout
+    gap: 6px
+    --byline-gap: 4px
+    --pip-gap: 2px
+  .steps .step-label
+    display: none
+  .display
+    +band-columns(44px, 7px)
+    --pair-gap: 0.08em
+    &[data-dense]
+      +band-columns(45px, 6px)
+
+@media (prefers-reduced-motion: no-preference)
+  .readout .lamp
+    animation: station-lock 360ms ease-out
+  button.run:empty::after
+    animation: mark-ready 165ms ease-out
+  .band .ratio
+    transition: color 135ms
+
+@keyframes station-lock
+  from
+    opacity: 0.32
+  35%
+    opacity: 1
+    box-shadow: 0 0 9px 1px $face-key
+@keyframes mark-ready
+  from
+    transform: scaleX(0.38)
+    opacity: 0.5
+@keyframes light-up
+  from
+    opacity: 0.15
+@keyframes tune-in
+  from
+    opacity: 0.15
+    transform: translateY(4px)

@@ -1,0 +1,174 @@
+@use 'shared' as *
+
+\:is(.backdrop, .viewport, .completion-backdrop, .completion-viewport)
+  position: fixed
+  inset: 0
+.backdrop
+  background: #1f1b15a6
+.viewport, .completion-viewport
+  +center
+  grid-template-columns: minmax(0, 1fr)
+  padding: 16px
+.viewport
+  grid-template-rows: minmax(0, 1fr)
+
+.sheet
+  display: flex
+  flex-direction: column
+  max-height: 100%
+  min-height: 0
+  overflow: hidden
+  +surface((var(--grain), $paper), $lip, 0 10px 55px #1f1a1160, 18px)
+  animation: tune-in 0.2s ease-out
+  width: min(444px, 100%)
+  header
+    gap: 11px
+    padding: 15px 24px
+    border-bottom: 1px solid var(--rule)
+  h2
+    +type(21px, $spacing: 0.05em)
+  header button
+    margin-left: auto
+    padding: 12px
+    border-radius: 50%
+  header button:hover
+    background: #433f3512
+  .logo
+    width: 26px
+    color: #ec511e
+
+.sheet-body
+  overflow-y: auto
+  overscroll-behavior: contain
+  padding: 17px 26px 23px
+  scrollbar-width: thin
+  scrollbar-color: #a9a397 transparent
+  +type(14px, $leading: 1.68)
+  &:focus-visible
+    +focus(var(--focus))
+.sheet header button:focus-visible, .sheet-body:focus-visible
+  outline-offset: -3px
+
+.example-control
+  gap: 12px
+  margin: 12px 0 0 -5px
+  text-align: left
+  .dial
+    flex: none
+    width: 104px
+    border-radius: 50%
+    --dial-flash: #{$strike}
+  & :is(.dial, .knob)
+    touch-action: none
+  p:first-child
+    +row(6px)
+    +type(17px, 650)
+  p + p
+    color: $muted
+    margin-top: 3px
+  svg
+    color: $accent-ink
+    width: 18px
+
+.example
+  margin: 0
+  --caption: 5.3em
+  --space: 10px
+  padding: 16px 18px 0
+  border-radius: 12px
+  color: #dec199
+  font-weight: 500
+  background: linear-gradient(150deg, #262721, #171815 85%)
+  box-shadow: inset 0 2px 7px #000a, 0 1px 1px #fff
+
+.example-map, .example-answer
+  +grid(var(--caption) minmax(0, 1fr), $align: center)
+  column-gap: var(--space)
+.example-map
+  grid-template-rows: 22% 30% 21% 27%
+  white-space: nowrap
+  span:nth-child(3)
+    grid-row: 4
+  svg
+    grid-area: 1/2/-1/3
+    width: 100%
+    color: $lit-ink
+    font: 550 25px/1 var(--sans)
+    +svg-text
+  path
+    fill: none
+    stroke: currentColor
+    opacity: 0.58
+    stroke-width: 1.35
+.example-counts
+  font: 500 19px var(--digits)
+  path
+    opacity: 0.38
+.example-map [data-repeat], .example-counts text:first-child
+  color: $wave
+.example-map g:not(.example-counts)
+  opacity: 0.25
+  transition: opacity 150ms
+.example-map g[data-lit]
+  opacity: 1
+
+.example-answer
+  padding: 10px 0 12px
+  border-top: 1px solid #f5d6ad30
+  margin-top: 10px
+  b
+    grid-area: 1/2
+    margin-left: 7.75%
+    transform: translateX(-50%)
+    width: max-content
+    color: $memory
+    font: 550 24px/1.25 var(--digits)
+.example-send
+  grid-area: 1/2
+  justify-self: end
+  +row(5px, $inline: true)
+  min-height: 44px
+  +type(15px, 600)
+  margin: -7px -4px
+  padding: 8px 10px
+  border-radius: 5px
+  color: $memory
+  &:focus-visible
+    outline-color: $memory
+    outline-offset: 0
+  &[aria-disabled='false']:is(:hover, :active)
+    background: #89debe1a
+
+@media (max-width: 520px)
+  .sheet header
+    padding: 9px 12px 9px 16px
+    gap: 6px
+  .sheet h2
+    font-size: 18px
+  .sheet-body
+    padding: 14px 16px 18px
+    font-size: 13px
+  .example-control
+    gap: 8px
+    .dial
+      width: 92px
+    p:first-child
+      font-size: 15px
+  .example
+    padding: 14px 13px 0
+    --space: 4px
+  .example-answer b
+    font-size: 21px
+@media (max-width: 375px)
+  .sheet-body
+    padding: 12px
+    font-size: 12px
+  .example-control
+    gap: 6px
+    .dial
+      width: 78px
+    p:first-child
+      font-size: 14px
+      gap: 4px
+  .example
+    padding: 12px 10px 0

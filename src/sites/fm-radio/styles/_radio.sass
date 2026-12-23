@@ -1,0 +1,191 @@
+@use 'shared' as *
+
+// Dark graphite key wells, ivory mouldings and a warm amber dial.
+\:root
+  // Type and page
+  --sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 165 165' xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.09' d='M0 0h165v165H0z'/%3E%3C/svg%3E")
+  --focus: #995026
+  --rule: color-mix(in srgb, var(--ink) 17%, transparent)
+  --mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace, var(--sans)
+  --ink: #292a27
+  --digits: 'Bahnschrift', 'DIN Alternate', 'Avenir Next', var(--mono)
+  // Case and controls
+  --deboss: 0 1px 0 #{$sheen}
+  --seam: color-mix(in srgb, var(--ink) 24%, transparent)
+  --body: linear-gradient(142deg, #fcfbf6 1%, #f3f1e9 47%, #eae7de)
+  --case-shadow: inset 0 1px 1px #fff, inset 1px 0 3px #fff8, inset -1px -2px 4px #42382417, 0 2px #d0cdbf, 0 3px #a9a597, 0 4px #716c5d, 0 6px #bbb5a6, 0 7px #817968, 0 10px 6px -3px #30251455, 0 20px 26px -13px #{$contact}, 0 38px 50px -30px #{$contact}
+  --hot-key: linear-gradient(178deg, #ff8749, #fc7334 58%, #f66a29)
+  --cap: linear-gradient(174deg, #fffef9, #f8f6ef 65%, #f1efe6)
+  --raise: inset 0 1px 1px #fff, inset 0 -1px 0 #e6e3d9, 0 1px #d5d1c3, 0 2px #{$key-wall}, 0 3px #a39d90, 0 4px 5px -2px #40332845
+  --bevel: inset 0 1px 1px #fff, inset 0 -1px 1px #332c1d09, 0 1px #d6d2c6, 0 2px #a7a194, 0 3px 4px -1px #352c2030
+  --radio-radius: 22px
+  --key-radius: 6px
+  // Display and dial
+  --dial-flash: #ff9552
+  --fascia: linear-gradient(135deg, #343531, #262826 60%, #1c1e1d)
+  color-scheme: light
+  font: 16px/1.5 var(--sans)
+  color: var(--ink)
+  -webkit-font-smoothing: antialiased
+  background: $page
+
+*
+  box-sizing: border-box
+body
+  min-height: 100vh
+  margin: 0
+  background: (
+    var(--grain),
+    radial-gradient(ellipse at 45% 18%, $paper 5%, transparent 83%),
+    linear-gradient(112deg, #ffffff0c, #00000006),
+    $page
+  )
+\:is(h1, h2, h3, p, dl, dd, ol)
+  margin: 0
+
+\:is(button, input, select)
+  font: inherit
+  color: inherit
+\:is(button, a, select)
+  -webkit-tap-highlight-color: transparent
+  touch-action: manipulation
+\:is(button, select)
+  cursor: pointer
+button
+  border: 0
+  padding: 0
+  background: none
+  &:disabled, &[aria-disabled='true']
+    cursor: default
+  &:disabled
+    opacity: 0.52
+a
+  color: inherit
+  text-underline-offset: 0.24em
+\:is(button, a):focus-visible, .filter:focus-within
+  +focus(var(--focus), 2px)
+
+svg
+  display: block
+  flex: none
+
+#root
+  width: min(980px, 93%)
+  margin: auto
+  padding-bottom: 20px
+
+// Standard horizontal rows on the radio and its panels.
+\:is(.masthead, .brand, .nameplate, .channel-heading, .preset-row, footer),
+  :is(.lamps, .engraved, .hardware, .call-sign, .lookup-tip),
+  :is(.example-control, .reference, .lamps span, .bank-meter b), .masthead :is(nav, button, a),
+  :is(.episode-about, .channel-heading) h2, :is(.sheet, .night-radio) header
+  +row
+\:is(.masthead, footer)
+  justify-content: space-between
+
+.masthead
+  padding: clamp(16px, calc(12vh - 74px), 48px) 9px
+  nav
+    gap: clamp(16px, 2.1vw, 32px)
+.logo
+  color: #ee5319
+  width: 35px
+.brand
+  gap: 9px
+  strong
+    letter-spacing: -0.045em
+    font: 1000 25px/1 'Arial Black', Arial, sans-serif
+  > span
+    +type(14px, 500)
+    margin-left: 8px
+    padding-left: 17px
+    border-left: 1px solid $rim
+    color: $muted
+.masthead :is(button, a)
+  +type(15px, 600)
+  gap: 7px
+  text-decoration: none
+  min-height: 44px
+.masthead a
+  flex-direction: row-reverse
+.masthead nav a svg
+  transform: rotate(135deg)
+nav :is(a, button):hover, .replay:hover, .warning
+  color: $accent-ink
+
+.warning
+  margin: 26px 0 10px
+  text-align: center
+
+.episode-about
+  +type(14px, $leading: 1.8)
+  margin: 32px 14px 0
+  +grid(minmax(0, 1.8fr) minmax(290px, 1fr), 4%)
+  overflow-wrap: anywhere
+  color: color-mix(in srgb, var(--ink) 90%, $paper)
+  & :is(h2, h3)
+    +type(17px, $spacing: 0.06em, $leading: 28px)
+    margin: 0 0 10px
+  h2
+    gap: 12px
+    +type(19px, 800)
+  .stripes
+    +size(22px, 14px)
+
+.episode-intro span:not(.stripes)
+  display: inline-block
+  max-width: 100%
+.episode-intro p + p
+  margin-top: 9px
+.episode-intro h3
+  font-size: 16px
+  margin: 18px 0 6px
+.episode-intro ol
+  padding-left: 1.6em
+.episode-intro li + li
+  margin-top: 4px
+.episode-intro li::marker
+  font: 700 14px var(--mono)
+
+.episode-credits
+  border-left: 1px solid var(--rule)
+  padding-left: clamp(20px, 3vw, 36px)
+  dl
+    +grid(4.6em 1fr, 6px 10px)
+  dt
+    color: $muted
+.episode-contact
+  display: flex
+  flex-wrap: wrap
+  gap: 4px 20px
+  margin-top: 18px
+  padding-top: 14px
+  a
+    font-family: var(--mono)
+
+footer, .episode-contact
+  border-top: 1px solid var(--rule)
+footer
+  padding: 15px 5px 0
+  margin-top: 24px
+  font-size: 12px
+  color: $muted
+  span:first-child
+    font: 13px var(--mono)
+.episode-about :is(h2, h3, strong)
+  color: var(--ink)
+.episode-about li::marker, .episode-about a
+  color: $accent-ink
+
+@media (prefers-reduced-motion: reduce)
+  *, *::before, *::after
+    transition: none !important
+    animation: none !important
+
+.filter select, input[type='range']
+  position: absolute
+  opacity: 0
+input[type='range']
+  margin: 0
+  +size(100%)
