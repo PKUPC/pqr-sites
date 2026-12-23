@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Dialog } from '../Dialog';
 
 export { useCompletion } from './useCompletion';
@@ -8,12 +8,16 @@ export function Completion({
   onDismiss,
   title,
   edition,
+  children,
+  description,
   returnFocus,
 }: {
   open: boolean;
   onDismiss: () => void;
   title: string;
   edition: number;
+  children?: ReactNode;
+  description?: ReactNode;
   returnFocus: () => HTMLElement | null;
 }) {
   const continueButton = useRef<HTMLButtonElement>(null);
@@ -32,7 +36,10 @@ export function Completion({
       </Dialog.Close>
       <p className="completion-kicker">P&amp;KU 群聊集萃 · 第 {edition} 期</p>
       <Dialog.Title render={<h2 />}>恭喜完成！</Dialog.Title>
-      <Dialog.Description>你已经解出《{title}》的全部题目。</Dialog.Description>
+      {children}
+      <Dialog.Description className="completion-description">
+        {description ?? `你已经解出《${title}》的全部题目。`}
+      </Dialog.Description>
       <Dialog.Close ref={continueButton} className="completion-close">
         继续浏览
       </Dialog.Close>
