@@ -1,0 +1,213 @@
+import { expect, it } from 'vitest';
+import puzzles from '../../src/sites/fm-radio/puzzles.json' with { type: 'json' };
+import { acceptsAnswer, normalizeAnswer } from '../../src/lib/answers';
+import { acceptedAnswers, tune } from '../../src/sites/fm-radio/types';
+import { receptionReport } from '../../src/sites/fm-radio/reception';
+import { beginDialMotion } from '../../src/sites/fm-radio/components/dialMotion';
+
+const dial = { left: 0, top: 0, width: 200, height: 200 };
+const center = { clientX: 100, clientY: 100 };
+function rim(degrees: number) {
+  const angle = (degrees * Math.PI) / 180;
+  return { clientX: 100 + 80 * Math.cos(angle), clientY: 100 + 80 * Math.sin(angle) };
+}
+
+it('tracks the hand through ±180° and discards extra turns at the stops', () => {
+  let angle = 170;
+  const turn = beginDialMotion(rim(angle), dial, 0, 41);
+  for (let i = 1; i <= 48; i++) {
+    angle += 15;
+    const position = turn(rim(angle))!;
+    expect(position.angle).toBeCloseTo(Math.min(250, 15 * i));
+    expect(position.step).toBe(Math.round((position.angle * 41) / 250));
+  }
+  const back = turn(rim(angle - 6))!;
+  expect(back.angle).toBeCloseTo(244);
+  expect(back.step).toBe(40);
+  for (let i = 1; i <= 48; i++) turn(rim((angle -= 15)));
+  expect(turn(rim(angle))?.angle).toBe(0);
+  expect(turn(rim(angle + 6))?.step).toBe(1);
+});
+
+it('moves between printed ticks on short questions and re-anchors after crossing the hub', () => {
+  const turn = beginDialMotion(rim(0), dial, 0, 8);
+  expect(turn(rim(3))?.angle).toBeCloseTo(3);
+  expect(turn(rim(12))?.step).toBe(0);
+  expect(turn(rim(16))?.step).toBe(1);
+  expect(turn(center)?.angle).toBeCloseTo(16);
+  expect(turn(rim(196))?.angle).toBeCloseTo(16);
+  expect(turn(rim(200))?.angle).toBeCloseTo(20);
+});
+
+it('aggregates first-solve steps across the completed banks without counting missing records as zero', () => {
+  const readings = Object.fromEntries(puzzles.map((p) => [p.id, 0]));
+  readings[2] = 9;
+  readings[7] = 33;
+  readings[24] = 12;
+  const sections = [
+    {
+      name: '正篇',
+      items: puzzles.filter((p) => !p.dlc).map((puzzle) => ({ puzzle, solved: true })),
+    },
+    {
+      name: 'DLC',
+      items: puzzles.filter((p) => p.dlc).map((puzzle) => ({ puzzle, solved: true })),
+    },
+  ];
+  const main = receptionReport(sections, readings, false);
+  expect(main.summary).toEqual({
+    zero: 16,
+    opened: 42,
+    total: 336,
+    percent: 12.5,
+    missing: 0,
+  });
+  const all = receptionReport(sections, readings, true);
+  expect(all.banks.map((bank) => bank.percent)).toEqual([12.5, 5.4]);
+  expect(all.summary).toEqual({
+    zero: 26,
+    opened: 54,
+    total: 558,
+    percent: 9.7,
+    missing: 0,
+  });
+  const old = receptionReport(sections, { ...readings, 7: null, 2: 10 }, true);
+  expect(old.banks.map((bank) => bank.percent)).toEqual([null, 5.4]);
+  expect(old.summary).toMatchObject({
+    percent: null,
+    missing: 2,
+  });
+});
+
+function byId(id: number) {
+  return puzzles.find((puzzle) => puzzle.id === id)!;
+}
+
+it('keeps the programme order and difficulty separate from persistent channel IDs', () => {
+  const main = puzzles.slice(0, 18);
+  const dlc = puzzles.slice(18);
+  expect(main.every((p) => !p.dlc)).toBe(true);
+  expect(dlc.every((p) => p.dlc)).toBe(true);
+  expect(main.map((p) => p.id)).toEqual([
+    2, 19, 12, 3, 13, 5, 14, 17, 1, 6, 4, 9, 10, 11, 8, 15, 16, 7,
+  ]);
+  expect(dlc.map((p) => p.id)).toEqual([24, 27, 23, 25, 26, 30, 29, 28, 21, 18, 22]);
+  expect(main.map((p) => p.difficulty)).toEqual([
+    1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5,
+  ]);
+  expect(dlc.map((p) => p.difficulty)).toEqual([1, 2, 3, 3, 3, 4, 5, 3, 2, 4, 3]);
+  expect(byId(12).author).toBe('Winfrid');
+  expect(byId(26).author).toBe('Xqbk');
+  expect(byId(29).author).toBe('Xqbk');
+});
+
+it.each(puzzles)('matches every decoded character to the original in channel $id', (puzzle) => {
+  const source = Array.from(puzzle.question).filter(
+    (char) => !/[\s\p{P}]/u.test(char) || puzzle.symbols?.includes(char),
+  );
+  const counts = new Map<string, number>();
+  for (const char of source) counts.set(char, (counts.get(char) ?? 0) + 1);
+  const frequencies = Array.from(new Set(counts.values())).sort((a, b) => b - a);
+  expect(puzzle.spectrum.map((band) => band.frequency)).toEqual(frequencies);
+  const { bands, total } = tune(puzzle.spectrum, counts.size);
+  expect(total).toBe(counts.size);
+  for (const band of bands) {
+    const chars = Array.from(counts)
+      .filter(([, n]) => n === band.frequency)
+      .map(([c]) => c);
+    expect(band.count).toBe(chars.length);
+    expect(band.visible.map((run) => Array.from(run.trim())[0]).sort()).toEqual(chars.sort());
+  }
+  expect(
+    Array.from(
+      bands
+        .flatMap((band) => band.visible)
+        .join('')
+        .replace(/\s/g, ''),
+    ).sort(),
+  ).toEqual(source.sort());
+});
+
+function decoded(id: number, step = Infinity) {
+  return tune(byId(id).spectrum, step).bands.map((band) => band.visible.join(''));
+}
+
+it.each(puzzles)('one step reveals exactly one distinct character in channel $id', (puzzle) => {
+  const { total } = tune(puzzle.spectrum, 0);
+  let before = '';
+  for (let step = 1; step <= total; step++) {
+    const current = tune(puzzle.spectrum, step)
+      .bands.flatMap((band) => band.visible)
+      .join('');
+    expect(current.startsWith(before)).toBe(true);
+    const added = Array.from(current.slice(before.length).trim());
+    expect(new Set(added).size).toBe(1);
+    expect(before).not.toContain(added[0]);
+    before = current;
+  }
+});
+
+it('fine-tunes across repeated and single characters without consuming a step for spaces', () => {
+  expect(decoded(1, 0)).toEqual(['', '', '']);
+  expect(decoded(1, 2)).toEqual(['音音音音', '歌歌', '']);
+  expect(decoded(1, 3)[1]).toBe('歌歌镜镜');
+  expect(decoded(1, 4)[1]).toBe('歌歌镜镜别别');
+  expect(decoded(1, 5)[1]).toBe('歌歌镜镜别别 的的');
+  expect(decoded(1, 7)[2]).toBe('');
+  expect(decoded(1, 8)[2]).toBe('初');
+  expect(decoded(1, 9)[2]).toBe('初未');
+  expect(decoded(23, 1)[0]).toBe('的的');
+  expect(decoded(23, 2)[0]).toBe('的的 拜拜');
+  expect(decoded(6, 3)).toEqual(['娃娃娃娃娃娃娃', '二二', '大']);
+});
+
+it('keeps the authored order and spacing within each frequency', () => {
+  expect(decoded(1)).toEqual([
+    '音音音音',
+    '歌歌镜镜别别 的的性性位位',
+    '初未来铃连巡流这四虚拟手中   谁与其余几不同',
+  ]);
+  expect(decoded(14)[0]).toBe('0'.repeat(100));
+  expect(byId(23).question).toContain('常常会在哪家店里听到？');
+  expect(decoded(23)).toEqual([
+    '的的 拜拜 嗨嗨 有有 所所 说说 对对 常常',
+    '烦恼快乐会在哪家店里听到',
+  ]);
+  expect(decoded(21)[0]).toBe('!!!!!');
+  expect(byId(24).question).toContain('上上下下左右左右 BA');
+  expect(decoded(24)).toEqual(['上上下下左左右右', 'BA三十命闯丛林猜游戏']);
+  expect(byId(22).question).toContain('二〇二二年六月');
+  expect(decoded(22)[3]).toBe('〇年六月出人是十中哪个');
+  expect(byId(27).question.split('\n').slice(0, 9)).toHaveLength(9);
+  expect(decoded(27)[0]).toBe(
+    '987654321'
+      .split('')
+      .map((c) => c.repeat(9))
+      .join(''),
+  );
+});
+
+it.each(puzzles)(
+  'keeps the answer list unambiguous and the note separate for channel $id',
+  (puzzle) => {
+    const variants = acceptedAnswers(puzzle).map((a) => normalizeAnswer(a));
+    expect(variants).not.toContain('');
+    expect(new Set(variants).size).toBe(variants.length);
+    expect(puzzle.explanation.trim()).not.toBe('');
+  },
+);
+
+it('recognizes equivalent guesses without matching subsets or other pairs', () => {
+  const accepts = (id: number, value: string) => acceptsAnswer(value, acceptedAnswers(byId(id)));
+  for (const value of ['春', '春季', '春天']) expect(accepts(3, value)).toBe(true);
+  for (const value of ['山西和山东', '山东、山西', '山西省与山东省', '山东 山西'])
+    expect(accepts(11, value)).toBe(true);
+  for (const value of ['山东', '山西和山西', '山东和河南', '山东和山西和河北'])
+    expect(accepts(11, value)).toBe(false);
+  expect(accepts(3, '立春')).toBe(false);
+  expect(accepts(1, '镜音铃')).toBe(false);
+  expect(accepts(21, 'bang dream')).toBe(true);
+  expect(accepts(18, '《冰与火之歌》')).toBe(true);
+  expect(accepts(18, '冰与火之舞')).toBe(false);
+  expect(accepts(22, '老虎')).toBe(true);
+});

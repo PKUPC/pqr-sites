@@ -1,0 +1,709 @@
+[
+  {
+    "id": 2,
+    "author": "Gary",
+    "difficulty": 1,
+    "question": "妈妈的妈妈是外婆，那爸爸的爸爸是什么？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "爸妈"
+      },
+      {
+        "frequency": 2,
+        "chars": "是的"
+      },
+      {
+        "frequency": 1,
+        "chars": "外婆那什么"
+      }
+    ],
+    "answers": "爷爷",
+    "aliases": ["祖父", "爺爺"],
+    "explanation": "「爸」「妈」各四个。外婆已有了，待填的是爸爸的爸爸。"
+  },
+  {
+    "id": 19,
+    "author": "proton",
+    "difficulty": 1,
+    "question": "奔波儿灞和灞波儿奔是哪部著作里的人物？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "奔波儿灞"
+      },
+      {
+        "frequency": 1,
+        "chars": "和是哪部著作里的人物"
+      }
+    ],
+    "answers": "西游记",
+    "aliases": ["《西游记》", "西遊記", "《西遊記》", "Journey to the West"],
+    "explanation": "保留中间的「波儿」，把两头的「奔」和「灞」对调，就凑齐了这对小妖。"
+  },
+  {
+    "id": 12,
+    "author": "Winfrid",
+    "difficulty": 1,
+    "question": "什么动物早晨用四条腿走路，中午用两条腿走路，晚上用三条腿走路？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "用腿走 条路"
+      },
+      {
+        "frequency": 1,
+        "chars": "什么动物   早晨四中午两晚上三"
+      }
+    ],
+    "answers": "人",
+    "aliases": ["人类", "人類"],
+    "explanation": "早、中、晚说的是人的一生。小时候爬，长大后走，老了再添一根拐杖。"
+  },
+  {
+    "id": 3,
+    "author": "proton",
+    "difficulty": 2,
+    "question": "立春，雨水，惊蛰，春分，清明，谷雨是哪个季节的节气？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "春雨节"
+      },
+      {
+        "frequency": 1,
+        "chars": "立水惊蛰分清明谷是哪个季的气"
+      }
+    ],
+    "answers": "春天",
+    "aliases": ["春季", "春"],
+    "explanation": "立春和春分共用「春」，雨水和谷雨共用「雨」。两个「节」还藏在季节和节气里。"
+  },
+  {
+    "id": 13,
+    "author": "Winfrid",
+    "difficulty": 2,
+    "question": "《警世通言》《喻世明言》《醒世恒言》与《初刻拍案惊奇》《二刻拍案惊奇》并称为什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "世言"
+      },
+      {
+        "frequency": 2,
+        "chars": "惊奇 刻拍案"
+      },
+      {
+        "frequency": 1,
+        "chars": "警通喻明醒恒与初二   并称为什么"
+      }
+    ],
+    "answers": "三言二拍",
+    "aliases": ["《三言二拍》", "三言两拍", "三言兩拍"],
+    "explanation": "三本书名都有「世」「言」，另两本都带「刻拍案惊奇」，只差开头的「初」和「二」。"
+  },
+  {
+    "id": 5,
+    "author": "Winfrid",
+    "difficulty": 2,
+    "question": "“寻寻觅觅 冷冷清清 凄凄惨惨戚戚”的作者是？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "清冷寻 觅凄戚惨"
+      },
+      {
+        "frequency": 1,
+        "chars": "的作者是"
+      }
+    ],
+    "answers": "李清照",
+    "aliases": ["易安居士", "李易安"],
+    "explanation": "七对叠字正好拼出这句词。剩下四个单字够问「的作者是」，问「出自哪首词」却要五个。"
+  },
+  {
+    "id": 14,
+    "author": "ClashのRPC",
+    "difficulty": 2,
+    "question": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000的名字是什么？",
+    "spectrum": [
+      {
+        "frequency": 100,
+        "chars": "0"
+      },
+      {
+        "frequency": 1,
+        "chars": "1的名字是什么"
+      }
+    ],
+    "answers": "古戈尔",
+    "aliases": ["Googol", "一古戈尔", "古戈爾"],
+    "explanation": "把唯一的 1 放在一百个 0 前面，就得到了十的一百次方。"
+  },
+  {
+    "id": 17,
+    "author": "浅眠",
+    "difficulty": 3,
+    "question": "“上海自来水来自海上”，“黄山落叶松叶落山黄”，“青岛多树木树多岛青”这些是什么句子",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "自来落叶多树 上海黄山青岛"
+      },
+      {
+        "frequency": 1,
+        "chars": "水松木这些是什么句子"
+      }
+    ],
+    "answers": ["回文句", "回文"],
+    "aliases": ["迴文", "迴文句"],
+    "explanation": "「上海」倒过来是「海上」。从两头往中间配对，每句正中各剩一个字，依次是水、松、木。"
+  },
+  {
+    "id": 1,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "初音未来、镜音铃、镜音连、巡音流歌这四位虚拟歌手中，谁的性别与其余几位的性别不同？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "音"
+      },
+      {
+        "frequency": 2,
+        "chars": "歌镜别 的性位"
+      },
+      {
+        "frequency": 1,
+        "chars": "初未来铃连巡流这四虚拟手中   谁与其余几不同"
+      }
+    ],
+    "answers": "镜音连",
+    "aliases": ["鏡音連", "鏡音レン", "镜音レン", "Kagamine Len", "Len Kagamine"],
+    "explanation": "四个名字都带「音」，两个「镜」指向镜音双子。再看「性」「别」，只有镜音连是男生。"
+  },
+  {
+    "id": 6,
+    "author": "proton",
+    "difficulty": 3,
+    "question": "大娃，二娃，三娃，四娃，五娃，六娃，七娃，在其系列动画片的第二部合体成为了谁？",
+    "spectrum": [
+      {
+        "frequency": 7,
+        "chars": "娃"
+      },
+      {
+        "frequency": 2,
+        "chars": "二"
+      },
+      {
+        "frequency": 1,
+        "chars": "大三四五六七   在其系列动画片的第部合体成为了谁"
+      }
+    ],
+    "answers": "葫芦小金刚",
+    "aliases": ["葫蘆小金剛", "《葫芦小金刚》"],
+    "explanation": "七个「娃」配上大、二、三到七。多出来的那个「二」，点明问的是第二部。"
+  },
+  {
+    "id": 4,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "红果的竞品、红果果的搭档，二者都被称作什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "果"
+      },
+      {
+        "frequency": 2,
+        "chars": "的红"
+      },
+      {
+        "frequency": 1,
+        "chars": "竞品搭档   二者都被称作什么"
+      }
+    ],
+    "answers": "绿泡泡",
+    "aliases": ["綠泡泡"],
+    "explanation": "两个「红」和三个「果」凑成红果、红果果。一个找竞品，一个找搭档，恰好同名。"
+  },
+  {
+    "id": 9,
+    "author": "proton",
+    "difficulty": 3,
+    "question": "to be or not to be 是谁的台词？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "o"
+      },
+      {
+        "frequency": 3,
+        "chars": "t"
+      },
+      {
+        "frequency": 2,
+        "chars": "be"
+      },
+      {
+        "frequency": 1,
+        "chars": "rn是谁的台词"
+      }
+    ],
+    "answers": "哈姆雷特",
+    "aliases": ["哈姆莱特", "哈姆雷特王子", "Hamlet", "《哈姆雷特》", "哈姆雷特（Hamlet）"],
+    "explanation": "拿走两组 to be，剩下两个 o 和 r、n、t，正好能拼出 or not。"
+  },
+  {
+    "id": 10,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "在日本每存放满一年会在前面叠加一个“古”字作为前缀、甚至衍生出了“古古”、“古古古”前缀的是哪种商品？",
+    "spectrum": [
+      {
+        "frequency": 6,
+        "chars": "古"
+      },
+      {
+        "frequency": 3,
+        "chars": "前"
+      },
+      {
+        "frequency": 2,
+        "chars": "在一缀"
+      },
+      {
+        "frequency": 1,
+        "chars": "日本每存放满年会面叠加个字   作为甚至衍生出了的是哪种商品"
+      }
+    ],
+    "answers": "米",
+    "aliases": ["大米", "稻米", "日本米"],
+    "explanation": "把六个「古」拆成一、二、三。沿着古米、古古米、古古古米去掉前缀，就剩下米。"
+  },
+  {
+    "id": 11,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "广东和广西、山东和山西、湖南和湖北、河南和河北，哪一组互不接壤？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "和"
+      },
+      {
+        "frequency": 2,
+        "chars": "东西南北 广山湖河"
+      },
+      {
+        "frequency": 1,
+        "chars": "哪一组互不接壤"
+      }
+    ],
+    "answers": "山东和山西",
+    "aliases": [
+      "山西和山东",
+      "山东山西",
+      "山西山东",
+      "山东、山西",
+      "山西、山东",
+      "山东，山西",
+      "山西，山东",
+      "山东与山西",
+      "山西与山东",
+      "山东及山西",
+      "山西及山东",
+      "山东省和山西省",
+      "山西省和山东省",
+      "山东省山西省",
+      "山西省山东省",
+      "山东省、山西省",
+      "山西省、山东省",
+      "山东省与山西省",
+      "山西省与山东省",
+      "山东/山西",
+      "山西/山东",
+      "山東和山西",
+      "山西和山東"
+    ],
+    "explanation": "四个「和」把八个省区分成四对。山东和山西中间隔着河北，省界碰不到一起。"
+  },
+  {
+    "id": 8,
+    "author": "proton",
+    "difficulty": 4,
+    "question": "一五得五，二五一十，三五十五，四五二十，然后是什么？",
+    "spectrum": [
+      {
+        "frequency": 6,
+        "chars": "五"
+      },
+      {
+        "frequency": 3,
+        "chars": "十"
+      },
+      {
+        "frequency": 2,
+        "chars": "二一"
+      },
+      {
+        "frequency": 1,
+        "chars": "得三四然后是什么"
+      }
+    ],
+    "answers": "五五二十五",
+    "aliases": ["五五得二十五", "五五25", "5525", "5×5=25", "5*5=25", "5x5=25"],
+    "explanation": "把一、二、三、四放在每句开头，第二个字都接「五」。乘法口诀再往下背一句就到了。"
+  },
+  {
+    "id": 15,
+    "author": "Winfrid",
+    "difficulty": 4,
+    "question": "“知之为知之，不知为不知，是知也。”是孔子对哪位弟子的教诲？",
+    "spectrum": [
+      {
+        "frequency": 5,
+        "chars": "知"
+      },
+      {
+        "frequency": 2,
+        "chars": "子之为 不是"
+      },
+      {
+        "frequency": 1,
+        "chars": "也孔对哪位  弟的教诲"
+      }
+    ],
+    "answers": ["子路", "仲由"],
+    "aliases": ["由", "季路", "子路（仲由）", "仲由（子路）", "子路/仲由", "仲由/子路"],
+    "explanation": "五个「知」让人想起这句《论语》。补回引文开头的「由」，就知道孔子在叫谁了。"
+  },
+  {
+    "id": 16,
+    "author": "proton",
+    "difficulty": 4,
+    "question": "地球中，莫霍界面和古登堡界面之间的地球圈层组成部分是什么？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "地球界面"
+      },
+      {
+        "frequency": 1,
+        "chars": "中莫霍和古登堡之间   的圈层组成部分是什么"
+      }
+    ],
+    "answers": "地幔",
+    "aliases": ["地球地幔"],
+    "explanation": "两个「界面」夹出一个圈层。莫霍界面是地幔的上界，古登堡界面是它的下界。"
+  },
+  {
+    "id": 7,
+    "author": "Winfrid",
+    "difficulty": 5,
+    "question": "“出门看火伴，火伴皆惊忙”“夏虫也为我沉默，沉默是今晚的康桥”“抽刀断水水更流，举杯销愁愁更愁”用了同种修辞，这个修辞是什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "愁"
+      },
+      {
+        "frequency": 2,
+        "chars": "沉辞伴水 更是默修火"
+      },
+      {
+        "frequency": 1,
+        "chars": "出门看皆惊忙夏虫也为我今晚的康桥抽刀断流举杯销   用了同种这个什么"
+      }
+    ],
+    "answers": ["顶针", "顶真"],
+    "aliases": ["顶真法", "顶针法", "頂真", "頂針", "联珠", "顶针（顶真）", "顶真（顶针）"],
+    "explanation": "前句落在「火伴」，后句从「火伴」接起。「沉默」「水」「愁」也这样首尾相接。"
+  },
+  {
+    "id": 24,
+    "dlc": true,
+    "author": "小绿草",
+    "difficulty": 1,
+    "question": "上上下下左右左右 BA，三十命闯丛林，猜游戏。",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "上下左右"
+      },
+      {
+        "frequency": 1,
+        "chars": "BA三十命闯丛林猜游戏"
+      }
+    ],
+    "answers": "魂斗罗",
+    "aliases": ["《魂斗罗》", "魂斗羅", "Contra"],
+    "explanation": "放字时「左」「右」各自成组，按键时要左右交替。用这串秘籍开局，就能带着三十条命闯进第一关的丛林。"
+  },
+  {
+    "id": 27,
+    "dlc": true,
+    "author": "琳奈",
+    "difficulty": 2,
+    "question": "483726159\n726159483\n159483726\n837261594\n261594837\n594837261\n372615948\n615948372\n948372615\n是哪种纸笔谜题的解？",
+    "spectrum": [
+      {
+        "frequency": 9,
+        "chars": "987654321"
+      },
+      {
+        "frequency": 1,
+        "chars": "是哪种纸笔谜题的解"
+      }
+    ],
+    "answers": "数独",
+    "aliases": ["Sudoku", "數獨", "标准数独"],
+    "explanation": "九个数字各出现九次，正好填满 81 格。每行、每列、每个小九宫格都有 1 到 9。"
+  },
+  {
+    "id": 23,
+    "dlc": true,
+    "author": "卡布奇诺",
+    "difficulty": 3,
+    "question": "“对所有的烦恼说拜拜，对所有的快乐说嗨嗨”常常会在哪家店里听到？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "的 拜 嗨 有 所 说 对 常"
+      },
+      {
+        "frequency": 1,
+        "chars": "烦恼快乐会在哪家店里听到"
+      }
+    ],
+    "answers": "海底捞",
+    "aliases": ["海底捞火锅", "海底撈", "海底撈火鍋"],
+    "explanation": "「对所有的……说……」唱了两遍。一对「常」藏在问店名的那句话里。"
+  },
+  {
+    "id": 25,
+    "dlc": true,
+    "author": "记忆°Blank丶",
+    "difficulty": 3,
+    "question": "“五十六个星座，五十六枝花，五十六族兄弟姐妹是一家”出自哪首歌？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "五十六"
+      },
+      {
+        "frequency": 1,
+        "chars": "个星座枝花族兄弟姐妹是一家出自哪首歌"
+      }
+    ],
+    "answers": "爱我中华",
+    "aliases": ["《爱我中华》", "愛我中華", "《愛我中華》"],
+    "explanation": "把三组「五十六」分别接上「个」「枝」「族」，就能顺着星座、花和兄弟姐妹唱下去。"
+  },
+  {
+    "id": 26,
+    "dlc": true,
+    "author": "Xqbk",
+    "difficulty": 3,
+    "question": "季姬寂，集鸡，鸡即棘鸡。棘鸡饥叽，季姬及箕稷济鸡。鸡既济，跻姬笈，季姬忌，急咭鸡，鸡急，继圾几，季姬急，即籍箕击鸡，箕疾击几伎，伎即齑，鸡叽集几基，季姬急极屐击鸡，鸡既殛，季姬激，即记《季姬击鸡记》。这是什么文章",
+    "spectrum": [
+      {
+        "frequency": 13,
+        "chars": "鸡"
+      },
+      {
+        "frequency": 8,
+        "chars": "姬"
+      },
+      {
+        "frequency": 7,
+        "chars": "季"
+      },
+      {
+        "frequency": 4,
+        "chars": "即急击"
+      },
+      {
+        "frequency": 3,
+        "chars": "箕几"
+      },
+      {
+        "frequency": 2,
+        "chars": "集棘叽济既伎记"
+      },
+      {
+        "frequency": 1,
+        "chars": "寂饥及稷跻笈忌咭继圾籍疾齑基极屐殛激这是什么文章"
+      }
+    ],
+    "answers": "季姬击鸡记",
+    "aliases": ["《季姬击鸡记》", "季姬擊雞記"],
+    "explanation": "「鸡」「姬」「季」「急」「击」读音只差声调。把主角、动作和对象连起来，再添一个「记」。"
+  },
+  {
+    "id": 30,
+    "dlc": true,
+    "author": "小汤圆",
+    "difficulty": 4,
+    "question": "pen pineapple apple pen出自哪首歌？",
+    "spectrum": [
+      {
+        "frequency": 7,
+        "chars": "p"
+      },
+      {
+        "frequency": 5,
+        "chars": "e"
+      },
+      {
+        "frequency": 3,
+        "chars": "n"
+      },
+      {
+        "frequency": 2,
+        "chars": "al"
+      },
+      {
+        "frequency": 1,
+        "chars": "i出自哪首歌"
+      }
+    ],
+    "answers": "ppap",
+    "aliases": [
+      "Pen-Pineapple-Apple-Pen",
+      "Pen Pineapple Apple Pen",
+      "P.P.A.P.",
+      "P.P.A.P",
+      "《PPAP》"
+    ],
+    "explanation": "两个 pen 各占一个 p，pineapple 占三个，apple 占两个。依次取四个词的首字母。"
+  },
+  {
+    "id": 29,
+    "dlc": true,
+    "author": "Xqbk",
+    "difficulty": 5,
+    "question": "中亚五国包括哈萨克斯坦、塔吉克斯坦、乌兹别克斯坦、土库曼斯坦和什么？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "斯坦"
+      },
+      {
+        "frequency": 3,
+        "chars": "克"
+      },
+      {
+        "frequency": 1,
+        "chars": "中亚五国包括哈萨塔吉乌兹别土库曼和什么"
+      }
+    ],
+    "answers": "吉尔吉斯斯坦",
+    "aliases": ["吉尔吉斯共和国", "吉尔吉斯", "吉爾吉斯斯坦", "Kyrgyzstan"],
+    "explanation": "四个「斯」刚够分给四个「斯坦」。没列出的那个国家，名字里恰好有两个相连的「斯」。"
+  },
+  {
+    "id": 28,
+    "dlc": true,
+    "author": "赫之翼",
+    "difficulty": 3,
+    "question": "在《福尔摩斯探案集》中，委托人收到包含“桔核、桔核、桔核、桔核、桔核”的信件的案件被称为什么？",
+    "spectrum": [
+      {
+        "frequency": 5,
+        "chars": "桔核"
+      },
+      {
+        "frequency": 2,
+        "chars": "案的件"
+      },
+      {
+        "frequency": 1,
+        "chars": "在福尔摩斯探集中委托人收到包含信被称为什么"
+      }
+    ],
+    "answers": "五个桔核",
+    "aliases": [
+      "《五个桔核》",
+      "五个橘核",
+      "《五个橘核》",
+      "5个桔核",
+      "5个橘核",
+      "五颗桔核",
+      "五颗橘核",
+      "五個桔核",
+      "五個橘核"
+    ],
+    "explanation": "「桔」「核」各五个，相当于信里装了五枚桔核。把数量和物件连起来就是案名。"
+  },
+  {
+    "id": 21,
+    "dlc": true,
+    "author": "ClashのRPC",
+    "difficulty": 2,
+    "question": "乐队MyGO!!!!!出自哪一部企划？",
+    "spectrum": [
+      {
+        "frequency": 5,
+        "chars": "!"
+      },
+      {
+        "frequency": 1,
+        "chars": "乐队MyGO出自哪一部企划"
+      }
+    ],
+    "answers": "BanG Dream!",
+    "symbols": "!",
+    "aliases": ["BanG Dream", "邦邦"],
+    "explanation": "五个叹号都属于乐队名。认出 MyGO!!!!! 后，再往上找一层，题目问的是所属企划。"
+  },
+  {
+    "id": 18,
+    "dlc": true,
+    "author": "Winfrid",
+    "difficulty": 4,
+    "question": "电视剧《权力的游戏》改编自小说《冰与火之歌》还是游戏《冰与火之舞》？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "冰与火之 游戏"
+      },
+      {
+        "frequency": 1,
+        "chars": "电视剧权力的改编   自小说歌还是舞"
+      }
+    ],
+    "answers": "冰与火之歌",
+    "aliases": ["《冰与火之歌》", "冰與火之歌", "A Song of Ice and Fire"],
+    "explanation": "两份「冰与火之」分别接「歌」和「舞」。两个「游戏」里有一个藏在电视剧名中。"
+  },
+  {
+    "id": 22,
+    "dlc": true,
+    "author": "ClashのRPC",
+    "difficulty": 3,
+    "question": "二〇二二年六月出生的人的生肖，是十二生肖中的哪个？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "二"
+      },
+      {
+        "frequency": 3,
+        "chars": "生 的"
+      },
+      {
+        "frequency": 2,
+        "chars": "肖"
+      },
+      {
+        "frequency": 1,
+        "chars": "〇年六月出人是十中哪个"
+      }
+    ],
+    "answers": "虎",
+    "aliases": ["老虎", "寅虎", "属虎", "虎年", "生肖虎"],
+    "explanation": "「二〇二二」用掉三个「二」，第四个在「十二生肖」里。2022 年的春节是 2 月 1 日，六月已是虎年。"
+  }
+]
