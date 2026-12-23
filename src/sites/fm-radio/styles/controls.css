@@ -18,7 +18,7 @@
 .hardware {
   min-height: 42px;
   margin-bottom: 4px;
-  font-size: var(--button-size, 16px);
+  font-size: clamp(15px, 2cqi, 16px);
   box-shadow:
     inset 0 1px 1px #fff,
     inset 0 -1px 0 #e6e3d9,
@@ -116,10 +116,10 @@
   outline-color: #ad2914;
 }
 .response .send {
-  min-width: var(--send-width, 128px);
+  min-width: clamp(94px, 15cqi, 128px);
   gap: 9px;
   border-radius: var(--input-corners, 0 var(--key-radius) var(--key-radius) 0);
-  font: 700 var(--send-label, 18px)/1.5 var(--sans);
+  font: 700 clamp(16px, 2.15cqi, 18px)/1.5 var(--sans);
 }
 .send[aria-busy] {
   cursor: wait;
@@ -129,8 +129,8 @@
 }
 .hardware.recall {
   grid-area: recall;
-  min-width: var(--recall-width, 126px);
-  gap: var(--recall-gap, 7px);
+  min-width: var(--recall-width, clamp(102px, 15cqi, 126px));
+  gap: clamp(5px, 0.85cqi, 7px);
   margin-inline: var(--recall-margin, 12px var(--gap));
   font-weight: 650;
 }
@@ -145,10 +145,10 @@
 .skip {
   grid-area: nav;
   display: flex;
-  gap: 10px;
+  gap: clamp(7px, 1.2cqi, 10px);
 }
 .skip button {
-  gap: var(--skip-gap, 10px);
+  gap: clamp(5px, 1cqi, 10px);
   flex: 1;
 }
 .skip button:first-child::before,
@@ -161,69 +161,4 @@
 }
 .skip button:last-child::after {
   transform: scaleX(-1);
-}
-@media (max-width: 670px) {
-  /* The answer and navigation rows have independent grids on compact screens. */
-  .response {
-    gap: clamp(8px, 2.6vw, 12px);
-  }
-  .response .send {
-    gap: 7px;
-  }
-  .response input {
-    font-size: 16px;
-    padding-inline: 12px;
-  }
-  .station-controls,
-  .station-controls .skip {
-    flex-direction: column;
-    gap: 9px;
-  }
-  .station-controls {
-    justify-content: center;
-    display: flex;
-  }
-  .station-controls .hardware {
-    flex: none;
-    height: 50px;
-    position: relative;
-    font-size: clamp(15px, 4.1vw, 16px);
-    border-radius: 8px;
-  }
-  /* Align all labels regardless of which side carries the icon. */
-  .station-controls .recall svg {
-    position: absolute;
-    left: calc(14% - 9.5px);
-  }
-  .skip button:first-child::before {
-    position: absolute;
-    left: calc(14% - 4px);
-  }
-  .skip button:last-child::after {
-    position: absolute;
-    right: calc(14% - 4px);
-  }
-  .receiver .hardware:enabled:not([aria-disabled='true']):active {
-    transition-duration: 30ms;
-    box-shadow:
-      inset 0 2px 5px #19171036,
-      var(--deboss);
-  }
-}
-@media (800px <= width <= 1023px) {
-  .console[data-layout='side'] {
-    :is(.response, .station-controls) {
-      height: var(--key-h);
-    }
-    .response {
-      align-self: end;
-      gap: 8px;
-    }
-    .station-controls {
-      display: grid;
-      align-self: start;
-      gap: 10px;
-      grid-template: 'recall nav' / 1fr 2fr;
-    }
-  }
 }

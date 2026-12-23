@@ -1,4 +1,4 @@
-/* The meter follows its bank, including in the two-column side layout. */
+/* Bottom decks wrap by available width. A docked deck puts both banks on one grid. */
 .preset-deck {
   --bank-track: color-mix(in srgb, var(--ink) 21%, transparent);
   --bank-fill: var(--strike);
@@ -18,15 +18,15 @@
     0 5px var(--joint),
     0 9px 8px -5px var(--contact),
     0 24px 23px -14px var(--contact);
-  padding: 28px clamp(14px, 2.25vw, 23px) 20px;
+  padding: 25px clamp(8px, 2.6vw, 24px) 18px;
   white-space: nowrap;
 }
 .channel-heading {
-  gap: var(--heading-gap, 18px);
-  padding-bottom: var(--heading-bottom, 14px);
+  gap: clamp(8px, 1.4cqi, 16px);
+  padding-bottom: 10px;
   h2 {
     gap: 10px;
-    font: 800 var(--heading-size, 18px)/1.5 var(--sans);
+    font: 800 clamp(17px, 2cqi, 18px)/1.5 var(--sans);
     letter-spacing: 0.07em;
     text-shadow: var(--deboss);
   }
@@ -48,7 +48,7 @@
   gap: 3px;
   button {
     gap: 5px;
-    padding: 0 10px;
+    padding: 0 clamp(5px, 3cqi, 10px);
     height: 34px;
     font: 650 14px/1.5 var(--sans);
     border-radius: 5px;
@@ -71,8 +71,8 @@
   :is(.filter, .unanswered) {
     min-height: 40px;
     line-height: 1.25;
-    gap: var(--tool-gap, 6px);
-    padding: 0 var(--tool-pad, 9px);
+    gap: clamp(3px, 1.3cqi, 6px);
+    padding: 0 clamp(4px, 2cqi, 9px);
     text-align: center;
     box-shadow: var(--bevel);
   }
@@ -128,10 +128,10 @@
 }
 
 .preset-row {
-  gap: var(--bank-gap, 14px);
+  gap: clamp(8px, 1.4cqi, 14px);
 }
 .preset-row + .preset-row {
-  margin-top: var(--bank-offset, 11px);
+  margin-top: 12px;
 }
 .keys {
   --key-digits: 'Bahnschrift', 'DIN Alternate', var(--mono);
@@ -139,8 +139,8 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--columns, 18), minmax(0, 1fr));
-  gap: var(--key-spacing, 7px);
-  grid-auto-rows: var(--key-size, 44px);
+  gap: clamp(5px, 1cqi, 8px);
+  grid-auto-rows: 44px;
   > * {
     display: grid;
     place-items: center;
@@ -234,7 +234,7 @@
   align-content: center;
   gap: 5px 10px;
   width: 116px;
-  height: var(--meter-h, 38px);
+  height: 36px;
   padding-inline: 1px 3px;
   text-shadow: var(--deboss);
   flex: none;
@@ -247,7 +247,7 @@
 .bank-meter b {
   letter-spacing: 0.04em;
   gap: 8px;
-  font: bold var(--meter-title, 14px)/1.2 var(--sans);
+  font: bold 14px/1.2 var(--sans);
 }
 .bank-meter b::before {
   content: '';
@@ -331,6 +331,13 @@
     filter: brightness(1.04);
   }
 }
+
+@container presets (width < 900px) {
+  .preset-row {
+    --columns: 9;
+    align-items: start;
+  }
+}
 @container presets (max-width: 540px) {
   .preset-row {
     display: grid;
@@ -340,31 +347,32 @@
   .bank-meter {
     width: auto;
     padding: 0 2px;
-    gap: var(--bank-label-gap, 12px);
-    grid-template: 1fr / var(--meter-name, 48px) minmax(0, 1fr) 57px;
+    gap: 10px;
+    grid-template: 1fr / 46px minmax(0, 1fr) 57px;
   }
   .bank-meter progress {
     grid-area: 1/2;
     height: 5px;
   }
-}
-@media (max-width: 1023px) {
-  @container presets (min-width: 541px) {
-    .preset-row {
-      --columns: 9;
-      align-items: start;
-    }
+  .replay {
+    font-size: 12px;
   }
 }
-
-/* The preset rows wrap to fit their own deck. */
-@media (max-width: 1000px) {
+@container presets (max-width: 310px) {
+  .channel-heading:has(.replay) h2 {
+    display: none;
+  }
+  .channel-tools {
+    font-size: 13px;
+  }
+}
+@container presets (width < 800px) {
   .channel-heading h2::after {
     display: none;
   }
 }
-@media (max-width: 365px) {
-  .keys {
-    column-gap: 6px;
+@media (min-width: 1200px) {
+  .console[data-layout='side'] .channel-heading h2::after {
+    display: inline;
   }
 }

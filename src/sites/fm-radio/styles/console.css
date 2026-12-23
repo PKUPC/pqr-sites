@@ -16,8 +16,8 @@
 }
 
 .nameplate {
-  height: var(--head, auto);
-  margin-bottom: var(--name-gap, 18px);
+  height: var(--head);
+  margin-bottom: var(--row-gap);
   gap: var(--badge-gap, 14px);
   text-shadow: var(--deboss);
 }
@@ -45,7 +45,7 @@
 .nameplate h1 {
   -webkit-text-stroke: 0.5px;
   letter-spacing: 0.085em;
-  font: 850 var(--title-size, 32px)/1.24 var(--sans);
+  font: 850 clamp(23px, 3.7cqi, 30px)/1.24 var(--sans);
 }
 .model {
   color: var(--muted);
@@ -76,7 +76,7 @@
 }
 .lamps {
   margin-left: auto;
-  padding-right: var(--lamp-pad, 4px);
+  padding-right: 0;
   font: 650 12px var(--mono);
   letter-spacing: 0.08em;
   gap: 13px;
@@ -108,25 +108,4 @@
     0 0 6px #41e088,
     0 0 12px #25bb6888;
   border-color: #126537;
-}
-@media (max-width: 670px) {
-  .nameplate {
-    margin-inline: 2px;
-    --badge-gap: 9px;
-    .stripes {
-      font-size: 19px;
-    }
-    .grille {
-      margin-left: 0;
-      height: 21px;
-      flex-basis: 18%;
-      --vent: 8px;
-    }
-  }
-  .model {
-    display: none;
-  }
-  .lamps {
-    letter-spacing: 0;
-  }
 }

@@ -11,6 +11,26 @@ import {
   namedButton,
 } from './radio-helpers';
 
+test('short landscape dialogs keep their content and close controls accessible', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 720, height: 360 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const dialog = page.getByRole('dialog');
+  const close = dialog.getByRole('button', { name: '关闭', exact: true });
+  await page.goto(stationUrl(2));
+  await expect(dialog.locator('.example-control .knob')).toBeInViewport({ ratio: 1 });
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await page.locator('.call-sign').click({ clickCount: 3 });
+  await expect(dialog.locator('.night-keys')).toBeInViewport({ ratio: 1 });
+  await close.click();
+  await expect(page.locator('.call-sign')).toBeFocused();
+  await page.goto(radioUrl + '?preview=completion');
+  await expect(dialog.locator('.completion-close')).toBeInViewport({ ratio: 1 });
+  await expect(close).toBeInViewport({ ratio: 1 });
+});
+
 test('opening rules show once, preserve the station and support turning the sample dial', async ({
   page,
 }) => {

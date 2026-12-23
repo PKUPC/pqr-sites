@@ -45,7 +45,7 @@
   opacity: 0.28;
 }
 .dial {
-  width: min(100%, var(--screen-h) - 74px, 224px);
+  width: min(100%, 226px);
   aspect-ratio: 1;
   position: relative;
 }
@@ -278,15 +278,9 @@
   .lookup-tip {
     bottom: 0;
   }
-}
-@media (max-width: 670px) {
-  .tuning {
+
+  .scale {
     color: var(--knob-ink);
-    padding: 0 0 2px;
-    text-shadow: var(--deboss);
-  }
-  .dial {
-    width: min(100%, clamp(144px, 43vw, 176px));
   }
   .scale text {
     font: 500 18px var(--digits);
@@ -296,19 +290,5 @@
   }
   .scale .minor-ticks {
     opacity: 0.68;
-  }
-}
-@media (800px <= width <= 1023px) {
-  .console[data-layout='side'] {
-    .tuning {
-      color: var(--knob-ink);
-      padding: 0;
-    }
-    .dial {
-      width: 136px;
-    }
-    .scale text {
-      font-size: 19px;
-    }
   }
 }

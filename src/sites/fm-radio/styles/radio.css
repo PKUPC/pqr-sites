@@ -108,7 +108,8 @@ input[type='range'] {
   height: 100%;
 }
 #root {
-  width: min(980px, 93%);
+  container: page / inline-size;
+  width: min(1040px, 94%);
   margin: auto;
   padding-bottom: 20px;
 }
@@ -120,7 +121,7 @@ input[type='range'] {
   justify-content: space-between;
 }
 .masthead {
-  padding: clamp(16px, 12vh - 74px, 48px) 9px;
+  padding: clamp(10px, 5svh - 19px, 40px) clamp(3px, 0.65vw, 9px);
   nav {
     gap: clamp(16px, 2.1vw, 32px);
   }
@@ -253,17 +254,8 @@ footer {
   }
 }
 
-/* Navigation and credits. */
-@media (min-width: 671px) and (max-height: 810px) {
-  #root {
-    padding-bottom: 12px;
-  }
-  footer {
-    margin-top: 16px;
-    padding-top: 10px;
-  }
-}
-@media (max-width: 850px) {
+/* The header and credits fit the space left inside the page margins. */
+@container page (width < 750px) {
   .episode-about {
     grid-template-columns: 1fr;
     margin: 26px 9px 0;
@@ -274,28 +266,29 @@ footer {
     border-top: 1px solid var(--rule);
     padding: 16px 0 0;
   }
-}
-@media (max-width: 830px) {
-  #root {
-    width: 95%;
-  }
   .brand-long {
     display: none;
   }
-  .masthead {
-    padding-inline: 3px;
+}
+@container page (width >= 984px) {
+  .console[data-layout='side'] ~ .episode-about {
+    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr) minmax(265px, 0.83fr);
+    gap: 3%;
+    .episode-intro {
+      display: contents;
+    }
+    .episode-rules {
+      border-left: 1px solid var(--rule);
+      padding-left: clamp(20px, 2.4vw, 34px);
+    }
+    .episode-intro h3 {
+      font-size: 17px;
+      margin: 0 0 10px;
+    }
   }
 }
-@media (671px <= width <= 799px) and (max-height: 810px) {
-  .masthead {
-    padding-block: clamp(9px, (100vh - 726px)/3, 28px);
-  }
-}
-@media (max-width: 670px) {
-  #root {
-    width: min(540px, 100% - 24px);
-    padding-bottom: 14px;
-  }
+
+@container page (width <= 540px) {
   .masthead {
     padding-block: 7px 10px;
     nav {
@@ -339,10 +332,7 @@ footer {
     font-size: 11px;
   }
 }
-@media (max-width: 370px) {
-  #root {
-    width: calc(100% - 16px);
-  }
+@container page (width <= 354px) {
   .masthead button svg {
     display: none;
   }
@@ -351,66 +341,6 @@ footer {
   }
   footer {
     font-size: 11px;
-  }
-}
-@media (min-width: 800px) {
-  #root:has(.console[data-layout='side']) {
-    width: min(1240px, 94%);
-  }
-  .masthead {
-    padding-block: clamp(15px, 5.2vh - 20px, 40px);
-  }
-  .console[data-layout='side'] ~ .episode-about {
-    margin: 42px 16px 0;
-    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr) minmax(265px, 0.83fr);
-    gap: 3%;
-    .episode-intro {
-      display: contents;
-    }
-    :is(.episode-rules, .episode-credits) {
-      border-left: 1px solid var(--rule);
-      padding-left: clamp(20px, 2.4vw, 34px);
-    }
-    .episode-intro h3 {
-      font-size: 17px;
-      margin: 0 0 10px;
-    }
-    .episode-contact {
-      margin-top: 12px;
-      padding-top: 10px;
-    }
-  }
-}
-@media (800px <= width <= 1023px) {
-  #root:has(.console[data-layout='side']) {
-    width: 96%;
-  }
-  .masthead {
-    padding-block: 13px;
-  }
-  .console[data-layout='side'] ~ .episode-about {
-    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
-    margin-top: 32px;
-    .episode-rules {
-      border: 0;
-      padding: 0;
-      margin-top: 16px;
-    }
-    .episode-intro {
-      display: block;
-    }
-  }
-}
-
-@media (min-width: 1024px) {
-  #root:has(.console[data-layout='bottom']) {
-    width: min(1040px, 94%);
-  }
-}
-
-@media (min-width: 961px) and (max-height: 810px) {
-  #root:has(.console[data-layout='bottom']) .masthead {
-    padding-block: clamp(7px, 30svh - 222px, 18px);
   }
 }
 

@@ -1,54 +1,67 @@
-/* Dialog overlays share their viewport and close target. */
+/* Shared by the rules, secret station and completion card. Base UI handles focus return. */
 :is(.backdrop, .viewport, .completion-backdrop, .completion-viewport) {
   position: fixed;
   inset: 0;
 }
-.backdrop {
-  background: #1f1b15a6;
+:is(.backdrop, .completion-backdrop) {
+  background: rgb(25 23 18 / 65%);
 }
 :is(.viewport, .completion-viewport) {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 16px;
+  padding: clamp(8px, 3vmin, 16px);
 }
-.viewport {
-  grid-template-rows: minmax(0, 1fr);
+:is(.sheet, .night-radio, .completion-card) {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 444px);
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: clamp(16px, 4.5vmin, 22px);
 }
+:is(.sheet, .night-radio) header {
+  flex: none;
+  gap: clamp(6px, 2.3cqi, 11px);
+  padding-block: clamp(8px, 2svh, 14px);
+  padding-inline: clamp(14px, 5cqi, 24px) clamp(8px, 4cqi, 20px);
+}
+:is(.sheet, .night-radio) h2 {
+  font-size: clamp(17px, 4.8cqi, 21px);
+  letter-spacing: 0.06em;
+}
+.completion-dismiss,
+:is(.sheet, .night-radio) header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+}
+:is(.completion-dismiss, .sheet header button, .night-radio header button):hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+:is(.sheet, .night-radio, .completion-card) button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The instructions scroll inside the sheet so the sample and close key stay accessible. */
 .sheet {
   display: flex;
   flex-direction: column;
-  max-height: 100%;
-  min-height: 0;
   overflow: hidden;
-  border-radius: 18px;
   border: 1px solid var(--lip);
   box-shadow: 0 10px 55px #1f1a1160;
   animation: tune-in 0.2s ease-out;
   background: var(--grain), var(--paper);
-  width: min(444px, 100%);
 }
 .sheet header {
-  gap: 11px;
-  padding: 15px 24px;
   border-bottom: 1px solid var(--rule);
-}
-.sheet h2 {
-  font-size: 21px;
-  letter-spacing: 0.05em;
-}
-.completion-dismiss,
-:is(.sheet, .night-radio) header button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-.sheet header button {
-  margin-left: auto;
-  padding: 12px;
-}
-.sheet header button:hover {
-  background: #433f3512;
 }
 .sheet .logo {
   width: 26px;
@@ -57,23 +70,23 @@
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--text-pad, 17px 26px 23px);
+  padding: clamp(12px, 4cqi, 17px) clamp(12px, 5cqi, 26px);
   scrollbar-width: thin;
   scrollbar-color: #a9a397 transparent;
-  font: var(--text-size, 14px)/1.68 var(--sans);
+  font: clamp(12px, 3.5cqi, 14px)/1.68 var(--sans);
 }
-:is(.sheet-body:focus-visible, .sheet header button:focus-visible) {
+.sheet-body:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
 .example-control {
-  gap: var(--example-gap, 12px);
+  gap: clamp(6px, 2.4cqi, 12px);
   margin: 12px 0 0 -5px;
   text-align: left;
 }
 .example-control .dial {
   flex: none;
-  width: var(--demo-size, 104px);
+  width: clamp(78px, 25cqi, 104px);
   --dial-flash: var(--strike);
   border-radius: 50%;
 }
@@ -81,8 +94,8 @@
   touch-action: none;
 }
 .example-control p:first-child {
-  gap: var(--tip-gap, 6px);
-  font: 650 var(--tip-size, 17px)/1.68 var(--sans);
+  gap: 0.35em;
+  font: 650 1.2em/1.68 var(--sans);
 }
 .example-control p + p {
   color: var(--muted);
@@ -94,7 +107,7 @@
 }
 .example {
   margin: 0;
-  padding: var(--panel-pad, 16px 18px 0);
+  padding: clamp(12px, 3.6cqi, 16px) clamp(10px, 3.7cqi, 18px) 0;
   border-radius: 12px;
   color: #dec199;
   font-weight: 500;
@@ -107,7 +120,7 @@
   display: grid;
   grid-template-columns: 5.3em minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space, 10px);
+  column-gap: clamp(4px, 2cqi, 10px);
 }
 .example-map {
   grid-template-rows: 22% 30% 21% 27%;
@@ -155,7 +168,7 @@
   margin-left: 7.75%;
   transform: translateX(-50%);
   width: max-content;
-  font: 550 var(--example-size, 24px)/1.25 var(--digits);
+  font: 550 clamp(20px, 5.6cqi, 24px)/1.25 var(--digits);
 }
 .example-send {
   justify-self: end;
@@ -174,34 +187,49 @@
   background: #89debe1a;
 }
 
-@media (max-width: 520px) {
+/* A short, wide screen puts the illustration and its controls side by side. */
+@media (max-height: 480px) and (min-width: 530px) {
   .sheet {
-    --text-pad: 14px 16px 18px;
-    --text-size: 13px;
-    --example-gap: 8px;
-    --demo-size: 92px;
-    --tip-size: 15px;
-    --panel-pad: 14px 13px 0;
-    --example-size: 21px;
-    --space: 4px;
+    width: min(710px, 100%);
   }
-  .sheet header {
-    padding: 9px 12px 9px 16px;
+  .night-radio {
+    width: min(610px, 100%);
+  }
+  :is(.sheet-body, .night-program, .completion-display) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .sheet-body {
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(10px, 2.5cqi, 18px);
+    padding: 12px;
+    font-size: clamp(12px, 2.1cqi, 14px);
+  }
+  .example {
+    padding: 12px 10px 0;
+  }
+  .example-control {
+    margin: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .example-control .dial {
+    width: clamp(78px, 13cqi, 90px);
+  }
+  .night-sky {
+    grid-row: span 2;
+  }
+  .completion-card .completion-display {
+    grid-template-columns: 2fr 3fr;
     gap: 6px;
   }
-  .sheet h2 {
-    font-size: 18px;
-  }
-}
-@media (max-width: 375px) {
-  .sheet {
-    --text-pad: 12px;
-    --text-size: 12px;
-    --example-gap: 6px;
-    --demo-size: 78px;
-    --tip-size: 14px;
-    --tip-gap: 4px;
-    --panel-pad: 12px 10px 0;
+  .completion-card .completion-score {
+    margin: 0;
+    padding: 0 4px 0 12px;
+    border-top: 0;
+    border-left: 1px solid var(--guide);
   }
 }
 
