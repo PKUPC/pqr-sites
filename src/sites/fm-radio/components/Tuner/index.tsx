@@ -1,7 +1,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTuningDrag } from './useTuningDrag';
-import { Icon } from './Icon';
-import { pad } from '../types';
+import { Icon } from '../Icon';
+import { pad } from '../../types';
 import { beginDialMotion, dialArc as arc } from './dialMotion';
 
 interface DialProps {

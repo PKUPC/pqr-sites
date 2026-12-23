@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Dialog } from '../../../components/Dialog';
-import { Icon, Logo } from './Icon';
-import { Dial } from './Tuner';
+import { Dialog } from '../../../../components/Dialog';
+import { Icon, Logo } from '../Icon';
+import { Dial } from '../Tuner';
 import { SecretStation } from './SecretStation';
 
 // Grouped characters connect to their positions in the original question.

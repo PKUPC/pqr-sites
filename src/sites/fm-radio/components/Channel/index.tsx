@@ -1,12 +1,18 @@
 import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
-import { useAnswer, type AnswerResult } from '../../../components/PuzzleCard/useAnswer';
-import type { QuizCardProps } from '../../../hooks/useQuiz';
-import { acceptedAnswers, spectrumSize, tune, type RadioPuzzle, type ScreenSample } from '../types';
-import { readResume, saveReading, saveResume, type Readings } from '../reception';
-import { Icon } from './Icon';
+import { useAnswer, type AnswerResult } from '../../../../components/PuzzleCard/useAnswer';
+import type { QuizCardProps } from '../../../../hooks/useQuiz';
+import {
+  acceptedAnswers,
+  spectrumSize,
+  tune,
+  type RadioPuzzle,
+  type ScreenSample,
+} from '../../types';
+import { readResume, saveReading, saveResume, type Readings } from '../../reception';
+import { Icon } from '../Icon';
 import { Nameplate } from './Nameplate';
-import { Screen } from './Screen';
-import { Tuner } from './Tuner';
+import { Screen } from '../Screen';
+import { Tuner } from '../Tuner';
 import { useExchange } from './useExchange';
 
 export interface StationMemory {

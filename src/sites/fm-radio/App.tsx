@@ -15,7 +15,7 @@ import { Channel, initialStations, type StationMemory } from './components/Chann
 import { RadioCompletion, useRadioCompletion } from './components/RadioCompletion';
 import { RadioDialog } from './components/RadioDialog';
 import { initialReadings, storageId } from './reception';
-import { useRadioView } from './components/useRadioView';
+import { useRadioView } from './useRadioView';
 import { pad, type RadioPuzzle } from './types';
 
 const rulesSeenKey = 'pqr:fm-radio:rules-seen:v1';

@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Difficulty } from './Instrument';
-import type { AnswerResult } from '../../../components/PuzzleCard';
-import { Icon } from './Icon';
-import { TuningScale } from './TuningScale';
+import { Difficulty } from '../Instrument';
+import type { AnswerResult } from '../../../../components/PuzzleCard';
+import { Icon } from '../Icon';
+import { TuningScale } from '../Tuner/TuningScale';
 import { RadioLink } from './RadioLink';
 import { Letter, Reception } from './Letter';
-import type { Phase } from './useExchange';
-import { pad, type TuningControls, type Tuning, type RadioPuzzle } from '../types';
+import type { Phase } from '../Channel/useExchange';
+import { pad, type TuningControls, type Tuning, type RadioPuzzle } from '../../types';
 
 function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void; busy: boolean }) {
   const { bands, step, frequencyAt } = tuning;

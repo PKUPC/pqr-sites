@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
-import type { RadioPuzzle } from '../types';
-import { durations } from './useExchange';
+import type { RadioPuzzle } from '../../types';
+import { durations } from '../Channel/useExchange';
 
 type ReceptionProps = { used: number; total: number; inline?: boolean };
 export function Reception({ used, total, inline }: ReceptionProps) {

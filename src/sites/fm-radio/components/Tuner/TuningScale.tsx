@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTuningDrag } from './useTuningDrag';
-import { Graduations } from './Instrument';
-import type { Tuning, TuningControls } from '../types';
+import { Graduations } from '../Instrument';
+import type { Tuning, TuningControls } from '../../types';
 
 // One peak per distinct character. Logarithmic heights keep the quieter band
 // legible even when the other character occurs a hundred times.

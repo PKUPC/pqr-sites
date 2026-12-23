@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import type { ScreenSample } from '../types';
+import type { ScreenSample } from './types';
 
 export function useRadioView(params: URLSearchParams) {
   const [placement, placeKeys] = useState<'side' | 'bottom'>(

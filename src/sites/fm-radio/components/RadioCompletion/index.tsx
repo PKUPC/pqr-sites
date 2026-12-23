@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState, type PointerEvent, type CSSProperties } from 'react';
-import { Completion, useCompletion } from '../../../components/Completion';
+import { Completion, useCompletion } from '../../../../components/Completion';
 import {
   percentOf,
   receptionReport,
   storageId,
   type ReadingSection,
   type Readings,
-} from '../reception';
-import { pad } from '../types';
-import { durations } from './useExchange';
+} from '../../reception';
+import { pad } from '../../types';
+import { durations } from '../Channel/useExchange';
 import { ReceiverArt } from './ReceiverArt';
-import { SolvedCount } from './Instrument';
+import { SolvedCount } from '../Instrument';
 
 interface Milestones {
   mainComplete: boolean;

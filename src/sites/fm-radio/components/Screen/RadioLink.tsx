@@ -1,5 +1,5 @@
-import type { AnswerResult } from '../../../components/PuzzleCard';
-import { Icon } from './Icon';
+import type { AnswerResult } from '../../../../components/PuzzleCard';
+import { Icon } from '../Icon';
 import { Reception } from './Letter';
 
 const replies = {

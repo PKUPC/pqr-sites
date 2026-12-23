@@ -3,7 +3,7 @@ import puzzles from '../../src/sites/fm-radio/puzzles.json' with { type: 'json' 
 import { acceptsAnswer, normalizeAnswer } from '../../src/lib/answers';
 import { acceptedAnswers, tune } from '../../src/sites/fm-radio/types';
 import { receptionReport } from '../../src/sites/fm-radio/reception';
-import { beginDialMotion } from '../../src/sites/fm-radio/components/dialMotion';
+import { beginDialMotion } from '../../src/sites/fm-radio/components/Tuner/dialMotion';
 
 const dial = { left: 0, top: 0, width: 200, height: 200 };
 const center = { clientX: 100, clientY: 100 };
