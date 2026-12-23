@@ -207,7 +207,7 @@ export function Screen({
           </div>
           {original && (
             <div className="letter-summary">
-              <span className="channel-status letter-station">
+              <span className="letter-station">
                 <span className="sr-only">{phase === 'printing' ? '接收' : '电台'}</span>来信
               </span>
               <div className="reference" role="status">

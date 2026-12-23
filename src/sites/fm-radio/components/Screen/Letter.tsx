@@ -90,9 +90,7 @@ export function Letter({ puzzle, printing, matches }: LetterProps) {
               <span className="power-digits">
                 {glyphs(question[0])}
                 {Array.from({ length: 10 }, (_, i) => (
-                  <span className="decade" key={i}>
-                    {glyphs(question.slice(1 + i * 10, 11 + i * 10), 1 + i * 10)}
-                  </span>
+                  <span key={i}>{glyphs(question.slice(1 + i * 10, 11 + i * 10), 1 + i * 10)}</span>
                 ))}
               </span>
               {glyphs(question.slice(power.length), power.length)}

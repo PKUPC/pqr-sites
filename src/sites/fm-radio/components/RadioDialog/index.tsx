@@ -115,7 +115,7 @@ export function RadioDialog({ kind, onDismiss, returnFocus }: RadioDialogProps) 
       onDismiss={onDismiss}
       initialFocus={() => close.current}
       returnFocus={returnFocus}
-      className={secret ? 'night-radio' : 'sheet rules-sheet'}
+      className={secret ? 'night-radio' : 'sheet'}
       backdropClassName="backdrop"
       viewportClassName="viewport"
     >

@@ -31,9 +31,8 @@ function selectedId(puzzles: RadioPuzzle[]) {
 }
 
 export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
-  const params = new URLSearchParams(location.search);
   const { sample, placement, placeKeys, letterPreview, presetsPreview, mainPreview, previewName } =
-    useRadioView(params);
+    useRadioView();
   const preview = !!previewName;
   const quiz = useQuiz({
     storageId,
@@ -262,7 +261,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
               onlyUnsolved={onlyUnsolved}
             />
           </section>
-          <section className="channels preset-deck" aria-labelledby="channel-title">
+          <section className="preset-deck" aria-labelledby="channel-title">
             <div className="channel-heading">
               <h2 id="channel-title">选台</h2>
               <div className="placement" role="group" aria-label="选台键位置">
@@ -293,7 +292,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
                 >
                   只看未解
                 </button>
-                <label className="filter author-filter">
+                <label className="filter">
                   <select
                     aria-label="按作者选台"
                     id="author-filter"
