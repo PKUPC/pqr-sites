@@ -108,6 +108,11 @@ const Waveform = memo(function Waveform({ tuning, marker, selected }: WaveProps)
     <svg
       aria-hidden="true"
       className="wave"
+      width="100%"
+      height="100%"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
       viewBox={`0 -26 ${total * bars} 52`}
       preserveAspectRatio="none"
     >
@@ -187,7 +192,7 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
         {lookup && <BandPicker tuning={tuning} lookup={lookup} />}
       </div>
       {!lookup && !disabled && (
-        <div className="tuning-note">
+        <div className="tuning-note row">
           {seeking ? (
             <span>
               预选 <b>{`${preview}/${total}`}</b> 格

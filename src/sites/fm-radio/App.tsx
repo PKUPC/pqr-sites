@@ -220,20 +220,20 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
 
   return (
     <>
-      <header className="masthead">
-        <div className="brand">
+      <header className="masthead row">
+        <div className="brand row">
           <Logo />
           <strong>PQR</strong>
           <span>
             <span className="brand-long">P&amp;KU 群聊集萃 · </span>第 6 期
           </span>
         </div>
-        <nav aria-label="本期导航">
-          <button ref={rulesButton} onClick={(e) => open('rules', e.currentTarget)}>
+        <nav className="row" aria-label="本期导航">
+          <button className="row" ref={rulesButton} onClick={(e) => open('rules', e.currentTarget)}>
             <Icon name="rules" size={17} />
             <span>玩法说明</span>
           </button>
-          <a href="/" aria-label="返回存档">
+          <a className="row" href="/" aria-label="返回存档">
             <Icon name="back" size={17} />
             <span>返回存档</span>
           </a>
@@ -262,12 +262,15 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
             />
           </section>
           <section className="preset-deck" aria-labelledby="channel-title">
-            <div className="channel-heading">
-              <h2 id="channel-title">选台</h2>
+            <div className="channel-heading row">
+              <h2 className="row" id="channel-title">
+                选台
+              </h2>
               <div className="placement" role="group" aria-label="选台键位置">
                 {placements.map(({ id, label, position }) => (
                   <button
                     key={id}
+                    className="row"
                     aria-pressed={placement === id}
                     aria-label={`${label}，选台键放${position}`}
                     onClick={() => placeKeys(id)}
@@ -284,7 +287,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
               )}
               <div className="channel-tools">
                 <button
-                  className="unanswered"
+                  className="unanswered row"
                   aria-pressed={onlyUnsolved}
                   disabled={!hasUnsolved}
                   title={hasUnsolved ? '换台时跳过已解题' : '已解完当前范围的题目'}
@@ -292,7 +295,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
                 >
                   只看未解
                 </button>
-                <label className="filter">
+                <label className="filter row">
                   <select
                     aria-label="按作者选台"
                     id="author-filter"
@@ -310,13 +313,13 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
               </div>
             </div>
             {sections.map(({ name, items, total, solved: count, station }) => (
-              <div className="preset-row" key={name} data-active={station > 0 || undefined}>
+              <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
                 <div
                   className="bank-meter"
                   data-complete={(!letterPreview && count === total) || undefined}
                   title={letterPreview ? undefined : `${name}已解 ${count} / ${total} 题`}
                 >
-                  <b>{name}</b>
+                  <b className="row">{name}</b>
                   <progress
                     aria-label={name + (letterPreview ? '来信预览' : '解题进度')}
                     value={letterPreview ? station : count}
@@ -373,7 +376,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
         {preview && <p className="warning">{previewName} · 不写入进度</p>}
         <About mainCount={sections[0].total} dlcCount={sections[1].total} />
       </main>
-      <footer>
+      <footer className="row">
         <span>P&amp;KU Quiz Research</span>
         {!warning && !preview && <span>进度自动保存在当前浏览器</span>}
       </footer>

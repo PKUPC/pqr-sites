@@ -1,21 +1,31 @@
 /* The dial follows the same angle during a drag and after snapping to a step. */
+.dial,
+.knob-face::after {
+  display: grid;
+  place-items: center;
+}
 .tuning {
-  container: tuner / size;
-  grid-area: tuner;
-  height: var(--screen-h);
-  align-self: start;
   display: flex;
   flex-direction: column;
   align-items: center;
+  --knob-ink: #41413b;
+  --dial-mark: #bcb3a5;
+  --dial-flash: #ff9552;
+  container: tuner / size;
+  grid-area: tuner;
+  height: 100%;
+  align-self: start;
   position: relative;
   justify-content: center;
   -webkit-user-select: none;
   user-select: none;
-  color: var(--dial-ink);
+  color: #d9cbb3;
   padding: 18px 14px 14px 0;
 }
-.engraved {
+:is(.engraved, .lookup-tip, .scale, .dial-rim, .knob-face, .knob-face i) {
   position: absolute;
+}
+.engraved {
   top: 8%;
   padding-left: 0.17em;
   gap: 12px;
@@ -24,6 +34,7 @@
     var(--mono);
   color: var(--dial-mark);
   letter-spacing: 0.18em;
+  text-shadow: var(--deboss);
 }
 .engraved::before,
 .engraved::after {
@@ -34,15 +45,12 @@
   opacity: 0.28;
 }
 .dial {
-  width: var(--dial-size, min(100%, calc(var(--screen-h) - 74px), 224px));
+  width: min(100%, var(--screen-h) - 74px, 224px);
   aspect-ratio: 1;
   position: relative;
-  display: grid;
-  place-items: center;
 }
 .scale {
   overflow: visible;
-  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -65,7 +73,8 @@
   color: var(--dial-flash);
 }
 :is(.dial, .knob)::before,
-:is(.dial, .knob)::after {
+:is(.dial, .knob)::after,
+.knob-face::before {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -76,11 +85,11 @@
   inset: 13.3%;
 }
 .dial::before {
-  border-radius: 100%;
   background: linear-gradient(150deg, #0a0b0b, #292b28 60%, #4c4e49);
   box-shadow:
     inset 0 2px 4px #000b,
     0 1px 1px #ffffff38;
+  border-radius: 100%;
 }
 .dial::after {
   background: conic-gradient(
@@ -124,8 +133,8 @@
   transform: translateY(1px);
 }
 .dial .knob:focus-visible {
-  outline: 2px solid var(--dial-flash);
   outline-offset: 3px;
+  outline-color: var(--dial-flash);
 }
 .knob::before,
 .knob::after {
@@ -150,8 +159,6 @@
     inset 0 -1.5px 1px #080907da;
 }
 .knob-face {
-  position: absolute;
-  border-radius: 50%;
   pointer-events: none;
   z-index: 1;
   inset: 5.8%;
@@ -190,6 +197,7 @@
     0 1px 2px #000a,
     inset 1px 1px 1px #fff,
     inset -1px -1px 1px #1516126b;
+  border-radius: 50%;
 }
 .knob-face::before,
 .knob-face::after {
@@ -207,13 +215,9 @@
     0 -1px 0 2px #1517169e,
     0 1px 0 2.5px #ffffffcc,
     0 0 5px 2.5px #1f211c3b;
-  content: '';
-  border-radius: 50%;
 }
 .knob-face::after {
   content: attr(data-level);
-  display: grid;
-  place-items: center;
   color: #ffc480;
   font: 500 27cqi/1 var(--digits);
   font-variant-numeric: tabular-nums;
@@ -221,48 +225,45 @@
   text-shadow: 0 0 8px color-mix(in srgb, currentColor 18%, transparent);
   padding-top: 0.08em;
 }
+.receiver[data-action='next'] .knob-face::after {
+  content: 'OK';
+  color: #a3e9c6;
+}
 .knob-face i {
-  position: absolute;
   inset: 1px;
   transition: transform 110ms ease-out;
 }
 .knob-face i::before {
   content: '';
   position: absolute;
-  top: 0;
   height: 17%;
   width: 3%;
-  left: 48.5%;
   border-radius: 1px;
   background: #f4631e;
   box-shadow:
     inset 0 1px 1px #85340977,
     0 0 0 0.65px #6333179c,
     0 1px 1px #fff8;
+  inset: 0 auto auto 48.5%;
 }
 /* Some touch browsers release :active while the pointer is still down. */
-.knob:active::before,
-.knob:active .knob-face i,
-.dial[data-dragging] .knob::before,
-.dial[data-dragging] .knob-face i {
+:is(.knob:active, .dial[data-dragging] .knob)::before,
+:is(.knob:active, .dial[data-dragging] .knob) .knob-face i {
   transition: none;
 }
 
 /* Let a finger turn the printed scale as well as the metal grip. */
 .dial-rim {
-  position: absolute;
   inset: -26%;
   border-radius: 50%;
 }
 
 .lookup-tip {
-  position: absolute;
   bottom: 5%;
   gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--beam);
   pointer-events: none;
+  font: 500 12px/1.5 var(--sans);
 }
 @container tuner (max-height: 200px) {
   .engraved {
@@ -271,11 +272,43 @@
   .scale .live {
     color: var(--accent-ink);
   }
-  .scale .minor-ticks,
-  .lookup-tip {
+  :is(.scale .minor-ticks, .lookup-tip) {
     color: var(--knob-ink);
   }
   .lookup-tip {
     bottom: 0;
+  }
+}
+@media (max-width: 670px) {
+  .tuning {
+    color: var(--knob-ink);
+    padding: 0 0 2px;
+    text-shadow: var(--deboss);
+  }
+  .dial {
+    width: min(100%, clamp(144px, 43vw, 176px));
+  }
+  .scale text {
+    font: 500 18px var(--digits);
+  }
+  .scale .live text {
+    font-weight: 600;
+  }
+  .scale .minor-ticks {
+    opacity: 0.68;
+  }
+}
+@media (800px <= width <= 1023px) {
+  .console[data-layout='side'] {
+    .tuning {
+      color: var(--knob-ink);
+      padding: 0;
+    }
+    .dial {
+      width: 136px;
+    }
+    .scale text {
+      font-size: 19px;
+    }
   }
 }

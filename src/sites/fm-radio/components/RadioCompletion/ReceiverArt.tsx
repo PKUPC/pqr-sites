@@ -5,14 +5,11 @@ const levels = [2, 4, 6, 9, 6, 3, 5, 8, 11, 7, 5, 3, 4, 2];
 
 function Signal() {
   return (
-    <g className="end-signal">
+    <g className="end-signal" stroke="var(--wave)" strokeLinecap="round" strokeWidth="1.6">
       {levels.map((level, i) => (
         <path
           key={i}
           d={`M${3 + i * 3} ${46 - level}v${level * 2}`}
-          strokeWidth="1.6"
-          stroke="currentColor"
-          strokeLinecap="round"
           style={{ '--i': i } as CSSProperties}
         />
       ))}
@@ -44,7 +41,7 @@ export function ReceiverArt({ playing }: { playing: boolean }) {
         <g transform="translate(208 0) scale(-1 1)">
           <Signal />
         </g>
-        <g fill="currentColor" className="end-stars">
+        <g fill="var(--crystal)">
           <use href="#fm-star" x="31" y="22" />
           <use href="#fm-star" transform="translate(49 12) scale(.5)" />
           <use href="#fm-star" transform="translate(174 64) scale(.65)" />
@@ -55,7 +52,7 @@ export function ReceiverArt({ playing }: { playing: boolean }) {
           <path d="M119 23 152 5" strokeWidth="3.3" />
           <path d="M119 23 152 5" stroke="var(--art-lit)" strokeWidth="1.5" />
           <circle cx="152" cy="5" r="2.1" fill="var(--art-accent)" strokeWidth=".9" />
-          <g className="end-air" stroke="currentColor" strokeLinecap="round">
+          <g className="end-air" stroke="var(--beam)" strokeLinecap="round">
             <path d="M157 4a5 5 0 0 1-2 5.4" />
             <path d="M161 3a9.5 9.5 0 0 1-4 10" />
             <path d="M165 2a14 14 0 0 1-6 14" />
@@ -73,7 +70,7 @@ export function ReceiverArt({ playing }: { playing: boolean }) {
           <circle cx="76" cy="45.5" r="15.6" fill="url(#fm-perforations)" stroke="none" />
           <rect x="100" y="28" width="51" height="19" rx="2" fill="var(--art-dark)" />
         </g>
-        <g stroke="var(--art-led)" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="square">
+        <g stroke="#ffd08a" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="square">
           <path d="M106 38v-7h5m-5 3.5h3.4M115 38v-7l3 4 3-4v7M125 35h2M131 31h5v7h-5zm14 0h-5v7h5v-3.5h-5" />
           <path d="M105 42h41" opacity=".55" strokeWidth=".5" />
           {Array.from({ length: 21 }, (_, i) => (
@@ -91,7 +88,7 @@ export function ReceiverArt({ playing }: { playing: boolean }) {
         </g>
         <path d="M101 55l2-4h3l-2 4zm5 0 2-4h3l-2 4zm5 0 2-4h3l-2 4z" fill="var(--art-accent)" />
         <circle cx="128" cy="53" r="1.65" fill="var(--art-edge)" />
-        <circle cx="128" cy="53" r="1.1" fill="var(--art-status)" />
+        <circle cx="128" cy="53" r="1.1" fill="#99f4bf" />
       </svg>
     </div>
   );

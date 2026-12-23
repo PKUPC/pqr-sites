@@ -198,7 +198,7 @@ export function Channel(props: ChannelProps) {
             placeholder="输入原题的答案"
           />
           <button
-            className="hardware send"
+            className="hardware send row"
             type="submit"
             aria-disabled={!canSend}
             aria-busy={busy || undefined}
@@ -210,7 +210,7 @@ export function Channel(props: ChannelProps) {
         </form>
         <div className="station-controls">
           <button
-            className="hardware recall"
+            className="hardware recall row"
             type="button"
             title={solved ? (original ? undefined : '查看原题和解读') : '答对后，电台会发来原题'}
             disabled={!solved || busy}
@@ -221,10 +221,10 @@ export function Channel(props: ChannelProps) {
             {original ? '返回频谱' : letter === 'closed' ? '重读来信' : '电台来信'}
           </button>
           <div className="skip">
-            <button className="hardware" disabled={!onStep} onClick={() => onStep?.(-1)}>
+            <button className="hardware row" disabled={!onStep} onClick={() => onStep?.(-1)}>
               {props.onlyUnsolved ? '上一未解' : '上一台'}
             </button>
-            <button className="hardware" disabled={!onStep} onClick={() => onStep?.(1)}>
+            <button className="hardware row" disabled={!onStep} onClick={() => onStep?.(1)}>
               {props.onlyUnsolved ? '下一未解' : '下一台'}
             </button>
           </div>

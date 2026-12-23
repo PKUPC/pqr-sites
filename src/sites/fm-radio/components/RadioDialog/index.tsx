@@ -34,7 +34,7 @@ function Rules() {
           <span>次数×种数</span>
           <span>放字</span>
           <span>原题</span>
-          <svg viewBox="0 0 284 162">
+          <svg viewBox="0 0 284 162" textAnchor="middle" dominantBaseline="central">
             <g className="example-counts">
               <text x="41" y="18">
                 2 × 1
@@ -42,7 +42,7 @@ function Rules() {
               <text x="172" y="18">
                 1 × 4
               </text>
-              <path d="M5 37v-5h72v5 M98 37v-5h148v5" />
+              <path opacity=".38" d="M5 37v-5h72v5 M98 37v-5h148v5" />
             </g>
             {example.map(({ char, step, from, to }) => (
               <g
@@ -53,7 +53,7 @@ function Rules() {
                 <text x={from} y="60">
                   {char}
                 </text>
-                <path d={`M${from} 80 C${from} 102 ${to} 94 ${to} 116`} />
+                <path opacity=".58" d={`M${from} 80 C${from} 102 ${to} 94 ${to} 116`} />
                 <text x={to} y="140">
                   {char}
                 </text>
@@ -70,13 +70,13 @@ function Rules() {
         <div className="example-answer">
           <span>答案</span>
           <b>10</b>
-          <button className="example-send" aria-disabled={sent} onClick={() => setSent(true)}>
+          <button className="example-send row" aria-disabled={sent} onClick={() => setSent(true)}>
             <Icon name={sent ? 'check' : 'transmit'} size={18} />
             <span aria-live="polite">{sent ? '解码成功' : '发送'}</span>
           </button>
         </div>
       </figure>
-      <div className="example-control">
+      <div className="example-control row">
         <Dial
           demo
           level={level ?? 0}
@@ -89,7 +89,7 @@ function Rules() {
           }}
         />
         <div>
-          <p>
+          <p className="row">
             <Icon name="touch" />
             点旋钮/旋转调频
           </p>
@@ -119,7 +119,7 @@ export function RadioDialog({ kind, onDismiss, returnFocus }: RadioDialogProps) 
       backdropClassName="backdrop"
       viewportClassName="viewport"
     >
-      <header>
+      <header className="row">
         {!secret && <Logo />}
         <Dialog.Title render={<h2 />}>{secret ? '零号电台' : '玩法说明'}</Dialog.Title>
         {secret && <span>FM 00.0</span>}

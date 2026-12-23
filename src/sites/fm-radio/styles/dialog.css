@@ -1,3 +1,4 @@
+/* Dialog overlays share their viewport and close target. */
 :is(.backdrop, .viewport, .completion-backdrop, .completion-viewport) {
   position: fixed;
   inset: 0;
@@ -5,11 +6,10 @@
 .backdrop {
   background: #1f1b15a6;
 }
-.viewport,
-.completion-viewport {
+:is(.viewport, .completion-viewport) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   padding: 16px;
 }
 .viewport {
@@ -37,10 +37,15 @@
   font-size: 21px;
   letter-spacing: 0.05em;
 }
+.completion-dismiss,
+:is(.sheet, .night-radio) header button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
 .sheet header button {
   margin-left: auto;
   padding: 12px;
-  border-radius: 50%;
 }
 .sheet header button:hover {
   background: #433f3512;
@@ -52,39 +57,32 @@
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 17px 26px 23px;
+  padding: var(--text-pad, 17px 26px 23px);
   scrollbar-width: thin;
   scrollbar-color: #a9a397 transparent;
-  line-height: 1.68;
-  font-size: 14px;
+  font: var(--text-size, 14px)/1.68 var(--sans);
 }
-.sheet-body:focus-visible {
+:is(.sheet-body:focus-visible, .sheet header button:focus-visible) {
   outline: 2px solid var(--focus);
-}
-.sheet header button:focus-visible,
-.sheet-body:focus-visible {
   outline-offset: -3px;
 }
 .example-control {
-  gap: 12px;
+  gap: var(--example-gap, 12px);
   margin: 12px 0 0 -5px;
   text-align: left;
 }
 .example-control .dial {
   flex: none;
-  width: 104px;
-  border-radius: 50%;
+  width: var(--demo-size, 104px);
   --dial-flash: var(--strike);
+  border-radius: 50%;
 }
 .example-control :is(.dial, .knob) {
   touch-action: none;
 }
 .example-control p:first-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 17px;
-  font-weight: 650;
+  gap: var(--tip-gap, 6px);
+  font: 650 var(--tip-size, 17px)/1.68 var(--sans);
 }
 .example-control p + p {
   color: var(--muted);
@@ -96,9 +94,7 @@
 }
 .example {
   margin: 0;
-  --caption: 5.3em;
-  --space: 10px;
-  padding: 16px 18px 0;
+  padding: var(--panel-pad, 16px 18px 0);
   border-radius: 12px;
   color: #dec199;
   font-weight: 500;
@@ -107,12 +103,11 @@
     inset 0 2px 7px #000a,
     0 1px 1px #fff;
 }
-.example-map,
-.example-answer {
+:is(.example-map, .example-answer) {
   display: grid;
-  grid-template-columns: var(--caption) minmax(0, 1fr);
+  grid-template-columns: 5.3em minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space);
+  column-gap: var(--space, 10px);
 }
 .example-map {
   grid-template-rows: 22% 30% 21% 27%;
@@ -127,20 +122,14 @@
   color: var(--lit-ink);
   font: 550 25px/1 var(--sans);
   fill: currentColor;
-  text-anchor: middle;
-  dominant-baseline: central;
 }
 .example-map path {
   fill: none;
   stroke: currentColor;
-  opacity: 0.58;
   stroke-width: 1.35;
 }
 .example-counts {
   font: 500 19px var(--digits);
-}
-.example-counts path {
-  opacity: 0.38;
 }
 .example-map [data-repeat],
 .example-counts text:first-child {
@@ -158,27 +147,24 @@
   border-top: 1px solid #f5d6ad30;
   margin-top: 10px;
 }
-.example-answer b {
+.example-answer > :is(b, .example-send) {
+  color: var(--memory);
   grid-area: 1/2;
+}
+.example-answer b {
   margin-left: 7.75%;
   transform: translateX(-50%);
   width: max-content;
-  color: var(--memory);
-  font: 550 24px/1.25 var(--digits);
+  font: 550 var(--example-size, 24px)/1.25 var(--digits);
 }
 .example-send {
-  grid-area: 1/2;
   justify-self: end;
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
   min-height: 44px;
-  font-size: 15px;
   margin: -7px -4px;
   padding: 8px 10px;
   border-radius: 5px;
-  color: var(--memory);
-  font-weight: 600;
+  font: 600 15px/1.68 var(--sans);
 }
 .example-send:focus-visible {
   outline-color: var(--memory);
@@ -189,6 +175,16 @@
 }
 
 @media (max-width: 520px) {
+  .sheet {
+    --text-pad: 14px 16px 18px;
+    --text-size: 13px;
+    --example-gap: 8px;
+    --demo-size: 92px;
+    --tip-size: 15px;
+    --panel-pad: 14px 13px 0;
+    --example-size: 21px;
+    --space: 4px;
+  }
   .sheet header {
     padding: 9px 12px 9px 16px;
     gap: 6px;
@@ -196,47 +192,22 @@
   .sheet h2 {
     font-size: 18px;
   }
-  .sheet-body {
-    padding: 14px 16px 18px;
-  }
-  .example-control {
-    gap: 8px;
-  }
-  .example-control .dial {
-    width: 92px;
-  }
-  .example-control p:first-child {
-    font-size: 15px;
-  }
-  .sheet-body {
-    font-size: 13px;
-  }
-  .example {
-    padding: 14px 13px 0;
-    --space: 4px;
-  }
-  .example-answer b {
-    font-size: 21px;
-  }
 }
 @media (max-width: 375px) {
-  .sheet-body {
-    padding: 12px;
+  .sheet {
+    --text-pad: 12px;
+    --text-size: 12px;
+    --example-gap: 6px;
+    --demo-size: 78px;
+    --tip-size: 14px;
+    --tip-gap: 4px;
+    --panel-pad: 12px 10px 0;
   }
-  .example-control {
-    gap: 6px;
-  }
-  .example-control .dial {
-    width: 78px;
-  }
-  .example-control p:first-child {
-    font-size: 14px;
-    gap: 4px;
-  }
-  .sheet-body {
-    font-size: 12px;
-  }
-  .example {
-    padding: 12px 10px 0;
+}
+
+@keyframes tune-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(4px);
   }
 }

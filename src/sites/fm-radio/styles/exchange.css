@@ -10,21 +10,45 @@
   background: linear-gradient(90deg, var(--face-text), var(--face-success) 15%, transparent);
   animation-direction: reverse;
 }
-.reply,
-.verdict {
-  display: flex;
-  align-items: center;
+
+/* Feedback and tuning hints share a row. An empty hint leaves pointer events on the scale. */
+:is(.tuning-note, .reply, .verdict) {
   justify-content: center;
-  line-height: 1.15;
-  gap: 6px;
   white-space: nowrap;
+}
+:is(.tuning-note, .signal [role='status']) {
+  grid-area: 1 / 1;
+  padding-bottom: 4px;
+}
+.signal [role='status'] {
+  pointer-events: none;
+}
+.tuning-note {
+  font-variant-numeric: tabular-nums;
+  color: var(--face-quiet);
+  letter-spacing: 0.035em;
+  font-size: var(--meta-size, 13px);
+  line-height: 18px;
+}
+.tuning-note b {
+  color: var(--beam);
+  font: bold 14px var(--mono);
+}
+.signal:has(.reply) .tuning-note:empty,
+.signal:has(.reply):not(:focus-within) .tuning-note {
+  visibility: hidden;
+}
+.signal:focus-within:has(.tuning-note:not(:empty)) [role='status'] {
+  visibility: hidden;
+}
+:is(.reply, .verdict) {
+  gap: 6px;
 }
 .reply {
   color: var(--reply);
   animation: light-up 145ms ease-out;
-  font-size: 14px;
-  font-weight: 600;
   letter-spacing: 0.04em;
+  font: 600 14px/1.15 var(--sans);
 }
 .reply.transmitting {
   color: var(--face-soft);
@@ -45,9 +69,13 @@
   stroke-width: 3.2;
   stroke: var(--glass);
 }
-.verdict path {
-  stroke-dasharray: 24;
-  animation: draw-check 260ms ease-out;
+.reception {
+  font-size: var(--meta-size, 13px);
+  white-space: nowrap;
+  text-align: right;
+}
+.reception strong {
+  font-weight: 500;
 }
 .reply .reception {
   margin-left: 6px;
@@ -56,16 +84,6 @@
 .reply .reception strong {
   color: var(--face-soft);
 }
-@container (max-width: 400px) {
-  .reply {
-    font-size: 13px;
-    gap: 4px;
-  }
-}
-
-.printing .glyph {
-  animation: receive-letter 160ms ease-out both;
-}
 
 @keyframes transmit {
   from {
@@ -73,31 +91,5 @@
   }
   to {
     transform: translateX(286%);
-  }
-}
-
-@keyframes on-air {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes receive-letter {
-  from {
-    opacity: 0;
-  }
-  32% {
-    opacity: 1;
-    color: #fffbeb;
-    text-shadow: 0 0 10px #ffc44c;
-  }
-}
-
-@keyframes draw-check {
-  from {
-    stroke-dashoffset: 24;
   }
 }

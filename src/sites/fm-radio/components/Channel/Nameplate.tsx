@@ -8,6 +8,7 @@ export function Nameplate({
   phase?: Phase;
   onSecret: (button: HTMLButtonElement) => void;
 }) {
+  const receiving = phase === 'rx' || phase === 'printing';
   const [taps, setTaps] = useState(0);
   useEffect(() => {
     if (!taps) return;
@@ -15,11 +16,11 @@ export function Nameplate({
     return () => clearTimeout(timeout);
   }, [taps]);
   return (
-    <header className="nameplate">
+    <header className="nameplate row">
       <h1 id="title">
         <button
           type="button"
-          className="call-sign"
+          className="call-sign row"
           aria-haspopup="dialog"
           title="轻按三次，搜寻隐藏电台"
           disabled={!!phase && phase !== 'printing'}
@@ -37,12 +38,12 @@ export function Nameplate({
         </button>
       </h1>
       <span className="model">FM-06</span>
-      <div className="lamps" aria-hidden="true">
-        <span title="发射" data-lit={phase === 'tx' && 'tx'}>
+      <div className="lamps row" aria-hidden="true">
+        <span className="row" title="发射" data-lit={phase === 'tx' && 'tx'}>
           <i />
           TX
         </span>
-        <span title="接收" data-lit={(phase === 'rx' || phase === 'printing') && 'rx'}>
+        <span className="row" title="接收" data-lit={receiving && 'rx'}>
           <i />
           RX
         </span>

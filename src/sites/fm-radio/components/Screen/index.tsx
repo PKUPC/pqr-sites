@@ -64,9 +64,9 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
             data-single={frequency === 1 || undefined}
             style={{ '--copies': frequency, '--digit-pad': indent + 'ch' } as CSSProperties}
           >
-            <span className="ratio">
+            <span className="ratio row">
               <span className="sr-only">{`${frequency} × ${count}`}</span>
-              <span className="pair" aria-hidden="true">
+              <span className="pair row" aria-hidden="true">
                 {frequency}
                 <span className="multiply">×</span>
                 {count}
@@ -180,20 +180,20 @@ export function Screen({
         data-short={(!dense && total < 16) || undefined}
       >
         <div className="screen-head" id={original ? 'confirmation' : undefined}>
-          <div className="readout">
-            <h2 id="channel">
+          <div className="readout row">
+            <h2 id="channel" className="row">
               <i className="lamp" aria-hidden="true" />
               {puzzle.dlc ? 'DLC' : '正篇'} <span className="station-number">{pad(number)}</span>
             </h2>
-            <span className="byline">
+            <span className="byline row">
               <span className="author" title={puzzle.author}>
                 {puzzle.author}
               </span>
               {puzzle.difficulty && <Difficulty value={puzzle.difficulty} />}
             </span>
-            <span className="steps">
+            <span className="steps row">
               <span className="step-label">解码</span>{' '}
-              <span className="step-count">
+              <span className="step-count row">
                 <b>{level}</b>
                 <span>/</span>
                 {total}
@@ -207,10 +207,10 @@ export function Screen({
           </div>
           {original && (
             <div className="letter-summary">
-              <span className="letter-station">
+              <span className="letter-station row">
                 <span className="sr-only">{phase === 'printing' ? '接收' : '电台'}</span>来信
               </span>
-              <div className="reference" role="status">
+              <div className="reference row" role="status">
                 <Icon name="check" />
                 <span className="sr-only">本题的正确答案是：</span>
                 <strong data-wide={answers.some((answer) => answer.length > 4) || undefined}>

@@ -3,7 +3,7 @@ export function About({ mainCount, dlcCount }: { mainCount: number; dlcCount: nu
     <section className="episode-about" aria-labelledby="about-title">
       <div className="episode-intro">
         <div>
-          <h2 id="about-title">
+          <h2 className="row" id="about-title">
             关于本期 <span className="stripes" aria-hidden="true" />
           </h2>
           <p>

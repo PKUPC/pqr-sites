@@ -1,20 +1,12 @@
-.console {
-  min-width: 0;
-  --routed-edge: inset 0 1.5px 3px #18150f25, var(--deboss);
-  --gutter: clamp(24px, 3vw, 36px);
-  --gap: 30px;
-  --side: 228px;
-  --row-gap: 22px;
-  --key-h: 60px;
-  --screen-h: 336px;
+/* Swap the whole face in one grid cell to keep the focused station key anchored. */
+.channel-face {
+  position: relative;
+  grid-area: 1/1;
 }
 .call-sign {
   letter-spacing: inherit;
   text-shadow: inherit;
   gap: var(--badge-gap, 14px);
-}
-.call-sign:disabled {
-  opacity: 1;
 }
 .call-sign[data-taps='1'] .stripes {
   filter: drop-shadow(0 0 4px #f89556);
@@ -23,29 +15,11 @@
   filter: drop-shadow(0 0 5px #fb5d0c) brightness(1.24);
 }
 
-.radio {
-  scroll-margin-top: 12px;
-  display: grid;
-  position: relative;
-  padding: var(--pad-top, 22px) var(--gutter) var(--pad-bottom, 30px);
-  border: 1px solid var(--rim);
-  border-radius: var(--radio-radius);
-  background: var(--grain), var(--body);
-  box-shadow: var(--case-shadow);
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-}
-
-/* Swap the entire face in one grid cell. Replacing the header separately
-   moves the focused station key while the browser chooses its scroll anchor. */
-.channel-face {
-  position: relative;
-  grid-area: 1 / 1;
-}
 .nameplate {
   height: var(--head, auto);
   margin-bottom: var(--name-gap, 18px);
-  gap: 14px;
+  gap: var(--badge-gap, 14px);
+  text-shadow: var(--deboss);
 }
 .nameplate :is(h1, .model) {
   flex: none;
@@ -66,10 +40,9 @@
   margin-inline: 5px 3px;
   height: 0.83em;
   width: 1.3em;
-  font-size: var(--stripe-size, 26px);
+  font-size: 26px;
 }
 .nameplate h1 {
-  text-shadow: var(--deboss);
   -webkit-text-stroke: 0.5px;
   letter-spacing: 0.085em;
   font: 850 var(--title-size, 32px)/1.24 var(--sans);
@@ -82,39 +55,24 @@
   border-left: 1px solid var(--joint);
 }
 .nameplate .grille {
+  --vent: 9px;
   flex-basis: var(--side);
   margin-left: calc(var(--gap) - 14px);
   background:
-    radial-gradient(ellipse 2px 2px at 50% 3px, var(--ink) 75%, transparent) 0 0/9px 100% round,
-    radial-gradient(ellipse 2px 2px at 50% calc(100% - 3px), var(--ink) 75%, transparent) 0 0/9px
-      100% round,
+    radial-gradient(ellipse 2px 2px at 50% 3px, var(--ink) 75%, transparent) 0 0 / var(--vent) 100%
+      round,
+    radial-gradient(ellipse 2px 2px at 50% calc(100% - 3px), var(--ink) 75%, transparent) 0 0 /
+      var(--vent) 100% round,
     linear-gradient(
         90deg,
         transparent calc(50% - 2px),
         var(--ink) calc(50% - 1.5px) calc(50% + 1.5px),
         transparent calc(50% + 2px)
       )
-      0 50%/9px calc(100% - 6px) round no-repeat;
+      0 50% / var(--vent) calc(100% - 6px) round no-repeat;
   filter: drop-shadow(0 1px 0 var(--lip));
   height: 26px;
   min-width: 0;
-}
-
-/* The receiver places the screen, dial and answer controls on one grid. */
-.receiver {
-  display: grid;
-  row-gap: var(--row-gap);
-  grid-template:
-    'screen screen tuner' auto 'answer recall nav' var(--key-h) / minmax(0, 1fr)
-    auto var(--side);
-}
-:is(.model, .lamps, .engraved),
-.channel-heading h2::after {
-  text-shadow: var(--deboss);
-}
-.receiver[data-action='next'] .knob-face::after {
-  content: 'OK';
-  color: #a3e9c6;
 }
 .lamps {
   margin-left: auto;
@@ -150,4 +108,25 @@
     0 0 6px #41e088,
     0 0 12px #25bb6888;
   border-color: #126537;
+}
+@media (max-width: 670px) {
+  .nameplate {
+    margin-inline: 2px;
+    --badge-gap: 9px;
+    .stripes {
+      font-size: 19px;
+    }
+    .grille {
+      margin-left: 0;
+      height: 21px;
+      flex-basis: 18%;
+      --vent: 8px;
+    }
+  }
+  .model {
+    display: none;
+  }
+  .lamps {
+    letter-spacing: 0;
+  }
 }

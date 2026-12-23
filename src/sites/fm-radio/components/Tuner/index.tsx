@@ -123,12 +123,12 @@ export function Dial(props: DialProps) {
 export function Tuner({ showLookupTip, ...dial }: DialProps & { showLookupTip: boolean }) {
   return (
     <div className="tuning">
-      <span className="engraved" aria-hidden="true">
+      <span className="engraved row" aria-hidden="true">
         TUNING
       </span>
       <Dial {...dial} />
       {showLookupTip && dial.target === null && (
-        <span className="lookup-tip" role="status">
+        <span className="lookup-tip row" role="status">
           <Icon name="wave" size={16} />
           点波形查字
         </span>

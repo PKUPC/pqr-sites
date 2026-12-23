@@ -22,9 +22,9 @@ export function RadioLink({ busy, result, used, total }: LinkProps) {
   return (
     <div role="status" aria-atomic="true">
       {status && (
-        <div className={busy ? 'reply transmitting' : 'reply'} key={status}>
+        <div className={busy ? 'reply row transmitting' : 'reply row'} key={status}>
           {busy && <Icon name="wave" />}
-          <span className="verdict">
+          <span className="verdict row">
             {result && result !== 'empty' && <Icon name={correct ? 'check' : 'close'} />}
             {replies[status]}
           </span>

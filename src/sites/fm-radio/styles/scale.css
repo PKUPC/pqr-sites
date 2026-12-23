@@ -1,65 +1,36 @@
-.signal,
-.tuning-scale,
-.scale-track {
+:is(.signal, .tuning-scale, .scale-track) {
   display: grid;
   align-items: center;
   min-height: 0;
-  height: 100%;
+}
+:is(.tuning-scale, .scale-track, .graduations) {
+  align-self: stretch;
+  position: relative;
 }
 /* Labels, peaks, needle and graduations share a horizontal origin. */
+.signal {
+  grid-template: var(--status-height) var(--band-height) var(--trace-height) / minmax(0, 1fr);
+}
 .tuning-scale {
-  position: relative;
   grid-area: 1 / 1 / -1 / -1;
   cursor: ew-resize;
   user-select: none;
   touch-action: pan-y;
   margin-inline: 9px;
-  grid-template-rows: var(--rows);
+  grid-template-rows: subgrid;
 }
 .tuning-scale:has(input:disabled) {
   cursor: wait;
 }
-.tuning-note {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  line-height: 18px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--note-text-size, 13px);
-  grid-area: 1 / 1;
-  color: var(--face-quiet);
-  padding-bottom: 4px;
-  letter-spacing: 0.035em;
-}
-.tuning-note b {
-  color: var(--beam);
-  font: bold 14px var(--mono);
-}
-.signal:has(.reply) .tuning-note {
-  visibility: hidden;
-}
-.signal:has(.reply) .tuning-scale:focus-within .tuning-note:not(:empty) {
-  visibility: visible;
-}
-.signal:has(.tuning-scale:focus-within .tuning-note:not(:empty)) [role='status'] {
-  visibility: hidden;
-}
 .scale-track {
-  position: relative;
   grid-area: 3 / 1;
   grid-template-rows: minmax(0, 1fr) var(--ticks);
 }
 .scale-track .wave {
-  stroke: currentColor;
-  fill: none;
   grid-area: 1/1;
-  height: 100%;
-  stroke-linecap: round;
   color: var(--face-accent);
   background: linear-gradient(var(--face-cut), var(--face-cut)) 50% / 100% 1px no-repeat;
   stroke-width: 0.5;
-  width: 100%;
   path[data-current] {
     stroke: var(--face-text);
   }
@@ -80,11 +51,14 @@
     opacity: 0.52;
   }
 }
-.memory-pin {
+:where(.memory-pin, .needle, .graduations > span, .graduations b) {
   position: absolute;
+}
+.memory-pin {
   top: -2px;
   bottom: 18px;
   border-left: 1px dashed var(--memory);
+  animation: light-up 165ms ease-out;
 }
 .memory-pin::before,
 .memory-label::before {
@@ -93,25 +67,14 @@
 }
 .memory-pin::before {
   position: absolute;
-  top: 0;
-  left: -4px;
   width: 7px;
   height: 7px;
   background: var(--memory);
   box-shadow: 0 0 6px var(--memory);
+  inset: 0 auto auto -4px;
 }
-.tuning-scale input {
-  inset: 0;
+:is(.tuning-scale input, .band-labels) {
   pointer-events: none;
-}
-.signal {
-  --rows: var(--status-height) var(--band-height) minmax(0, 1fr);
-  grid-template: var(--rows) / minmax(0, 1fr);
-}
-.signal [role='status'] {
-  grid-area: 1 / 1;
-  pointer-events: none;
-  padding-bottom: 4px;
 }
 .memory-label {
   color: var(--memory);
@@ -129,7 +92,6 @@
   height: calc(100% - var(--needle-gap));
   width: 2px;
   top: -1px;
-  position: absolute;
   transform: translateX(-50%);
   background: currentColor;
   color: var(--face-key);
@@ -139,8 +101,7 @@
   position: absolute;
   border-top: 5px solid;
   border-inline: 4px solid transparent;
-  top: -1px;
-  left: -3px;
+  inset: -1px auto auto -3px;
 }
 .tuning-scale[data-seeking] .needle:not(.target) {
   opacity: 0.5;
@@ -150,18 +111,16 @@
 }
 .graduations {
   grid-area: 2/1;
-  position: relative;
-  height: 100%;
   color: var(--face-quiet);
   border-top: 1px solid var(--face-cut);
 }
-.graduations > span {
-  position: absolute;
-  top: 0;
-  width: 1px;
-  background: currentColor;
+:where(.graduations > span, .band-labels > div) {
   display: flex;
   justify-content: center;
+}
+.graduations > span {
+  width: 1px;
+  background: currentColor;
   height: 4px;
   opacity: 0.45;
 }
@@ -169,7 +128,7 @@
   height: 6px;
   opacity: 0.95;
 }
-.graduations [data-past] {
+:is(.graduations [data-past], .band-labels [data-active]) {
   color: var(--face-accent);
 }
 .graduations [data-cursor] {
@@ -181,7 +140,6 @@
 .graduations b {
   font: 450 var(--tick-size, 12px)/1 var(--digits);
   letter-spacing: 0.045em;
-  position: absolute;
   top: var(--tick-top);
 }
 .graduations [data-cursor] b {
@@ -203,32 +161,29 @@
   outline: 2px solid var(--face-accent);
   pointer-events: none;
 }
-.band-labels {
+:is(.band-labels, .frequency-lookup) {
   grid-area: 2 / 1;
-  align-self: end;
   display: flex;
-  pointer-events: none;
+}
+.band-labels {
+  align-self: end;
   color: var(--face-quiet);
   font: 500 clamp(12px, 2.1cqi, 14px)/1 var(--digits);
   font-variant-numeric: tabular-nums;
   padding-bottom: 5px;
 }
 .band-labels > div {
-  display: flex;
-  justify-content: center;
   min-width: 0;
   flex-basis: 0;
 }
 .band-labels span {
   white-space: nowrap;
+  transition: color 120ms;
 }
 .band-labels i {
   font: 400 0.9em/1 var(--figures);
   margin-inline: 0.1em;
   opacity: 0.82;
-}
-.band-labels [data-active] {
-  color: var(--face-accent);
 }
 .band-labels[data-selected] [data-active] {
   color: var(--face-success);
@@ -236,21 +191,54 @@
 
 /* Tune in once per station. The needle, dividers and hit areas never move
    with the envelope of the signal. */
-@media (prefers-reduced-motion: no-preference) {
-  .scale-track .wave path:not(.divider) {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: receive-peak 270ms ease-out backwards;
-    transition:
-      stroke 130ms ease-out,
-      opacity 130ms ease-out;
+.scale-track .wave path:not(.divider) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: receive-peak 270ms ease-out backwards;
+  transition:
+    stroke 130ms ease-out,
+    opacity 130ms ease-out;
+}
+
+/* In the letter, each band becomes a lookup target in place of the slider. */
+.tuning-scale:has(.frequency-lookup) {
+  cursor: auto;
+  touch-action: manipulation;
+}
+.frequency-lookup {
+  align-self: stretch;
+}
+.band-pick {
+  flex-basis: 0;
+  min-width: min(32px, 14%);
+  border-radius: 5px;
+}
+.band-pick::before {
+  position: absolute;
+  content: '';
+  left: var(--from);
+  width: var(--span);
+  top: calc(-1 * var(--band-height));
+  bottom: var(--ticks);
+  cursor: pointer;
+}
+.frequency-lookup .band-pick:focus-visible {
+  outline: none;
+  &::before {
+    outline: 2px solid var(--face-accent);
+    outline-offset: 1px;
+    border-radius: 3px;
   }
-  .band-labels span {
-    transition: color 120ms;
-  }
-  .memory-pin {
-    animation: light-up 165ms ease-out;
-  }
+}
+.scale-track .wave g[data-match] path:not(.divider) {
+  stroke: var(--face-success);
+  opacity: 1;
+}
+.scale-track[data-lookup] :is(.needle, .memory-pin, .graduations) {
+  pointer-events: none;
+}
+.scale-track[data-lookup] .wave:has([data-match]) g:not([data-match]) path:not(.divider) {
+  opacity: 0.38;
 }
 
 @keyframes receive-peak {
@@ -261,29 +249,5 @@
   42% {
     scale: 1 1.08;
     opacity: 1;
-  }
-}
-
-@container (max-width: 530px) {
-  .graduations [data-close='narrow']:not([data-cursor]) b {
-    display: none;
-  }
-  .signal {
-    --note-text-size: 12px;
-  }
-}
-
-@container (max-width: 484px) {
-  .signal .scale-track .wave {
-    stroke-width: 0.73;
-  }
-  .signal .tuning-note {
-    letter-spacing: 0.02em;
-  }
-}
-
-@container (max-width: 300px) {
-  .band-labels {
-    font-size: 11px;
   }
 }

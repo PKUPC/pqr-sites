@@ -103,7 +103,7 @@ function ScoreBand({ bank, cursor, select, compare }: ScoreProps) {
         }
       >
         <span className="score-bank">{name}</span>
-        <span className="score-reading">
+        <span className="score-reading row">
           <SolvedCount solved={solved} total={n} />
         </span>
         <span className="score-lights" aria-hidden="true">

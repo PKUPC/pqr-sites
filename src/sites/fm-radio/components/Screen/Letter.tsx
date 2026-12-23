@@ -75,7 +75,7 @@ export function Letter({ puzzle, printing, matches }: LetterProps) {
       data-printing={printing || undefined}
     >
       <div className="letter-field letter-question">
-        <span className="field-label">原题</span>
+        <span className="field-label row">原题</span>
         <div id="original-question" className={printing ? 'original printing' : 'original'}>
           {board ? (
             <>
@@ -101,7 +101,7 @@ export function Letter({ puzzle, printing, matches }: LetterProps) {
         </div>
       </div>
       <div className="letter-field station-note">
-        <span className="field-label">
+        <span className="field-label row">
           <span className="sr-only">电台</span>解读
         </span>
         <p>
