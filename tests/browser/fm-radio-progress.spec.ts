@@ -1,0 +1,444 @@
+import { expect, test, type Locator } from '@playwright/test';
+import { completionSeenKey, progressKey } from '../../src/lib/progress';
+import puzzles from '../../src/sites/fm-radio/puzzles.json' with { type: 'json' };
+import {
+  skipRules,
+  radioUrl,
+  submit,
+  stored,
+  radioEntries,
+  progress,
+  expectSolved,
+  stationUrl,
+  dialReading,
+  answerInput,
+  namedButton,
+  seed,
+  rulesSeen,
+  byId,
+  openWithClock,
+  checkTransmission,
+} from './radio-helpers';
+
+test.beforeEach(skipRules);
+
+const key = progressKey('fm-radio');
+const seen = completionSeenKey('fm-radio');
+const mainSeen = completionSeenKey('fm-radio:main');
+
+function savedGame(entries: { id: number }[], opened: Record<number, number> = {}) {
+  const solved = entries.map((p) => p.id);
+  return {
+    [key]: JSON.stringify({ version: 1, solved }),
+    ...Object.fromEntries(
+      solved.map((id) => ['pqr:fm-radio:reception:v1:' + id, String(opened[id] ?? 0)]),
+    ),
+  };
+}
+async function expectCompletionMeters(dialog: Locator, dlcSolved: number) {
+  const main = dialog.getByRole('progressbar', { name: '正篇' });
+  const dlc = dialog.getByRole('progressbar', { name: 'DLC' });
+  await expect(main).toHaveAttribute('aria-valuenow', '18');
+  await expect(main.locator('.score-reading')).toHaveText('18题');
+  await expect(main.locator('[data-lit]')).toHaveCount(18);
+  await expect(dlc).toHaveAttribute('aria-valuemax', '11');
+  await expect(dlc).toHaveAttribute('aria-valuenow', String(dlcSolved));
+  await expect(dlc.locator('.score-lights i')).toHaveCount(11);
+  await expect(dlc.locator('[data-lit]')).toHaveCount(dlcSolved);
+  await expect(dlc.locator('.score-reading')).toHaveText(
+    dlcSolved === 11 ? '11题' : `${dlcSolved} / 11`,
+  );
+  await expect(dialog.locator('.score-reading svg')).toHaveCount(dlcSolved === 11 ? 2 : 1);
+}
+
+test('preset totals distinguish a finished bank from a partial one without opening the dialog', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl + '?layout=bottom&preview=presets&stage=main#ch-24');
+  const banks = page.locator('.preset-deck .bank-meter');
+  const dialog = page.getByRole('dialog');
+  await expect(banks.locator('.bank-count')).toHaveText(['18题', '0 / 11']);
+  await expect(banks.first().locator('.bank-count svg')).toBeVisible();
+  await expect(banks.last().locator('.bank-count svg')).toHaveCount(0);
+  await expect(dialog).not.toBeVisible();
+  await submit(answerInput(page, 24), [byId(24).answers].flat()[0]);
+  await expect(banks.last().locator('progress')).toHaveJSProperty('value', 1);
+  await expect(banks.last().locator('.bank-count')).toHaveText('1 / 11');
+
+  await page.goto(radioUrl + '?layout=bottom&preview=presets#ch-24');
+  await expect(banks.locator('.bank-count')).toHaveText(['18题', '11题']);
+  await expect(dialog).not.toBeVisible();
+  const replay = banks.last().getByRole('button');
+  await replay.click();
+  await expectCompletionMeters(dialog, 11);
+  await page.keyboard.press('Escape');
+  await expect(replay).toBeFocused();
+  expect(await radioEntries(page)).toEqual([]);
+});
+
+test('restore a draft at its own notch and save a correct transmission before the reply', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(stationUrl(17));
+  const input = answerInput(page, 17);
+  const scale = page.getByRole('slider', { name: '调谐刻度' });
+  await scale.fill('12');
+  await scale.fill('7');
+  await input.fill('暂存的猜想');
+  await page.reload();
+  await expect(input).toHaveValue('暂存的猜想');
+  await expect(scale).toHaveValue('7');
+  await expect(page.locator('.memory-label')).toHaveText('最远 12 格');
+  await input.fill('回文');
+  const saved = await input.evaluate((el, key) => {
+    (el as HTMLInputElement).form!.requestSubmit();
+    return JSON.parse(localStorage.getItem(key)!).answers[17];
+  }, key);
+  expect(saved).toBe('回文');
+  await page.reload();
+  await expect(input).toHaveValue('回文');
+  await expect(page.locator('.reception')).toContainText('提前 10 格猜中');
+  await page.locator('.recall').click();
+  await expect(scale).toHaveValue('7');
+  expect(await dialReading(page, 17)).toBe('12');
+});
+
+test('both banks start at 01 and save progress independently', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(stationUrl(7));
+  const main = progress(page, '正篇');
+  const dlc = progress(page, 'DLC');
+  await expect(page.locator('#channel')).toHaveText('正篇 18');
+  await namedButton(page, '下一台').click();
+  await expect(page).toHaveURL(stationUrl(24));
+  await expect(page.locator('#channel')).toHaveText('DLC 01');
+  await page.locator('.knob').click();
+  await expect(page.locator('.graduations [data-cursor]')).toHaveText('01');
+  const input = page.getByRole('textbox', { name: 'DLC第 1 题答案' });
+  await submit(input, [byId(24).answers].flat()[0]);
+  await expect(dlc).toHaveJSProperty('value', 1);
+  await expect(main).toHaveJSProperty('value', 0);
+  await namedButton(page, 'DLC第 11 题').click();
+  await namedButton(page, '下一台').click();
+  await expect(page.locator('#channel')).toHaveText('正篇 01');
+  await expect(page.locator('.response input')).toHaveValue('');
+  await submit(answerInput(page, 2), '爷爷');
+  await page.reload();
+  await expect(main).toHaveJSProperty('value', 1);
+  await expect(dlc).toHaveJSProperty('value', 1);
+  await page.locator('#author-filter').selectOption('小绿草');
+  await expect(namedButton(page, 'DLC第 01 题，已解')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#channel')).toHaveText('DLC 01');
+  await expect(main).toHaveJSProperty('max', 18);
+  await expect(dlc).toHaveJSProperty('max', 11);
+});
+
+test('a saved channel keeps its answer after reordering and retired channels do not count', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate((storageKey) => {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        version: 1,
+        solved: [1, 19, 20, 23],
+        answers: { 1: '镜音连', 19: '西游记', 20: '图片', 23: '海底捞' },
+      }),
+    );
+  }, key);
+  await page.goto(stationUrl(20));
+  await expect(page.locator('#channel')).toHaveText('正篇 01');
+  await expect(answerInput(page, 2)).toHaveValue('');
+  await expectSolved(page, '正篇', 2);
+  await expect(progress(page, '正篇')).toHaveJSProperty('max', 18);
+  await expectSolved(page, 'DLC', 1);
+  await expect(progress(page, 'DLC')).toHaveJSProperty('max', 11);
+  await namedButton(page, '正篇第 02 题，已解').click();
+  await expect(page).toHaveURL(stationUrl(19));
+  await expect(answerInput(page, 19)).toHaveValue('西游记');
+  await expect(page.locator('.reception')).toHaveCount(0);
+  await page.goto(stationUrl(1));
+  await expect(page.locator('#channel')).toHaveText('正篇 09');
+  await expect(answerInput(page, 1)).toHaveValue('镜音连');
+  await namedButton(page, 'DLC第 03 题，已解').click();
+  await expect(page.locator('.original')).toContainText('常常会在哪家店里听到？');
+  await page.locator('.recall').click();
+  await expect(page.locator('.ratio .sr-only')).toHaveText(['2 × 8', '1 × 12']);
+});
+
+test('all 29 stations accept their answers and each completion opens once', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl);
+  const dialog = page.getByRole('dialog');
+  const lastMain = puzzles.filter((puzzle) => !puzzle.dlc).at(-1);
+  for (const puzzle of puzzles) {
+    const input = page.locator('#answer-' + puzzle.id);
+    await expect(page.locator('.difficulty')).toHaveText('难度 ' + puzzle.difficulty);
+    await submit(input, [puzzle.answers].flat()[0]);
+    await expect(page.locator('.original')).toHaveText(puzzle.question);
+    await expect(page.locator('.station-note p')).toHaveText(puzzle.explanation);
+    await expect(page.locator('.readout .author')).toHaveText(puzzle.author);
+    const reference = page.locator('.reference strong');
+    await expect(reference).toHaveText([puzzle.answers].flat().join(' / '));
+    if (puzzle.id === 14) {
+      await expect(page.locator('.power-digits > span')).toHaveText([
+        '1',
+        ...Array.from({ length: 10 }, () => '0'.repeat(10)),
+      ]);
+    }
+    if (puzzle.id === 27) {
+      await expect(page.locator('.number-grid')).toHaveText(
+        puzzle.question.split('\n').slice(0, 9).join('\n'),
+      );
+    }
+    await expect(page.locator('.reception')).toContainText('仅凭频谱猜中');
+    if (puzzle === lastMain) {
+      await expect(dialog).toHaveAccessibleName('恭喜完成！');
+      await expect(dialog).toContainText('欢迎继续挑战 DLC。');
+      await expectCompletionMeters(dialog, 0);
+      await expect(dialog.locator('.opening-rate strong')).toHaveText('0%');
+      await expect(dialog.locator('.opening-count b')).toHaveText('0 / 336');
+      await expect(dialog.locator('.completion-art')).not.toHaveAttribute('data-playing');
+      await page.keyboard.press('Escape');
+      await expect(input).toBeFocused();
+      expect(await stored(page, mainSeen)).toBe('1');
+      expect(await stored(page, seen)).toBeNull();
+      await page.reload();
+      const meter = namedButton(page, '从正篇进度查看通关界面');
+      await expect(meter).toBeVisible();
+      await expect(dialog).not.toBeVisible();
+      await meter.click();
+      await dialog.getByRole('button', { name: '继续浏览' }).click();
+      await expect(meter).toBeFocused();
+    }
+    if (puzzle !== puzzles.at(-1)) await namedButton(page, '下一台').click();
+  }
+  await expect(dialog).toContainText('全部 29 道题');
+  await expect(dialog.locator('.completion-kicker')).toHaveText('P&KU 群聊集萃 · 第 6 期');
+  await expectCompletionMeters(dialog, 11);
+  await expect(dialog.locator('.opening-count b')).toHaveText('0 / 558');
+  await expect(dialog.locator('.completion-art')).toHaveAttribute('data-playing', 'true');
+  await expect(dialog).not.toContainText('继续挑战');
+  await page.keyboard.press('Escape');
+  await expect(answerInput(page, 22)).toBeFocused();
+  await page.reload();
+  await expectSolved(page, '正篇', 18);
+  await expectSolved(page, 'DLC', 11);
+  await expect(dialog).not.toBeVisible();
+  const replay = namedButton(page, '回看通关');
+  await replay.click();
+  await namedButton(page, '继续浏览').click();
+  await expect(replay).toBeFocused();
+});
+
+test('the opening rate keeps the furthest actual step across rewinds, replays and reloads', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await seed(
+    page,
+    savedGame(
+      puzzles.filter((p) => p.id !== 7),
+      { 2: 9, 24: 12 },
+    ),
+  );
+  await page.goto(stationUrl(7));
+  const scale = page.getByRole('slider', { name: '调谐刻度' });
+  await scale.fill('33');
+  await scale.fill('5');
+  await submit(answerInput(page, 7), '顶针');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.opening-rate strong')).toHaveText('9.7%');
+  await expect(dialog.locator('.opening-count b')).toHaveText('54 / 558');
+  await expect(dialog.locator('.bank-rate')).toHaveText(['12.5%', '5.4%']);
+  await expect(dialog.locator('.opening-detail')).toContainText('26 题仅凭频谱猜中');
+  const track = dialog.getByRole('slider', { name: '正篇逐题开格率' });
+  await track.press('End');
+  await expect(dialog.locator('.opening-detail')).toHaveText('正篇 18 · 33 / 41 格 · 80.5%');
+  await track.press('Home');
+  await expect(track).toHaveAttribute('aria-valuetext', '正篇 01 · 9 / 9 格 · 100%');
+  await track.press('ArrowRight');
+  await expect(dialog.locator('.opening-detail')).toHaveText('正篇 02 · 0 / 14 格 · 仅凭频谱猜中');
+  await expect(dialog.locator('.opening-count b')).toHaveText('54 / 558');
+  await page.keyboard.press('Escape');
+  await page.locator('.knob').press('End');
+  await page.reload();
+  await namedButton(page, '回看通关').click();
+  await expect(dialog.locator('.opening-count b')).toHaveText('54 / 558');
+});
+
+test('finishing the main and DLC banks together waits for the full solution and signs off once', async ({
+  page,
+}) => {
+  const solved = puzzles.filter((p) => p.id !== 7).map((p) => p.id);
+  await seed(page, { [key]: JSON.stringify({ version: 1, solved }) });
+  const input = await openWithClock(page, 7);
+  await submit(input, '顶针');
+  await checkTransmission(page);
+  await page.clock.fastForward(430);
+  await expect(page.locator('.letter[data-printing]')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).not.toBeVisible();
+  await page.clock.fastForward(850);
+  await expect(page.locator('.station-note')).toBeVisible();
+  await expect(dialog).not.toBeVisible();
+  await page.clock.fastForward(600);
+  await expect(dialog).toContainText('全部 29 道题');
+  await expect(dialog.locator('.completion-art')).toHaveAttribute('data-playing', 'true');
+  await expect(dialog.locator('.opening-rate')).toContainText('缺少 28 题记录');
+  await expect(dialog.locator('.score-lights [data-zero]')).toHaveCount(1);
+  await dialog.getByRole('slider', { name: '正篇逐题开格率' }).press('Home');
+  await expect(dialog.locator('.opening-detail')).toHaveText('正篇 01 · 缺少记录');
+  await page.clock.resume();
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+  await expect(input).toBeFocused();
+  expect(await stored(page, seen)).toBe('1');
+  expect(await stored(page, mainSeen)).toBeNull();
+  await page.reload();
+  await expect(namedButton(page, '回看通关')).toBeVisible();
+  await expect(dialog).not.toBeVisible();
+});
+
+test('narrow main preview can be replayed without changing existing progress or reveal records', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const initial = {
+    [key]: JSON.stringify({ version: 1, solved: [2], answers: { 2: '爷爷' } }),
+    [seen]: '1',
+    [mainSeen]: '1',
+    'pqr:fm-radio:reception:v1:2': '3',
+  };
+  await seed(page, initial);
+  await page.goto(radioUrl + '?preview=completion&stage=main#ch-7');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('全部正篇');
+  const opening = dialog.locator('.opening-rate');
+  await expect(opening).toContainText('正篇开格率');
+  await expect(dialog.locator('.bank-rate')).toHaveCount(0);
+  await expect(dialog.getByRole('slider', { name: 'DLC逐题开格率' })).toHaveCount(0);
+  const initialRate = await opening.innerText();
+  await expect(dialog.locator('.completion-close')).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole('button', { name: '继续浏览' }).click();
+  await namedButton(page, '下一台').click();
+  await page.locator('.knob').click();
+  await submit(answerInput(page, 24), '魂斗罗');
+  await expect(page.locator('.original')).toBeVisible();
+  await namedButton(page, '回看通关').click();
+  await expectCompletionMeters(dialog, 1);
+  await dialog.getByRole('slider', { name: 'DLC逐题开格率' }).press('Home');
+  await expect(dialog.locator('.opening-detail')).toHaveText('DLC 01 · 1 / 15 格 · 6.7%');
+  await dialog.getByRole('slider', { name: 'DLC逐题开格率' }).press('ArrowRight');
+  await expect(dialog.locator('.opening-detail')).toHaveText('DLC 02 · 尚未解出');
+  expect(await opening.innerText()).toBe(initialRate);
+  expect(
+    await page.evaluate(() =>
+      Object.fromEntries(
+        Object.entries(localStorage).filter(([key]) => key.startsWith('pqr:fm-radio:')),
+      ),
+    ),
+  ).toEqual(initial);
+});
+
+test('completion preview leaves real progress untouched, storage failure allows play', async ({
+  page,
+}) => {
+  await page.goto(radioUrl + '?preview=completion');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await stored(page, key)).toBeNull();
+  expect(await stored(page, seen)).toBeNull();
+  await page.evaluate((key) => localStorage.setItem(key, '1'), rulesSeen);
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('Storage disabled');
+    };
+  });
+  await page.goto(radioUrl);
+  await submit(answerInput(page, 2), '爷爷');
+  await expect(page.locator('.warning')).toContainText('无法保存进度');
+  await expectSolved(page, '正篇', 1);
+});
+
+test('another tab cannot change a first solve or announce the same milestone twice', async ({
+  page,
+  context,
+}) => {
+  await seed(page, {
+    ...savedGame(puzzles.filter((p) => !p.dlc && p.id !== 17)),
+    [rulesSeen]: '1',
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(stationUrl(17));
+  const other = await context.newPage();
+  await other.emulateMedia({ reducedMotion: 'reduce' });
+  await other.goto(stationUrl(17));
+  const otherInput = other.locator('#answer-17');
+  await otherInput.fill('另一个草稿');
+  const preview = await context.newPage();
+  await preview.goto(radioUrl + '?preview=screen#ch-17');
+  await page.locator('.tuning-scale input').fill('7');
+  await submit(answerInput(page, 17), '回文');
+  await expectSolved(other, '正篇', 18);
+  await expect(otherInput).toHaveValue('另一个草稿');
+  await expect(other.locator('.step-count')).toHaveText('0/22');
+  await expectSolved(preview, '正篇', 0);
+  await other.locator('.tuning-scale input').fill('18');
+  await expect(other.locator('.memory-label')).toHaveText('首次答对 7 格');
+  await expect(page.getByRole('dialog').locator('.opening-count b')).toHaveText('7 / 336');
+  await expect(other.getByRole('button', { name: '回看通关' })).toBeVisible();
+  await expect(other.getByRole('dialog')).toHaveCount(0);
+  await other.getByRole('button', { name: '回看通关' }).click();
+  await expect(other.locator('.opening-count b')).toHaveText('7 / 336');
+  await page.reload();
+  await expect(page.locator('.reception strong')).toHaveText('提前 15 格猜中');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('an unsolved draft is a lower bound when its reading is missing or invalid', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await seed(page, {
+    'pqr:fm-radio:resume:v1:17': JSON.stringify({ level: 12, draft: '回文' }),
+    'pqr:fm-radio:reception:v1:17': '999',
+    'pqr:fm-radio:resume:v1:2': JSON.stringify({ level: 5, draft: '爷爷' }),
+  });
+  for (const [id, remaining] of [
+    [17, 10],
+    [2, 4],
+  ]) {
+    await page.goto(stationUrl(id));
+    await page.locator('.knob').press('Home');
+    await page.locator('.send').click();
+    await expect(page.locator('.reception strong')).toHaveText('提前 ' + remaining + ' 格猜中');
+    await page.reload();
+    await expect(page.locator('.reception strong')).toHaveText('提前 ' + remaining + ' 格猜中');
+  }
+});
+
+test('blocked draft writes warn immediately and preserve tuning and text in the tab', async ({
+  page,
+}) => {
+  await page.goto(stationUrl(17));
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k.startsWith('pqr:fm-radio:resume:') || k.startsWith('pqr:fm-radio:reception:'))
+        throw new Error('blocked');
+      write.call(this, k, v);
+    };
+  });
+  await answerInput(page, 17).fill('草稿');
+  await expect(page.locator('.warning')).toContainText('未保存');
+  await expect(page.locator('footer')).not.toContainText('进度自动保存');
+  await page.locator('.tuning-scale input').fill('8');
+  await page.locator('.skip button').last().click();
+  await page.locator('.skip button').first().click();
+  await expect(answerInput(page, 17)).toHaveValue('草稿');
+  await expect(page.locator('.step-count')).toHaveText('8/22');
+});

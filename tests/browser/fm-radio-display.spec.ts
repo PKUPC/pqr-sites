@@ -149,12 +149,10 @@ test('preview links use the normal dial and reply controls without saving progre
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(radioUrl + '?layout=bottom&preview=screen&display=mixed#ch-17');
+  await page.goto(radioUrl + '?layout=bottom&preview=screen#ch-17');
   const screen = page.locator('#broadcast');
   const input = answerInput(page, 17);
   await input.fill('我的猜想');
-  await expect(page.getByRole('group', { name: '屏幕样式' })).toHaveCount(0);
-  await expect(page.getByRole('group', { name: '预览画面' })).toHaveCount(0);
   await expect(page).toHaveURL(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-17');
   const before = await screen.boundingBox();
   const wave = () =>
@@ -249,4 +247,95 @@ test('the opening grid reveals one group at a time and the letter stays readable
   await page.reload();
   await expect(page.locator('.original')).toBeVisible();
   await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
+});
+
+test('station links keep the layout and tuning position when reading and returning', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1366, height: 800 });
+  const url = radioUrl + '?layout=bottom#ch-17';
+  await page.goto(url);
+  await closeRules(page);
+  await expect(namedButton(page, '选台键放底部')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#channel')).toHaveText('正篇 08');
+  const knob = page.locator('.knob');
+  const input = answerInput(page, 17);
+  const before = await knob.boundingBox();
+  await knob.click();
+  await knob.press('ArrowRight');
+  await input.fill('回文');
+  await expect(page.locator('.knob-face')).toHaveAttribute('data-level', '02');
+  await expect(input).toHaveValue('回文');
+  await expect(page.locator('.step-count')).toHaveText('2/22');
+  expect(await knob.boundingBox()).toEqual(before);
+  await input.press('Enter');
+  await page.locator('.band-pick').last().click();
+  await expect(page.locator('.glyph[data-match]')).toHaveCount(10);
+  await expect(page.locator('.reception')).toContainText('提前 20 格猜中');
+  await namedButton(page, '返回频谱').click();
+  await expect(page).toHaveURL(url);
+  await expect(page.locator('.step-count')).toHaveText('2/22');
+});
+
+test('wrapped text stays on the same character grid without source spaces', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl + '?preview=screen#ch-7');
+  const knob = page.locator('.knob');
+  for (const width of [390, 426, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await knob.press('Home');
+    const empty = await bounds(page, '.run');
+    await knob.press('End');
+    const rows = page.locator('.runs');
+    expect(await rows.allTextContents()).toEqual([
+      '愁愁愁',
+      '沉沉辞辞伴伴水水更更是是默默修修火火',
+      '出门看皆惊忙夏虫也为我今晚的康桥抽刀断流举杯销用了同种这个什么',
+    ]);
+    const filled = await bounds(page, '.run');
+    expect(filled).toEqual(empty);
+    const left = filled[0].x;
+    for (const [i, slot] of filled.entries()) {
+      const prev = filled[i - 1];
+      const expected = prev && prev.y === slot.y ? prev.right : left;
+      expect(Math.abs(slot.x - expected)).toBeLessThan(0.5);
+    }
+  }
+});
+
+test('narrow glass keeps all seven frequency bands readable', async ({ page }) => {
+  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-26');
+  await expect(page).toHaveURL(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-26');
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.locator('.knob').press('Home');
+    await expect(page.locator('.ratio')).toHaveCount(7);
+    await page.locator('.knob').press('End');
+    await expect(page.locator('.band')).toHaveCount(7);
+    await expect(page.locator('.band').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.band').last()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('the next cell reveals one group and the tuner can rewind without losing the high mark', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(stationUrl(14));
+  await closeRules(page);
+  const group = page.locator('.band[data-long-run] .runs');
+  const next = page.getByRole('button', { name: /点亮下一组/ });
+  await expect(group).toHaveText('');
+  await expect(next).toHaveCount(1);
+  await next.click();
+  await expect(group).toHaveText('0'.repeat(100));
+  await expect(group.locator('.run > span')).toHaveCount(10);
+  await next.press('Enter');
+  await expect(next).toBeFocused();
+  await expect(page.locator('.step-count')).toHaveText('2/8');
+  await page.locator('.knob').press('Home');
+  await expect(group).toHaveText('');
+  await expect(page.locator('.memory-label')).toHaveText('最远 2 格');
 });
