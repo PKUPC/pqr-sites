@@ -39,6 +39,27 @@ it('moves between printed ticks on short questions and re-anchors after crossing
   expect(turn(rim(200))?.angle).toBeCloseTo(20);
 });
 
+it('keeps a turn on the metal or scale after the first movement drifts in or out', () => {
+  for (const radius of [52, 80, 130]) {
+    for (const direction of [-1, 1]) {
+      const turn = beginDialMotion({ clientX: 100 + radius, clientY: 100 }, dial, 12, 25);
+      const r = radius + direction * 15;
+      expect(turn({ clientX: 100 + r, clientY: 100 })?.step).toBe(12);
+      expect(turn({ clientX: 100, clientY: 100 + direction * r })?.step).toBe(12 + direction * 9);
+    }
+  }
+});
+
+it('distinguishes a tap, a swipe on the readout and a straight swipe across the axle', () => {
+  const turn = beginDialMotion(rim(180), dial, 5, 25);
+  expect(turn({ clientX: 23, clientY: 101 })).toBeNull();
+  expect(turn({ clientX: 60, clientY: 100 })?.step).toBe(5);
+  expect(turn(center)?.step).toBe(5);
+  expect(turn(rim(0))?.step).toBe(6);
+  const slide = beginDialMotion({ clientX: 100, clientY: 55 }, dial, 5, 25);
+  expect(slide({ clientX: 50, clientY: 55 })?.step).toBe(4);
+});
+
 it('aggregates first-solve steps across the completed banks without counting missing records as zero', () => {
   const readings = Object.fromEntries(puzzles.map((p) => [p.id, 0]));
   readings[2] = 9;

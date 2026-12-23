@@ -19,7 +19,12 @@ export function beginDialMotion(
   const radius = box.width / 2;
   const x0 = point.clientX - cx;
   const y0 = point.clientY - cy;
+  // The black readout occupies the inner half of the knob's radius.
   const startRadius = Math.hypot(x0, y0);
+  const onHub = startRadius < radius * 0.5;
+  const axle = radius * 0.33;
+  const diameterBand = radius * 0.2;
+  let across = Math.abs(y0) <= diameterBand;
   const pitch = dialArc / total;
   let previous: number | null = Math.atan2(y0, x0);
   let angle = pitch * level;
@@ -34,20 +39,16 @@ export function beginDialMotion(
     const dy = y - y0;
     const distance = Math.hypot(x, y);
     if (!mode) {
-      const travel = Math.hypot(dx, dy);
-      if (travel < 1.5) return null;
-      // Pick up even a small rotation on the metal or printed rim. Keep a
-      // larger tap tolerance for the centre and for straight swipes across it.
-      const tangent = Math.abs(x0 * dy - y0 * dx);
-      const radial = Math.abs(x0 * dx + y0 * dy);
-      const followsRim = Math.abs(distance - startRadius) < radius * 0.15;
-      if (
-        startRadius >= radius * 0.49 &&
-        (tangent >= radial || (followsRim && tangent > radial * 0.4))
-      )
-        mode = 'rotate';
-      else if (travel < 7) return null;
-      else mode = 'slide';
+      // Allow a small wobble on a tap while keeping short arcs responsive.
+      if (Math.hypot(dx, dy) < 7 && (onHub || Math.abs(x0 * dy - y0 * dx) < 1.5 * startRadius))
+        return null;
+      mode = onHub ? 'slide' : 'rotate';
+    }
+    // A radial start on the metal is still a turn. Only a straight swipe
+    // that actually crosses the axle can take over from the rim.
+    if (mode === 'rotate' && across) {
+      across = Math.abs(y) <= diameterBand;
+      if (across && x0 * x < 0 && Math.abs(x) > axle) mode = 'slide';
     }
     if (mode === 'slide') {
       const offset =
@@ -58,7 +59,7 @@ export function beginDialMotion(
 
     // Re-anchor across the axle. Take the shortest signed increment at ±π,
     // and discard all excess rotation at a stop so reversal is immediate.
-    if (distance < radius * 0.33) {
+    if (distance < axle) {
       previous = null;
     } else {
       const bearing = Math.atan2(y, x);
