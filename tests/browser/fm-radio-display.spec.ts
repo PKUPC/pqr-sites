@@ -1,0 +1,252 @@
+import { expect, test } from '@playwright/test';
+import {
+  radioUrl,
+  closeRules,
+  submit,
+  bounds,
+  stored,
+  radioEntries,
+  stationUrl,
+  answerInput,
+  namedButton,
+} from './radio-helpers';
+
+test('opening rules show once, preserve the station and support turning the sample dial', async ({
+  page,
+}) => {
+  const seen = 'pqr:fm-radio:rules-seen:v1';
+  const dialog = page.getByRole('dialog', { name: '玩法说明' });
+  await page.goto(radioUrl + '?preview=completion&stage=main');
+  await expect(page.getByRole('dialog')).toContainText('全部正篇');
+  expect(await stored(page, seen)).toBeNull();
+  await page.goto(stationUrl(27));
+  await expect(dialog).toBeVisible();
+  const knob = dialog.getByRole('button', { name: '点旋钮/旋转调频' });
+  const box = (await knob.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2,
+    r = box.width * 0.4;
+  await page.mouse.move(x, y - r);
+  await page.mouse.down();
+  await page.mouse.move(x + r, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(dialog.locator('.knob-face')).toHaveAttribute('data-level', '02');
+  await expect(page.locator('.receiver .step-count b')).toHaveText('0');
+  await page.reload();
+  await expect(page.locator('.receiver')).toHaveAttribute('data-puzzle-id', '27');
+  await expect(dialog).toHaveCount(0);
+  const rules = namedButton(page, '玩法说明');
+  await rules.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(rules).toBeFocused();
+  await page.reload();
+  await expect(page.locator('.receiver')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('frequency labels stay centred over the same bands through tuning and lookup', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl + '?preview=screen&stage=open&layout=bottom#ch-13');
+  const scale = page.locator('.tuning-scale');
+  const labels = scale.locator('.band-labels span');
+  const active = scale.locator('.band-labels [data-active]');
+  await expect(labels).toHaveText(['3×2', '2×5', '1×14']);
+  await expect(active).toHaveText('3×2');
+  const separators = scale.locator('.wave .divider');
+  await expect(separators).toHaveCount(2);
+  await expect(separators.first()).toHaveCSS('stroke-width', '1.5px');
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const wave = (await scale.locator('.wave').boundingBox())!;
+    const centers = [1, 4.5, 14];
+    for (let i = 0; i < centers.length; i++) {
+      await expect(labels.nth(i)).toBeVisible();
+      const b = (await labels.nth(i).boundingBox())!;
+      expect(Math.abs(b.x + b.width / 2 - (wave.x + (wave.width * centers[i]) / 21))).toBeLessThan(
+        1,
+      );
+      expect(b.y + b.height).toBeLessThan(wave.y);
+    }
+  }
+  await scale.locator('input').fill('3');
+  await expect(active).toHaveText('2×5');
+  await page.goto(radioUrl + '?preview=screen&stage=letter&layout=bottom#ch-13');
+  await expect(page.locator('.original')).toBeVisible();
+  const first = (await labels.first().boundingBox())!;
+  await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
+  await expect(active).toHaveText('3×2');
+  await expect(page.locator('.original [data-match]')).toHaveCount(6);
+});
+
+test('short bands keep the current label readable on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 730 });
+  await page.goto(stationUrl(26));
+  await closeRules(page);
+  const scale = page.locator('.tuning-scale');
+  for (const [step, expected] of [
+    [1, '13×1'],
+    [2, '8×1'],
+    [3, '7×1'],
+    [4, '4×3'],
+    [7, '3×2'],
+    [9, '2×7'],
+    [16, '1×24'],
+  ] as const) {
+    await scale.locator('input').fill(String(step));
+    await expect(scale.locator('.band-labels [data-active]:visible')).toHaveText(expected);
+    const disjoint = await scale
+      .locator('.band-labels span:visible')
+      .evaluateAll((els) =>
+        els.every(
+          (el, i) =>
+            i === 0 || els[i - 1].getBoundingClientRect().right < el.getBoundingClientRect().left,
+        ),
+      );
+    expect(disjoint).toBe(true);
+  }
+});
+
+test('the full-width waveform turns into clickable frequency bands on reply', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl + '?layout=bottom#ch-19');
+  await closeRules(page);
+  const screen = page.locator('#broadcast');
+  const top = await screen.locator('.readout').boundingBox();
+  const track = await screen.locator('.scale-track').boundingBox();
+  expect(top!.y + top!.height).toBeLessThan((await screen.locator('.lines').boundingBox())!.y);
+  expect(track!.width).toBeGreaterThan((await screen.boundingBox())!.width * 0.8);
+  const traces = (selector: string) =>
+    screen.locator(selector).evaluateAll((paths) => paths.map((path) => path.getAttribute('d')));
+  const tuning = await traces('.scale-track path:not(.divider)');
+  const fixed = () =>
+    bounds(screen, '.readout, .author, .meter-level, .steps, .scale-track, .wave, .needle');
+  await page.locator('.knob').click();
+  const before = await fixed();
+  const labels = screen.locator('.graduations b:visible');
+  const ticks = await labels.allTextContents();
+  expect(ticks.length).toBeGreaterThan(1);
+  await answerInput(page, 19).fill('西游记');
+  await page.locator('.send').click();
+  await expect(page.locator('.original')).toBeVisible();
+  const keys = screen.locator('.band-pick');
+  await expect(keys).toHaveCount(2);
+  await expect(labels).toHaveText(ticks);
+  await expect(keys).toHaveText(['', '']);
+  expect(await traces('.scale-track path:not(.divider)')).toEqual(tuning);
+  expect(await fixed()).toEqual(before);
+  await page.mouse.click(track!.x + track!.width / 14, track!.y + 10);
+  await expect(screen.locator('.glyph[data-match]')).toHaveCount(8);
+  await keys.first().press('Enter');
+  await expect(screen.locator('.glyph[data-match]')).toHaveCount(0);
+  await namedButton(page, '返回频谱').click();
+  expect(await screen.locator('.scale-track').boundingBox()).toEqual(track);
+});
+
+test('preview links use the normal dial and reply controls without saving progress', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(radioUrl + '?layout=bottom&preview=screen&display=mixed#ch-17');
+  const screen = page.locator('#broadcast');
+  const input = answerInput(page, 17);
+  await input.fill('我的猜想');
+  await expect(page.getByRole('group', { name: '屏幕样式' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: '预览画面' })).toHaveCount(0);
+  await expect(page).toHaveURL(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-17');
+  const before = await screen.boundingBox();
+  const wave = () =>
+    screen.locator('.scale-track .wave').evaluate((svg) => ({
+      trace: Array.from(svg.querySelectorAll('path'), (path) => path.getAttribute('d')),
+      mask: getComputedStyle(svg).maskImage,
+    }));
+  const waveform = await wave();
+  await expect(screen.locator('.runs')).toHaveText(['', '']);
+  const positions = () => bounds(screen, '.run, .scale-track');
+  const grid = await positions();
+  const marker = (index: number) =>
+    screen
+      .locator('.run')
+      .nth(index)
+      .evaluate((el) => {
+        const line = getComputedStyle(el, '::after');
+        return {
+          height: line.height,
+          color: line.backgroundColor,
+          shadow: line.boxShadow,
+          dots: getComputedStyle(el, '::before').backgroundImage,
+        };
+      });
+  const next = await marker(0);
+  const unread = await marker(2);
+  expect(unread).toMatchObject({ height: '2px', shadow: 'none', dots: 'none' });
+  expect(next.color).not.toEqual(unread.color);
+  await screen.getByRole('button', { name: /点亮下一组/ }).press('Enter');
+  await expect(screen.locator('.step-count')).toHaveText('1/22');
+  await expect(screen.locator('button.run')).toBeFocused();
+  expect(await marker(1)).toMatchObject({ height: '4px', shadow: 'none', dots: 'none' });
+  expect(await marker(2)).toEqual(unread);
+  expect(await wave()).toEqual(waveform);
+  expect(await positions()).toEqual(grid);
+  await page.locator('.knob').press('Home');
+  expect(await marker(0)).toEqual(next);
+  expect(await marker(2)).toEqual(unread);
+  expect(await positions()).toEqual(grid);
+  await page.locator('.knob').click();
+  await expect(input).toHaveValue('我的猜想');
+  await expect(screen.locator('.step-count')).toHaveText('1/22');
+  await expect(screen.locator('.band b')).toHaveText(['自自']);
+  expect(await screen.boundingBox()).toEqual(before);
+  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=decode#ch-17');
+  await expect(screen.locator('.step-count')).toHaveText('12/22');
+  await page.locator('.knob').press('ArrowLeft');
+  await expect(screen.locator('.step-count')).toHaveText('11/22');
+  await submit(input, '回文');
+  await expect(screen.locator('.original')).toBeVisible();
+  await expect(screen.locator('.byline .author')).toHaveText('浅眠');
+  await expect(screen.locator('.step-count')).toHaveText('11/22');
+  await screen.locator('.band-pick').last().click();
+  await expect(screen.locator('.glyph[data-match]')).toHaveCount(10);
+  expect(await screen.boundingBox()).toEqual(before);
+  await page.locator('.recall').click();
+  await expect(screen.locator('.step-count')).toHaveText('11/22');
+  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-17');
+  await expect(screen.locator('.step-count')).toHaveText('0/22');
+  await page.locator('.knob').click();
+  await submit(input, '回文');
+  await expect(page.locator('.reception strong')).toHaveText('提前 21 格猜中');
+  expect(await radioEntries(page)).toEqual([]);
+});
+
+test('the opening grid reveals one group at a time and the letter stays readable on a phone', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(stationUrl(2));
+  await closeRules(page);
+  const next = page.getByRole('button', { name: /点亮下一组/ });
+  await expect(next).toHaveCount(1);
+  await expect(page.locator('.runs')).toHaveText(['', '', '']);
+  await next.click();
+  await expect(page.locator('.runs')).toHaveText(['爸爸爸爸', '', '']);
+  await expect(next).toHaveAttribute('aria-label', '点亮下一组，出现 4 次');
+  await next.click();
+  await expect(page.locator('.runs')).toHaveText(['爸爸爸爸妈妈妈妈', '', '']);
+  await expect(next).toHaveAttribute('aria-label', '点亮下一组，出现 2 次');
+  await page.locator('.knob').press('ArrowLeft');
+  await page.locator('.knob').press('ArrowLeft');
+  await expect(page.locator('.runs')).toHaveText(['', '', '']);
+  await answerInput(page, 2).fill('爷爷');
+  await page.locator('.send').click();
+  await expect(page.locator('.reference strong')).toHaveText('爷爷');
+  await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
+  await page.getByRole('button', { name: /高亮出现 4 次/ }).click();
+  await expect(page.locator('.original [data-match]')).toHaveCount(8);
+  await expect(page.locator('.band-pick').first()).toBeInViewport({ ratio: 1 });
+  await page.reload();
+  await expect(page.locator('.original')).toBeVisible();
+  await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
+});
