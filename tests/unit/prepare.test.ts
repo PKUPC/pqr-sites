@@ -70,6 +70,27 @@ it('validates fifth-edition question parts without generating a copy', () =>
     expect(() => prepare(root)).toThrow(/Missing question/);
   }, 'three-elimination'));
 
+it('prepares radio cells in author order and rejects duplicate or missing characters', () =>
+  fixture((root) => {
+    const script = 'scripts/transformer/fm-radio.mjs';
+    copyFileSync(new URL('../../' + script, import.meta.url), join(root, script));
+    const compile = (chars: string) => {
+      const spectrum = [
+        { frequency: 2, chars },
+        { frequency: 1, chars: '!' },
+      ];
+      const puzzle = { id: 1, question: '甲𠀀甲𠀀！!', symbols: '!', answers: '答', spectrum };
+      writeFileSync(join(root, 'src/sites/fm-radio/puzzles.json'), JSON.stringify([puzzle]));
+      prepare(root);
+    };
+    compile('𠀀 甲');
+    const [prepared] = JSON.parse(readFileSync(join(root, 'src/generated/fm-radio.json'), 'utf8'));
+    expect(prepared.spectrum.total).toBe(3);
+    expect(prepared.spectrum.bands[0].runs).toEqual(['𠀀𠀀', '甲甲']);
+    expect(() => compile('甲甲')).toThrow(/Invalid frequency/);
+    expect(() => compile('甲')).toThrow(/Incomplete spectrum/);
+  }, 'fm-radio'));
+
 it('generates with a same-named asynchronous transformer and cleans up after its removal', () =>
   fixture((root) => {
     const transformer = join(root, 'scripts/transformer/example.mjs');
