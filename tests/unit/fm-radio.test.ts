@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import puzzles from '../../src/sites/fm-radio/puzzles.json' with { type: 'json' };
+import sourcePuzzles from '../../src/sites/fm-radio/puzzles.json' with { type: 'json' };
 import { acceptsAnswer, normalizeAnswer } from '../../src/lib/answers';
-import { acceptedAnswers, tune } from '../../src/sites/fm-radio/types';
+import { mainIds, puzzles, stationIds } from '../../src/sites/fm-radio/data';
+import { visibleRun } from '../../src/sites/fm-radio/types';
 import { receptionReport } from '../../src/sites/fm-radio/reception';
 import { beginDialMotion } from '../../src/sites/fm-radio/components/Tuner/dialMotion';
 
@@ -65,17 +66,15 @@ it('aggregates first-solve steps across the completed banks without counting mis
   readings[2] = 9;
   readings[7] = 33;
   readings[24] = 12;
-  const sections = [
-    {
-      name: '正篇',
-      items: puzzles.filter((p) => !p.dlc).map((puzzle) => ({ puzzle, solved: true })),
-    },
-    {
-      name: 'DLC',
-      items: puzzles.filter((p) => p.dlc).map((puzzle) => ({ puzzle, solved: true })),
-    },
-  ];
-  const main = receptionReport(sections, readings, false);
+  const allSolved = new Set(stationIds);
+  const pending = receptionReport(allSolved, readings, 7);
+  expect(pending.banks[0].solved).toBe(17);
+  expect(pending.mainComplete).toBe(false);
+  expect(pending.complete).toBe(false);
+
+  const main = receptionReport(new Set(mainIds), readings);
+  expect(main.mainComplete).toBe(true);
+  expect(main.complete).toBe(false);
   expect(main.summary).toEqual({
     zero: 16,
     opened: 42,
@@ -83,8 +82,8 @@ it('aggregates first-solve steps across the completed banks without counting mis
     percent: 12.5,
     missing: 0,
   });
-  const all = receptionReport(sections, readings, true);
-  expect(all.banks.map((bank) => bank.percent)).toEqual([12.5, 5.4]);
+  const all = receptionReport(allSolved, readings);
+  expect(all.banks.map((bank) => bank.summary.percent)).toEqual([12.5, 5.4]);
   expect(all.summary).toEqual({
     zero: 26,
     opened: 54,
@@ -92,8 +91,8 @@ it('aggregates first-solve steps across the completed banks without counting mis
     percent: 9.7,
     missing: 0,
   });
-  const old = receptionReport(sections, { ...readings, 7: null, 2: 10 }, true);
-  expect(old.banks.map((bank) => bank.percent)).toEqual([null, 5.4]);
+  const old = receptionReport(allSolved, { ...readings, 7: null, 2: 10 });
+  expect(old.banks.map((bank) => bank.summary.percent)).toEqual([null, 5.4]);
   expect(old.summary).toMatchObject({
     percent: null,
     missing: 2,
@@ -122,40 +121,88 @@ it('keeps the programme order and difficulty separate from persistent channel ID
   expect(byId(29).author).toBe('Xqbk');
 });
 
-it.each(puzzles)('matches every decoded character to the original in channel $id', (puzzle) => {
-  const source = Array.from(puzzle.question).filter(
-    (char) => !/[\s\p{P}]/u.test(char) || puzzle.symbols?.includes(char),
-  );
-  const counts = new Map<string, number>();
-  for (const char of source) counts.set(char, (counts.get(char) ?? 0) + 1);
-  const frequencies = Array.from(new Set(counts.values())).sort((a, b) => b - a);
-  expect(puzzle.spectrum.map((band) => band.frequency)).toEqual(frequencies);
-  const { bands, total } = tune(puzzle.spectrum, counts.size);
-  expect(total).toBe(counts.size);
-  for (const band of bands) {
-    const chars = Array.from(counts)
-      .filter(([, n]) => n === band.frequency)
-      .map(([c]) => c);
-    expect(band.count).toBe(chars.length);
-    expect(band.visible.map((run) => Array.from(run)[0]).sort()).toEqual(chars.sort());
+it.each(sourcePuzzles)(
+  'matches every decoded character to the original in channel $id',
+  (puzzle) => {
+    const source = Array.from(puzzle.question).filter(
+      (char) => !/[\s\p{P}]/u.test(char) || puzzle.symbols?.includes(char),
+    );
+    const counts = new Map<string, number>();
+    for (const char of source) counts.set(char, (counts.get(char) ?? 0) + 1);
+    const frequencies = Array.from(new Set(counts.values())).sort((a, b) => b - a);
+    expect(puzzle.spectrum.map((band) => band.frequency)).toEqual(frequencies);
+    const { spectrum, letter, accepted } = byId(puzzle.id);
+    const { bands, total } = spectrum;
+    const glyphs = letter.parts.flat();
+    expect(glyphs.map(({ ch }) => ch).join('')).toBe(puzzle.question);
+    expect(glyphs.map(({ frequency }) => frequency)).toEqual(
+      Array.from(puzzle.question, (ch) => counts.get(ch)),
+    );
+    expect(accepted).toEqual([...[puzzle.answers].flat(), ...(puzzle.aliases ?? [])]);
+    expect(bands.map((band) => band.frequency)).toEqual(frequencies);
+    expect(total).toBe(counts.size);
+    for (const [index, band] of bands.entries()) {
+      const chars = Array.from(counts)
+        .filter(([, n]) => n === band.frequency)
+        .map(([c]) => c);
+      expect(band.count).toBe(chars.length);
+      const order = puzzle.spectrum[index].chars.match(/\S/gu)!;
+      expect(band.cells.map((cell) => cell.text)).toEqual(
+        order.map((ch) => ch.repeat(band.frequency)),
+      );
+      expect([...order].sort()).toEqual(chars.sort());
+    }
+    expect(Array.from(decoded(puzzle.id).join('')).sort()).toEqual(source.sort());
+  },
+);
+
+it('shares scales by total and places each station on its own bank and track', () => {
+  const scales = new Map<number, unknown>();
+  const labels = new Map<string, number>();
+  for (const { bank, number, label, spectrum } of puzzles) {
+    const { total, scale, bands, frequencyAt } = spectrum;
+    expect(number).toBe((labels.get(bank) ?? 0) + 1);
+    expect(label).toBe(String(number).padStart(2, '0'));
+    labels.set(bank, number);
+    if (scales.has(total)) expect(scale).toBe(scales.get(total));
+    scales.set(total, scale);
+    expect(scale.ticks).toHaveLength(total + 1);
+    expect(scale.ticks[total].position.left).toBe('100%');
+    expect(scale.dial.filter((tick) => tick.value !== null)).toHaveLength(total + 1);
+    expect(frequencyAt).toHaveLength(total + 1);
+    for (const band of bands) {
+      expect(band.picker['--from']).toBe(scale.ticks[band.offset].position.left);
+      expect(band.picker['--span']).toBe(scale.ticks[band.count].position.left);
+      expect(frequencyAt[band.offset + 1]).toBe(band.frequency);
+      expect(frequencyAt[band.offset + band.count]).toBe(band.frequency);
+    }
   }
-  const decoded = bands.flatMap((band) => band.visible).join('');
-  expect(Array.from(decoded).sort()).toEqual(source.sort());
 });
 
 function decoded(id: number, step = Infinity) {
-  return tune(byId(id).spectrum, step).bands.map((band) => band.visible.join(''));
+  return byId(id).spectrum.bands.map(({ cells }) =>
+    cells.map((cell) => visibleRun(cell, step)).join(''),
+  );
 }
 
+it('classifies the full spectrum by character count, number of bands and repeated cells', () => {
+  const density = (id: number) => byId(id).spectrum.density;
+  expect(density(2)).toBe('short');
+  expect(density(1)).toBe('regular');
+  expect(density(10)).toBe('dense'); // 32 distinct characters
+  expect(density(30)).toBe('dense'); // Five bands, only eleven characters
+  expect(density(14)).toBe('dense'); // A single group of 100 zeros
+});
+
 it.each(puzzles)('one step reveals exactly one distinct character in channel $id', (puzzle) => {
-  const { total } = tune(puzzle.spectrum, 0);
+  const { total, frequencyAt, bands } = puzzle.spectrum;
+  expect(frequencyAt[0]).toBe(bands[0].frequency);
   let before = '';
   for (let step = 1; step <= total; step++) {
-    const current = tune(puzzle.spectrum, step)
-      .bands.flatMap((band) => band.visible)
-      .join('');
+    const current = decoded(puzzle.id, step).join('');
     expect(current.startsWith(before)).toBe(true);
     const added = Array.from(current.slice(before.length));
+    expect(added).toHaveLength(frequencyAt[step]);
     expect(new Set(added).size).toBe(1);
     expect(before).not.toContain(added[0]);
     before = current;
@@ -177,20 +224,21 @@ it('fine-tunes across repeated and single characters without consuming a step fo
 });
 
 it('keeps the authored order without showing grouping spaces', () => {
+  const question = (id: number) => sourcePuzzles.find((p) => p.id === id)!.question;
   expect(decoded(1)).toEqual([
     '音音音音',
     '歌歌镜镜别别的的性性位位',
     '初未来铃连巡流这四虚拟手中谁与其余几不同',
   ]);
   expect(decoded(14)[0]).toBe('0'.repeat(100));
-  expect(byId(23).question).toContain('常常会在哪家店里听到？');
+  expect(question(23)).toContain('常常会在哪家店里听到？');
   expect(decoded(23)).toEqual(['的的拜拜嗨嗨有有所所说说对对常常', '烦恼快乐会在哪家店里听到']);
   expect(decoded(21)[0]).toBe('!!!!!');
-  expect(byId(24).question).toContain('上上下下左右左右 BA');
+  expect(question(24)).toContain('上上下下左右左右 BA');
   expect(decoded(24)).toEqual(['上上下下左左右右', 'BA三十命闯丛林猜游戏']);
-  expect(byId(22).question).toContain('二〇二二年六月');
+  expect(question(22)).toContain('二〇二二年六月');
   expect(decoded(22)[3]).toBe('〇年六月出人是十中哪个');
-  expect(byId(27).question.split('\n').slice(0, 9)).toHaveLength(9);
+  expect(question(27).split('\n').slice(0, 9)).toHaveLength(9);
   expect(decoded(27)[0]).toBe(
     '987654321'
       .split('')
@@ -202,7 +250,7 @@ it('keeps the authored order without showing grouping spaces', () => {
 it.each(puzzles)(
   'keeps the answer list unambiguous and the note separate for channel $id',
   (puzzle) => {
-    const variants = acceptedAnswers(puzzle).map((a) => normalizeAnswer(a));
+    const variants = puzzle.accepted.map((a) => normalizeAnswer(a));
     expect(variants).not.toContain('');
     expect(new Set(variants).size).toBe(variants.length);
     expect(puzzle.explanation.trim()).not.toBe('');
@@ -210,7 +258,7 @@ it.each(puzzles)(
 );
 
 it('recognizes equivalent guesses without matching subsets or other pairs', () => {
-  const accepts = (id: number, value: string) => acceptsAnswer(value, acceptedAnswers(byId(id)));
+  const accepts = (id: number, value: string) => acceptsAnswer(value, byId(id).accepted);
   for (const value of ['春', '春季', '春天']) expect(accepts(3, value)).toBe(true);
   for (const value of ['山西和山东', '山东、山西', '山西省与山东省', '山东 山西'])
     expect(accepts(11, value)).toBe(true);

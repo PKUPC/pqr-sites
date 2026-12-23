@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import puzzles from './puzzles.json' with { type: 'json' };
 import './styles/radio.css';
 import './styles/console.css';
 import './styles/controls.css';
@@ -20,6 +19,6 @@ import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App puzzles={puzzles} />
+    <App />
   </StrictMode>,
 );

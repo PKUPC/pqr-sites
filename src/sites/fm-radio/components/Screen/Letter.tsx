@@ -1,6 +1,6 @@
-import { Fragment } from 'react';
 import type { RadioPuzzle } from '../../types';
 import { durations } from '../Channel/useExchange';
+import { digitGroups } from '../Instrument';
 
 type ReceptionProps = { used: number; total: number; inline?: boolean };
 export function Reception({ used, total, inline }: ReceptionProps) {
@@ -16,101 +16,67 @@ export function Reception({ used, total, inline }: ReceptionProps) {
   );
 }
 
-type LetterProps = { puzzle: RadioPuzzle; printing: boolean; matches?: readonly string[] };
-export function Letter({ puzzle, printing, matches }: LetterProps) {
-  const { question, explanation } = puzzle;
-  const board = question.match(/^(?:[1-9]{9}\n){9}/)?.[0];
-  const power = question.match(/^10{100}(?!\d)/)?.[0];
-  const quotations = /^“[^”]+”，?“/u.test(question);
-  const quotes = Array.from(question.matchAll(/“([^”]+)”/gu), (m) => m[1]);
-  const mirror = quotations && quotes.every((line) => line === Array.from(line).reverse().join(''));
-  const length = Array.from(question).length;
+type LetterProps = { puzzle: RadioPuzzle; printing: boolean; selected: number | null };
+export function Letter({ puzzle, printing, selected }: LetterProps) {
+  const {
+    letter: { format, parts, length },
+    explanation,
+  } = puzzle;
   const interval = Math.min(24, (durations.printing - 180) / length);
   // Keep the same glyphs, line breaks and note box throughout the transmission.
-  function glyphs(text: string, offset = 0, pivot = -1) {
-    return Array.from(text, (ch, i) =>
+  function renderPart(part: (typeof parts)[number], partIndex: number) {
+    const glyphs = part.map(({ ch, index, frequency, pivot }) =>
       ch === '\n' ? (
         ch
       ) : (
         <span
           className="glyph"
-          data-match={matches?.includes(ch) || undefined}
-          data-pivot={i === pivot || undefined}
-          key={i}
-          style={printing ? { animationDelay: (offset + i) * interval + 'ms' } : undefined}
+          data-match={frequency === selected || undefined}
+          data-pivot={pivot || undefined}
+          key={index}
+          style={printing ? { animationDelay: index * interval + 'ms' } : undefined}
         >
           {ch}
         </span>
       ),
     );
-  }
-  // Treat short clauses and titles as a unit, without introducing breaks in the source.
-  function sentence() {
-    const parts = quotations
-      ? question.split(/(?<=”，)|(?<=”)(?!，)/u)
-      : question.split(/(?<=[，、。！？》” ])(?![，、。！”？])|(?=[《“]|出自|是哪|第.部|早晨)/u);
-    let offset = 0;
-    return parts.map((part, index) => {
-      const pivot = mirror && part.startsWith('“') ? Array.from(part).indexOf('”') / 2 : -1;
-      const chars = glyphs(part, offset, pivot);
-      offset += chars.length;
-      return quotations || (chars.length <= 13 && !part.includes('\n')) ? (
-        <span key={index} className="phrase">
-          {chars}
+    if (format === 'grid')
+      return (
+        <span key={partIndex} className={partIndex === 0 ? 'number-grid' : 'board-prompt'}>
+          {glyphs}
         </span>
-      ) : (
-        <Fragment key={index}>{chars}</Fragment>
       );
-    });
+    if (format === 'quotes')
+      return (
+        <span key={partIndex} className="phrase">
+          {glyphs}
+        </span>
+      );
+    if (format === 'number' && partIndex === 0) {
+      const [first, ...zeros] = glyphs;
+      return (
+        <span key={partIndex} className="power-digits digit-groups">
+          {first}
+          {digitGroups(zeros.length, (from, to) => zeros.slice(from, to))}
+        </span>
+      );
+    }
+    return glyphs;
   }
 
   return (
-    <div
-      className="letter"
-      data-board={Boolean(board) || undefined}
-      data-power={Boolean(power) || undefined}
-      data-quotes={quotations || undefined}
-      data-mirror={mirror || undefined}
-      data-long={length > 44 || quotations || undefined}
-      data-printing={printing || undefined}
-    >
+    <div className="letter" data-format={format} data-printing={printing || undefined}>
       <div className="letter-field letter-question">
         <span className="field-label row">原题</span>
         <div id="original-question" className={printing ? 'original printing' : 'original'}>
-          {board ? (
-            <>
-              <span className="number-grid">{glyphs(board.trimEnd())}</span>
-              <span className="board-prompt">
-                {'\n'}
-                {glyphs(question.slice(board.length), board.length)}
-              </span>
-            </>
-          ) : power ? (
-            <>
-              <span className="power-digits">
-                {glyphs(question[0])}
-                {Array.from({ length: 10 }, (_, i) => (
-                  <span key={i}>{glyphs(question.slice(1 + i * 10, 11 + i * 10), 1 + i * 10)}</span>
-                ))}
-              </span>
-              {glyphs(question.slice(power.length), power.length)}
-            </>
-          ) : (
-            sentence()
-          )}
+          {parts.map(renderPart)}
         </div>
       </div>
       <div className="letter-field station-note">
         <span className="field-label row">
           <span className="sr-only">电台</span>解读
         </span>
-        <p>
-          {explanation.split(/(?<=。)(?!$)/u).map((part, i) => (
-            <span className="phrase" key={i}>
-              {part}
-            </span>
-          ))}
-        </p>
+        <p>{explanation}</p>
       </div>
     </div>
   );

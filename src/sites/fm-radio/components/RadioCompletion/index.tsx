@@ -1,13 +1,6 @@
-import { useEffect, useMemo, useState, type PointerEvent, type CSSProperties } from 'react';
+import { useEffect, useState, type PointerEvent, type CSSProperties } from 'react';
 import { Completion, useCompletion } from '../../../../components/Completion';
-import {
-  percentOf,
-  receptionReport,
-  storageId,
-  type ReadingSection,
-  type Readings,
-} from '../../reception';
-import { pad } from '../../types';
+import { percentOf, storageId, type RadioReport } from '../../reception';
 import { durations } from '../Channel/useExchange';
 import { ReceiverArt } from './ReceiverArt';
 import { SolvedCount } from '../Instrument';
@@ -47,13 +40,12 @@ export function useRadioCompletion({ mainComplete, complete, preview, paused }: 
   return { ...(complete ? all : main), available, receiveMilestones };
 }
 
-type Report = ReturnType<typeof receptionReport>;
-type Bank = Report['banks'][number];
+type Bank = RadioReport['banks'][number];
 type Cursor = { bank: Bank; index: number };
 
 function readingText({ bank, index }: Cursor) {
-  const { opened, total, solved } = bank.stations[index];
-  const title = bank.name + ' ' + pad(index + 1);
+  const { opened, total, solved, puzzle } = bank.stations[index];
+  const title = bank.name + ' ' + puzzle.label;
   if (!solved) return title + ' · 尚未解出';
   if (opened === null) return title + ' · 缺少记录';
   const result = opened === 0 ? '仅凭频谱猜中' : percentOf(opened, total) + '%';
@@ -77,7 +69,8 @@ interface ScoreProps {
   select: (value: Cursor | null) => void;
 }
 function ScoreBand({ bank, cursor, select, compare }: ScoreProps) {
-  const { name, stations, solved, percent } = bank;
+  const { name, stations, solved, summary } = bank;
+  const { percent } = summary;
   const n = stations.length;
   const current = cursor?.bank.name === name ? cursor.index : null;
   const value = current ?? 0;
@@ -107,9 +100,9 @@ function ScoreBand({ bank, cursor, select, compare }: ScoreProps) {
           <SolvedCount solved={solved} total={n} />
         </span>
         <span className="score-lights" aria-hidden="true">
-          {stations.map(({ id, total, opened, solved }, i) => (
+          {stations.map(({ puzzle, total, opened, solved }, i) => (
             <i
-              key={id}
+              key={puzzle.id}
               data-lit={solved || undefined}
               data-zero={opened === 0 || undefined}
               data-known={opened !== null || undefined}
@@ -160,16 +153,7 @@ function ScoreBand({ bank, cursor, select, compare }: ScoreProps) {
   );
 }
 
-interface StatsProps {
-  sections: ReadingSection[];
-  readings: Readings;
-  complete: boolean;
-}
-function OpeningStats({ sections, readings, complete }: StatsProps) {
-  const { banks, summary } = useMemo(
-    () => receptionReport(sections, readings, complete),
-    [sections, readings, complete],
-  );
+function OpeningStats({ banks, summary, complete }: RadioReport) {
   const [cursor, select] = useState<Cursor | null>(null);
   const { opened, total, percent, zero, missing } = summary;
   return (
@@ -221,10 +205,9 @@ export function RadioCompletion({
   open,
   onDismiss,
   returnFocus,
-  ...stats
-}: StatsProps & Pick<Popup, 'open' | 'onDismiss' | 'returnFocus'>) {
-  const { sections, complete } = stats;
-  const total = sections.reduce((sum, section) => sum + section.items.length, 0);
+  report,
+}: { report: RadioReport } & Pick<Popup, 'open' | 'onDismiss' | 'returnFocus'>) {
+  const { channels, complete } = report;
   return (
     <Completion
       open={open}
@@ -237,7 +220,7 @@ export function RadioCompletion({
           <span>
             你已经解出《调频广播》的
             <span className="completion-result">
-              {complete ? `全部 ${total} 道题。` : '全部正篇。'}
+              {complete ? `全部 ${channels.length} 道题。` : '全部正篇。'}
             </span>
           </span>
           <span>{complete ? '感谢收听，我们下期再见！' : '欢迎继续挑战 DLC。'}</span>
@@ -246,7 +229,7 @@ export function RadioCompletion({
     >
       <div className="completion-display">
         <ReceiverArt playing={complete} />
-        <OpeningStats {...stats} />
+        <OpeningStats {...report} />
       </div>
     </Completion>
   );

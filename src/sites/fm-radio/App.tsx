@@ -2,11 +2,12 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
 } from 'react';
-import { useQuiz } from '../../hooks/useQuiz';
+import { useProgress } from '../../hooks/useProgress';
 import { decodeProgress, progressKey } from '../../lib/progress';
 import { SolvedCount } from './components/Instrument';
 import { Icon, Logo } from './components/Icon';
@@ -14,9 +15,9 @@ import { About } from './components/About';
 import { Channel, initialStations, type StationMemory } from './components/Channel';
 import { RadioCompletion, useRadioCompletion } from './components/RadioCompletion';
 import { RadioDialog } from './components/RadioDialog';
-import { initialReadings, storageId } from './reception';
+import { initialReadings, receptionReport, storageId } from './reception';
 import { useRadioView } from './useRadioView';
-import { pad, type RadioPuzzle } from './types';
+import { authors, mainIds, puzzles, stationIds } from './data';
 
 const rulesSeenKey = 'pqr:fm-radio:rules-seen:v1';
 
@@ -25,38 +26,29 @@ const placements = [
   { id: 'bottom', label: '底排', position: '底部' },
 ] as const;
 
-function selectedId(puzzles: RadioPuzzle[]) {
+function selectedId() {
   const id = Number(location.hash.match(/^#ch-(\d+)$/)?.[1]);
-  return puzzles.find((p) => p.id === id)?.id ?? puzzles[0].id;
+  return stationIds.includes(id) ? id : stationIds[0];
 }
 
-export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
+export function App() {
   const { sample, placement, placeKeys, letterPreview, presetsPreview, mainPreview, previewName } =
     useRadioView();
   const preview = !!previewName;
-  const quiz = useQuiz({
-    storageId,
-    puzzles,
-    preview: sample
-      ? []
-      : mainPreview
-        ? puzzles.filter((puzzle) => !puzzle.dlc).map((puzzle) => puzzle.id)
-        : preview,
-  });
+  const progress = useProgress(storageId, puzzles, sample ? [] : mainPreview ? mainIds : preview);
+  const { solved, answers, solve, warning: storageWarning } = progress;
   const [readings, setReadings] = useState(() =>
-    initialReadings(
-      puzzles,
-      preview ? (letterPreview ? new Set<number>() : quiz.solved) : undefined,
-    ),
+    initialReadings(puzzles, preview ? (letterPreview ? new Set<number>() : solved) : undefined),
   );
-  const [current, setCurrent] = useState(() => selectedId(puzzles));
+  const [current, setCurrent] = useState(selectedId);
   const [saveFailed, setSaveFailed] = useState(false);
-  const warning = quiz.warning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
+  const warning = storageWarning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
   const [stations, remember] = useState(() =>
-    initialStations(puzzles, quiz.solved, readings, preview, sample),
+    initialStations(puzzles, solved, readings, preview, sample),
   );
   const snapshot = useRef<StationMemory>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<number>();
+  const [selectedAuthor, setAuthor] = useState('');
   // undefined = no letter yet, null = the one-time tip has expired.
   const [firstLetter, setFirstLetter] = useState<number | null>();
   useEffect(() => {
@@ -68,30 +60,18 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
   const receiver = useRef<HTMLElement>(null);
   const positionFocus = useRef<'previous' | 'next' | 'tuner' | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  // Persist immediately, but let the reply arrive before lighting the key
-  // or announcing a milestone. Changing stations also settles the reply.
-  const complete = quiz.complete && !pending;
-  const sections = ['正篇', 'DLC'].map((name, bank) => {
-    const items = quiz.items
-      .filter(({ puzzle }) => !!puzzle.dlc === (bank === 1))
-      .map((item, index) => ({
-        ...item,
-        index,
-        label: pad(index + 1),
-        solved: item.solved && !(pending && item.puzzle.id === current),
-      }));
-    const solved = items.filter((item) => item.solved).length;
-    const station = items.findIndex(({ puzzle }) => puzzle.id === current) + 1;
-    return { name, items, total: items.length, solved, station };
-  });
-  const channels = sections.flatMap(({ items }) => items);
-  const visible = channels.filter((item) => !item.hidden);
+  const report = useMemo(
+    () => receptionReport(solved, readings, pending),
+    [solved, readings, pending],
+  );
+  const { banks, channels, mainComplete, complete } = report;
+  const byAuthor = (author: string) =>
+    channels.filter(({ puzzle }) => !author || puzzle.author === author);
+  const visible = byAuthor(selectedAuthor);
   const position = visible.findIndex(({ puzzle }) => puzzle.id === current);
   const currentChannel = visible[position];
   const hasUnsolved = visible.some((item) => !item.solved);
   const onlyUnsolved = unsolved && hasUnsolved;
-  const { setAuthor, author: selectedAuthor, authors } = quiz;
-  const mainComplete = sections[0].solved === sections[0].total;
   const rulesButton = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<'rules' | 'secret' | null>(() => {
     // A completed save goes straight to its milestone, never two dialogs in a row.
@@ -119,18 +99,17 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
   // Synchronize completed stations, never another tab's dial position or draft.
   const receiveProgress = useEffectEvent(({ key, newValue: raw, storageArea }: StorageEvent) => {
     if (key !== progressKey(storageId) || !raw || storageArea !== localStorage) return;
-    const ids = puzzles.map((p) => p.id);
-    const incoming = decodeProgress(raw, ids);
-    const added = puzzles.filter((p) => incoming.solved.has(p.id) && !quiz.solved.has(p.id));
+    const incoming = decodeProgress(raw, stationIds);
+    const added = puzzles.filter((p) => incoming.solved.has(p.id) && !solved.has(p.id));
     if (!added.length) return;
     const incomingReadings = initialReadings(added);
-    const done = (p: RadioPuzzle) => quiz.solved.has(p.id) || incoming.solved.has(p.id);
+    const done = (id: number) => solved.has(id) || incoming.solved.has(id);
     completion.receiveMilestones(
-      added.some((p) => !p.dlc) && puzzles.every((p) => p.dlc || done(p)),
-      puzzles.every(done),
+      added.some((p) => !p.dlc) && mainIds.every(done),
+      stationIds.every(done),
     );
     setReadings((prev) => ({ ...prev, ...incomingReadings }));
-    quiz.mergeProgress(incoming);
+    progress.mergeProgress(incoming);
   });
   function open(kind: 'rules' | 'secret' | 'completion', button: HTMLButtonElement) {
     trigger.current = button;
@@ -146,14 +125,14 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
     if (id === current) return;
     const last = snapshot.current;
     if (last) remember((previous) => ({ ...previous, [current]: last }));
-    setPending(false);
+    setPending(undefined);
     setCurrent(id);
   }
 
   const onHashChange = useEffectEvent(() => {
     setAuthor('');
     setUnsolved(false);
-    select(selectedId(puzzles));
+    select(selectedId());
   });
 
   useEffect(() => {
@@ -203,7 +182,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
     if (!onlyUnsolved && currentChannel.solved) tune(nextId(1, true), 'tuner');
   }
   function chooseAuthor(author: string) {
-    const matches = channels.filter((item) => !author || item.puzzle.author === author);
+    const matches = byAuthor(author);
     const remaining = matches.filter((item) => !item.solved);
     const skip = onlyUnsolved && remaining.length > 0;
     const options = skip ? remaining : matches;
@@ -213,9 +192,12 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
     tune(selected.puzzle.id, options.length === 1 ? 'tuner' : null);
   }
 
-  function record(used: number | null) {
-    setReadings((prev) => ({ ...prev, [current]: used }));
-    setPending(true);
+  function solveStation(answer: string, used?: number | null) {
+    if (used !== undefined) {
+      setReadings((prev) => ({ ...prev, [current]: used }));
+      setPending(current);
+    }
+    solve(current, answer);
   }
 
   return (
@@ -243,7 +225,8 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
         <div className="console" data-layout={placement}>
           <section ref={receiver} className="radio" aria-labelledby="title">
             <Channel
-              {...currentChannel}
+              puzzle={currentChannel.puzzle}
+              savedAnswer={answers[current]}
               key={current}
               ref={snapshot}
               saved={stations[current]}
@@ -253,9 +236,8 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
               showLookupTip={firstLetter === current}
               onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}
               onSaveFailure={() => setSaveFailed(true)}
-              onSolve={quiz.solve}
-              onRecord={record}
-              onReply={() => setPending(false)}
+              onSolve={solveStation}
+              onReply={() => setPending(undefined)}
               onSecret={(button) => open('secret', button)}
               onStep={nextId(1) === current ? undefined : step}
               onlyUnsolved={onlyUnsolved}
@@ -312,60 +294,67 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
                 </label>
               </div>
             </div>
-            {sections.map(({ name, items, total, solved: count, station }) => (
-              <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
-                <div
-                  className="bank-meter"
-                  data-complete={(!letterPreview && count === total) || undefined}
-                  title={letterPreview ? undefined : `${name}已解 ${count} / ${total} 题`}
-                >
-                  <b className="row">{name}</b>
-                  <progress
-                    aria-label={name + (letterPreview ? '来信预览' : '解题进度')}
-                    value={letterPreview ? station : count}
-                    max={total}
-                    style={{ '--stations': total } as CSSProperties}
-                  />
-                  <span className="bank-count">
-                    <SolvedCount
-                      solved={count}
-                      total={total}
-                      station={letterPreview ? station : undefined}
+            {banks.map(({ name, stations: items, solved: count }) => {
+              const total = items.length;
+              const station =
+                currentChannel.puzzle.bank === name ? currentChannel.puzzle.number : 0;
+              return (
+                <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
+                  <div
+                    className="bank-meter"
+                    data-complete={(!letterPreview && count === total) || undefined}
+                    title={letterPreview ? undefined : `${name}已解 ${count} / ${total} 题`}
+                  >
+                    <b className="row">{name}</b>
+                    <progress
+                      aria-label={name + (letterPreview ? '来信预览' : '解题进度')}
+                      value={letterPreview ? station : count}
+                      max={total}
+                      style={{ '--stations': total } as CSSProperties}
                     />
-                  </span>
-                  {completion.available && count === total && (
-                    <button
-                      className="bank-replay"
-                      title="查看通关界面"
-                      aria-label={`从${name}进度查看通关界面`}
-                      onClick={replay}
-                    />
-                  )}
-                </div>
-                <div className="keys">
-                  {items.map(({ puzzle, solved, label, hidden }) => {
-                    const lit = solved && !letterPreview;
-                    return hidden || (onlyUnsolved && solved && puzzle.id !== current) ? (
-                      <span key={puzzle.id} className="key-slot" aria-hidden="true">
-                        {label}
-                      </span>
-                    ) : (
+                    <span className="bank-count">
+                      <SolvedCount
+                        solved={count}
+                        total={total}
+                        station={letterPreview ? station : undefined}
+                      />
+                    </span>
+                    {completion.available && count === total && (
                       <button
-                        key={puzzle.id}
-                        aria-label={`${name}第 ${label} 题${lit ? '，已解' : ''}`}
-                        aria-current={puzzle.id === current ? 'true' : undefined}
-                        data-solved={lit || undefined}
-                        title={puzzle.author}
-                        onClick={() => tune(puzzle.id, 'tuner')}
-                      >
-                        {label}
-                        {lit && <Icon name="check" size={10} />}
-                      </button>
-                    );
-                  })}
+                        className="bank-replay"
+                        title="查看通关界面"
+                        aria-label={`从${name}进度查看通关界面`}
+                        onClick={replay}
+                      />
+                    )}
+                  </div>
+                  <div className="keys">
+                    {items.map(({ puzzle, solved }) => {
+                      const { label } = puzzle;
+                      const hidden = selectedAuthor && puzzle.author !== selectedAuthor;
+                      const lit = solved && !letterPreview;
+                      return hidden || (onlyUnsolved && solved && puzzle.id !== current) ? (
+                        <span key={puzzle.id} className="key-slot" aria-hidden="true">
+                          {label}
+                        </span>
+                      ) : (
+                        <button
+                          key={puzzle.id}
+                          aria-label={`${name}第 ${label} 题${lit ? '，已解' : ''}`}
+                          aria-current={puzzle.id === current ? 'true' : undefined}
+                          data-solved={lit || undefined}
+                          title={puzzle.author}
+                          onClick={() => tune(puzzle.id, 'tuner')}
+                        >
+                          {label}
+                          {lit && <Icon name="check" size={10} />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         </div>
         {warning && (
@@ -374,7 +363,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
           </p>
         )}
         {preview && <p className="warning">{previewName} · 不写入进度</p>}
-        <About mainCount={sections[0].total} dlcCount={sections[1].total} />
+        <About mainCount={banks[0].stations.length} dlcCount={banks[1].stations.length} />
       </main>
       <footer className="row">
         <span>P&amp;KU Quiz Research</span>
@@ -387,9 +376,7 @@ export function App({ puzzles }: { puzzles: RadioPuzzle[] }) {
       />
       <RadioCompletion
         open={completion.open && (!presetsPreview || completion.manuallyOpened)}
-        complete={complete}
-        sections={sections}
-        readings={readings}
+        report={report}
         onDismiss={completion.onDismiss}
         returnFocus={() =>
           completion.manuallyOpened

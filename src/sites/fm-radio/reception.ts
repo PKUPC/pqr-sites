@@ -1,5 +1,6 @@
 import { decodeProgress, progressKey } from '../../lib/progress';
-import { spectrumSize, type RadioPuzzle } from './types';
+import { programme } from './data';
+import type { RadioPuzzle } from './types';
 
 export const storageId = 'fm-radio';
 const key = (id: number) => 'pqr:fm-radio:reception:v1:' + id;
@@ -65,9 +66,9 @@ const previewSteps = [
 
 export function initialReadings(puzzles: RadioPuzzle[], preview?: ReadonlySet<number>): Readings {
   return Object.fromEntries(
-    puzzles.map(({ id, spectrum }, i) => {
-      if (!preview) return [id, readReading(id, spectrumSize(spectrum))];
-      return [id, preview.has(id) ? Math.min(spectrumSize(spectrum), previewSteps[i] ?? 0) : null];
+    puzzles.map(({ id, spectrum: { total } }, i) => {
+      if (!preview) return [id, readReading(id, total)];
+      return [id, preview.has(id) ? Math.min(total, previewSteps[i] ?? 0) : null];
     }),
   );
 }
@@ -92,25 +93,31 @@ function summarize(stations: { opened: number | null; total: number }[]) {
   return { opened, total, percent, missing, zero };
 }
 
-export type ReadingSection = {
-  name: string;
-  items: { puzzle: RadioPuzzle; solved: boolean }[];
-};
-
-export function receptionReport(sections: ReadingSection[], readings: Readings, complete: boolean) {
-  const banks = sections.map(({ name, items }) => {
-    const stations = items.map(({ puzzle, solved }) => {
-      const total = spectrumSize(puzzle.spectrum);
-      const value = readings[puzzle.id];
-      const opened = solved && value != null && value >= 0 && value <= total ? value : null;
-      return { id: puzzle.id, solved, total, opened };
+// The deck and the completion card use the same station list. A stored answer
+// becomes visible when its reply arrives or the player leaves the station.
+export function receptionReport(
+  solved: ReadonlySet<number>,
+  readings: Readings,
+  pendingId?: number,
+) {
+  const banks = programme.map(({ name, puzzles }) => {
+    const stations = puzzles.map((puzzle) => {
+      const { id, spectrum } = puzzle;
+      const { total } = spectrum;
+      const done = id !== pendingId && solved.has(id);
+      const value = readings[id];
+      const opened = done && value != null && value >= 0 && value <= total ? value : null;
+      return { puzzle, solved: done, total, opened };
     });
-    const solved = stations.filter((s) => s.solved).length;
-    return { name, stations, solved, ...summarize(stations) };
+    const count = stations.filter((s) => s.solved).length;
+    return { name, stations, solved: count, summary: summarize(stations) };
   });
-  // Every grid space has the same weight. Do not average question or bank percentages.
-  const summary = summarize(
-    (complete ? banks : banks.slice(0, 1)).flatMap((bank) => bank.stations),
-  );
-  return { banks, summary };
+  const channels = banks.flatMap((bank) => bank.stations);
+  const mainComplete = banks[0].solved === banks[0].stations.length;
+  const complete = mainComplete && banks[1].solved === banks[1].stations.length;
+  // Every grid space has the same weight. Do not average bank percentages.
+  const summary = complete ? summarize(channels) : banks[0].summary;
+  return { banks, channels, summary, mainComplete, complete };
 }
+
+export type RadioReport = ReturnType<typeof receptionReport>;

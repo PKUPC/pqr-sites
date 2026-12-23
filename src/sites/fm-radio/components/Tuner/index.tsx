@@ -1,27 +1,22 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTuningDrag } from './useTuningDrag';
 import { Icon } from '../Icon';
-import { pad } from '../../types';
+import { pad, type Spectrum, type TuningInput } from '../../types';
 import { beginDialMotion, dialArc as arc } from './dialMotion';
 
-interface DialProps {
-  level: number;
+interface DialProps extends TuningInput {
+  marks?: Spectrum['scale']['dial'];
   total: number;
-  target: number | null;
-  onChange: (level: number) => void;
   onPreview: (target: number | null) => void;
-  disabled?: boolean;
   demo?: boolean;
 }
 export function Dial(props: DialProps) {
-  const { level, total, target, onChange, onPreview, disabled = false, demo } = props;
+  const { step, total, dialTarget, onTune, onPreview, disabled, demo } = props;
   const dial = useRef<HTMLDivElement>(null);
   const suppressClick = useRef(false);
-  const divisions = total <= 12 ? 5 : total <= 24 ? 3 : 2;
-  const indicated = target ?? level;
+  const indicated = dialTarget ?? step;
   const sweep = (arc * indicated) / total;
-  const next = demo && level === total ? 1 : Math.min(total, level + 1);
-  const stride = total <= 12 ? 2 : total <= 19 ? 3 : total <= 35 ? 5 : 10;
+  const next = demo && step === total ? 1 : Math.min(total, step + 1);
 
   function clear() {
     dial.current?.style.removeProperty('--drag-angle');
@@ -36,7 +31,7 @@ export function Dial(props: DialProps) {
       suppressClick.current = false;
       dial.current?.setAttribute('data-dragging', '');
       const box = event.currentTarget.getBoundingClientRect();
-      return { start: level, update: beginDialMotion(event, box, level, total) };
+      return { start: step, update: beginDialMotion(event, box, step, total) };
     },
     (event, { start, update }, release) => {
       // Sample every intermediate angle even if the browser batches movement.
@@ -44,7 +39,7 @@ export function Dial(props: DialProps) {
       const pos = update(event);
       if (release) {
         clear();
-        if (start === level) onChange(pos?.step ?? next);
+        if (start === step) onTune(pos?.step ?? next);
       } else if (pos) {
         dial.current?.style.setProperty('--drag-angle', pos.angle + 'deg');
         onPreview(pos.step);
@@ -55,16 +50,16 @@ export function Dial(props: DialProps) {
 
   function key(event: KeyboardEvent<HTMLButtonElement>) {
     const keys: Record<string, number> = {
-      ArrowLeft: level - 1,
-      ArrowDown: level - 1,
-      ArrowRight: level + 1,
-      ArrowUp: level + 1,
+      ArrowLeft: step - 1,
+      ArrowDown: step - 1,
+      ArrowRight: step + 1,
+      ArrowUp: step + 1,
       Home: 0,
       End: total,
     };
     if (!(event.key in keys)) return;
     event.preventDefault();
-    onChange(Math.min(total, Math.max(0, keys[event.key])));
+    onTune(Math.min(total, Math.max(0, keys[event.key])));
   }
 
   return (
@@ -73,22 +68,18 @@ export function Dial(props: DialProps) {
       className="dial"
       style={{ '--angle': `var(--drag-angle, ${sweep}deg)` } as CSSProperties}
     >
-      {!demo && (
+      {props.marks && (
         <svg className="scale" viewBox="-110 -110 220 220" aria-hidden="true">
-          {Array.from({ length: total * divisions + 1 }, (_, tick) => {
-            const angle = arc * (tick / (total * divisions) - 0.5);
-            const transform = `rotate(${angle})`;
-            if (tick % divisions)
+          {props.marks.map(({ value, major, transform, upright }, tick) => {
+            if (value === null)
               return (
                 <path key={tick} className="minor-ticks" transform={transform} d="M0 -82.8v-2.7" />
               );
-            const value = tick / divisions;
-            const major = value === total || (value % stride === 0 && total - value >= total / 10);
             return (
               <g key={tick} transform={transform} className={value === indicated ? 'live' : ''}>
                 <path d={major ? 'M0 -83v-6.5' : 'M0 -83v-4'} strokeWidth={major ? 2.5 : 1.25} />
                 {major && (
-                  <text y="-103" transform={`rotate(${-angle},0,-103)`}>
+                  <text y="-103" transform={upright}>
                     {value}
                   </text>
                 )}
@@ -102,12 +93,12 @@ export function Dial(props: DialProps) {
         type="button"
         disabled={disabled}
         className="knob"
-        aria-label={demo ? '点旋钮/旋转调频' : `调谐，已解码 ${level} / ${total} 种字`}
+        aria-label={demo ? '点旋钮/旋转调频' : `调谐，已解码 ${step} / ${total} 种字`}
         aria-describedby={demo ? undefined : 'knob-help'}
         {...handlers}
         onKeyDown={key}
         onClick={(e) => {
-          if (next !== level && (!suppressClick.current || e.detail === 0)) onChange(next);
+          if (next !== step && (!suppressClick.current || e.detail === 0)) onTune(next);
           suppressClick.current = false;
         }}
       >
@@ -127,7 +118,7 @@ export function Tuner({ showLookupTip, ...dial }: DialProps & { showLookupTip: b
         TUNING
       </span>
       <Dial {...dial} />
-      {showLookupTip && dial.target === null && (
+      {showLookupTip && dial.dialTarget === null && (
         <span className="lookup-tip row" role="status">
           <Icon name="wave" size={16} />
           点波形查字

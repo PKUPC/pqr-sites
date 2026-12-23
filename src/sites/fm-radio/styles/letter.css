@@ -1,48 +1,135 @@
+/* Prose, quotes and numeric prompts use the same answer, text and note scales. */
 .letter {
   position: relative;
-  --body-leading: 1.45;
-  --note-leading: 1.5;
   display: grid;
-  gap: var(--field-gap);
   grid-template-columns: minmax(0, 1fr);
-  padding-block: 1px;
   align-items: start;
+  gap: clamp(6px, 1.65cqi, 12px);
+  padding-block: 1px;
+  font: clamp(15px, min(var(--text-size), 10px + 1.8cqi), 20px)/1.4 var(--sans);
+}
+.letter-field {
+  align-items: baseline;
 }
 .original {
-  font: 400 var(--body-size)/var(--body-leading) var(--sans);
   white-space: pre-wrap;
   letter-spacing: 0.025em;
 }
-.station-note .field-label {
-  height: calc(var(--note-size) * var(--note-leading));
-}
 .station-note p {
-  font: 400 var(--note-size)/var(--note-leading) var(--sans);
+  font-size: clamp(13px, 0.86em, 16px);
   color: var(--face-soft);
   letter-spacing: 0.01em;
 }
-:is(.station-note p, .original) {
+:is(.original, .station-note p) {
   line-break: strict;
   overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.phrase {
-  max-inline-size: 100%;
-  vertical-align: top;
+  text-wrap: pretty;
 }
 .letter[data-printing] .station-note {
   visibility: hidden;
 }
-.letter[data-quotes] .original .phrase {
+.letter-summary {
+  grid-template-columns: var(--cols) minmax(0, 1fr) auto;
+  align-items: center;
+  color: var(--face-success);
+  grid-row: 4;
+}
+:is(.letter-station, .field-label) {
+  position: relative;
+  font: 500 clamp(12px, 3.1cqi, 17px)/1.3 var(--sans);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.field-label {
+  color: var(--face-quiet);
+}
+.reference {
+  min-width: 0;
+  gap: 9px;
+  align-self: stretch;
+  container: answer / size;
+}
+.reference > svg {
+  order: 1;
+  width: clamp(15px, 6cqi, 21px);
+  height: auto;
+  border: 1.5px solid;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 2.5px;
+}
+.reference strong {
+  font: 600 clamp(18px, min(16cqi, 61cqb), 30px)/1.22 var(--sans);
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+.reference strong > span + span {
+  font: 500 0.84em/1.22 var(--sans);
+}
+.answer-separator {
+  opacity: 0.52;
+  margin-inline: 0.15em;
+}
+@container answer (width < 200px) {
+  .reference > svg {
+    display: none;
+  }
+  .reference strong:is([data-wide], :has(.answer-separator)) {
+    font-size: clamp(14px, 14cqi, 22px);
+    letter-spacing: 0;
+  }
+  .answer-separator {
+    margin: 0;
+  }
+}
+@container (max-width: 300px) {
+  .band-pick {
+    min-width: 28px;
+  }
+  .reception {
+    font-size: 11px;
+  }
+}
+
+/* Only the shape of the original changes. Its glyphs, lookup and scrolling stay shared. */
+.letter:not([data-format='text']) .letter-field {
+  display: block;
+  .field-label {
+    display: none;
+  }
+}
+.letter[data-format='quotes'] .original .phrase {
   display: block;
   text-wrap: balance;
 }
-.letter[data-quotes] .original .phrase:not(:last-child) {
+.letter[data-format='quotes'] .original .phrase:not(:last-child) {
   margin-left: -0.45em;
   max-inline-size: calc(100% + 0.45em);
 }
+.letter:not(:has([data-match])) [data-pivot] {
+  color: var(--face-accent);
+}
+@container (min-width: 420px) {
+  .letter[data-format='quotes'] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .letter[data-format='quotes'] .station-note {
+    padding-left: clamp(12px, 3cqi, 20px);
+    border-left: 1px solid var(--face-cut);
+  }
+}
 
-/* The board's 81 digits and the full power of ten remain copyable as authored. */
+.letter[data-format='grid'] {
+  --cell: clamp(13px, 4.45cqi, 16px);
+  --board: calc(9 * var(--cell));
+  min-height: calc(var(--board) + 2px);
+  align-content: center;
+  padding: 0 0 0 calc(var(--board) + clamp(11px, 3.4cqi, 23px));
+  .original {
+    letter-spacing: 0;
+  }
+}
 .board-prompt {
   display: block;
   white-space: normal;
@@ -75,14 +162,10 @@
 }
 .power-digits {
   position: relative;
-  display: grid;
   padding-left: 1ch;
   margin-bottom: 3px;
-  font: 500 14px/1.3 var(--mono);
   white-space: nowrap;
   letter-spacing: 0;
-  grid-template-columns: repeat(var(--groups, 2), max-content);
-  gap: 0 1ch;
   font-variant-numeric: tabular-nums;
 }
 .power-digits > .glyph {
@@ -90,98 +173,7 @@
   color: var(--beam);
   inset: 0 auto auto 0;
 }
-@container (min-width: 550px) {
-  .power-digits {
-    font-size: clamp(13px, 2.3cqi, 16px);
-    gap: 0 0.8ch;
-    line-height: 1.5;
-  }
-}
 
-/* The letter keeps the frequency columns and has room for its answer above the text. */
-.display[data-letter] {
-  --answer-size: clamp(24px, 4.5cqi, 30px);
-  --answer-space: clamp(44px, 8.5cqi, 55px);
-  --body-size: clamp(17px, 3.6cqi, 22px);
-  --note-size: clamp(14px, 2.8cqi, 16px);
-  --field-gap: clamp(8px, 1.8cqi, 13px);
-  &[data-dense] {
-    --answer-space: 43px;
-  }
-}
-.letter-summary {
-  grid-template-columns: var(--cols) minmax(0, 1fr) auto;
-  align-items: center;
-  color: var(--face-success);
-  grid-row: 4;
-}
-:is(.letter-station, .field-label) {
-  position: relative;
-  font: 500 var(--label-size, clamp(14px, 2.75cqi, 17px))/1.3 var(--sans);
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-}
-.field-label {
-  color: var(--face-quiet);
-  height: calc(var(--body-size) * var(--body-leading));
-}
-.reference {
-  min-width: 0;
-  gap: 9px;
-}
-.reference > svg {
-  order: 1;
-  width: clamp(15px, 3.4cqi, 21px);
-  height: auto;
-  border: 1.5px solid;
-  border-radius: 50%;
-  padding: 2px;
-  stroke-width: 2.5px;
-}
-.reference strong {
-  letter-spacing: 0.045em;
-  white-space: nowrap;
-  font: 600 var(--answer-size)/1.22 var(--sans);
-}
-.reference strong > span + span {
-  font: 500 0.84em/1.22 var(--sans);
-}
-.answer-separator {
-  opacity: 0.52;
-  margin-inline: 0.15em;
-}
-.letter[data-long] {
-  --body-size: clamp(15px, 3cqi, 18px);
-  --body-leading: 1.35;
-  --note-leading: 1.42;
-  --field-gap: 8px;
-  .original {
-    text-wrap: pretty;
-  }
-}
-.letter[data-board] {
-  --board: calc(9 * var(--cell));
-  min-height: calc(var(--board) + 2px);
-  --cell: clamp(13px, min(2.65cqi, (var(--screen-h) - 190px) / 9), 16px);
-  --body-size: clamp(16px, 3.4cqi, 20px);
-  align-content: center;
-  padding: 0 0 0 calc(var(--board) + clamp(14px, 3.4cqi, 23px));
-  .original {
-    letter-spacing: 0;
-  }
-  .letter-question {
-    min-height: 0;
-  }
-}
-.letter[data-mirror] .original .phrase:not(:last-child) {
-  letter-spacing: var(--phrase-space, 0.14em);
-}
-.letter[data-mirror] .original .phrase:last-child {
-  font-weight: 600;
-}
-.letter:not(:has([data-match])) [data-pivot] {
-  color: var(--face-accent);
-}
 .original .glyph {
   background: linear-gradient(var(--face-success) 0 0) 50% 100% / 0 1px no-repeat;
 }
@@ -190,17 +182,6 @@
   background-color: color-mix(in srgb, var(--face-success) 14%, transparent);
   background-size: 100% 1px;
 }
-.letter[data-power] {
-  --field-gap: 7px;
-  --body-size: 16px;
-}
-.letter:is([data-board], [data-power], [data-quotes]) .letter-field {
-  display: block;
-  .field-label {
-    display: none;
-  }
-}
-
 .printing .glyph {
   animation: receive-letter 160ms ease-out both;
 }
@@ -215,117 +196,6 @@
 :is(.reference strong, .letter:not([data-printing]) .station-note) {
   animation: light-up 180ms ease-out;
 }
-
-@container (min-width: 510px) {
-  .letter[data-quotes] {
-    grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr);
-    align-items: center;
-    column-gap: clamp(18px, 3.9cqi, 28px);
-  }
-  .letter[data-quotes] .station-note {
-    padding-left: 18px;
-    border-left: 1px solid var(--face-cut);
-  }
-}
-
-@container (max-width: 530px) {
-  .display[data-letter] {
-    --answer-space: 39px;
-    &[data-dense] {
-      --answer-space: 37px;
-    }
-  }
-  .letter,
-  .letter[data-long] {
-    --body-leading: 1.34;
-    --note-leading: 1.36;
-    --field-gap: 6px;
-  }
-  .letter[data-board] {
-    --cell: 14px;
-    --body-size: 16px;
-    --note-size: 13px;
-  }
-  .power-digits {
-    font-size: 13px;
-    line-height: 1.22;
-  }
-  .letter[data-mirror] {
-    --body-size: 15px;
-    --note-size: 13px;
-    --body-leading: 1.35;
-    --phrase-space: 0.085em;
-  }
-}
-
-@container (max-width: 425px) {
-  .display[data-letter] {
-    --answer-size: 22px;
-    --label-size: 13px;
-  }
-  .reference > svg {
-    display: none;
-  }
-  .reference strong[data-wide] {
-    font-size: 19px;
-  }
-  :is(.letter-station, .field-label) {
-    letter-spacing: 0.08em;
-  }
-}
-
-@container (max-width: 342px) {
-  .display[data-letter] {
-    --body-size: 16px;
-    --answer-size: 20px;
-    --label-size: 12px;
-  }
-  .letter[data-long] {
-    --body-size: 14px;
-  }
-  .answer-separator {
-    margin: 0;
-  }
-  .reference strong:is([data-wide], :has(.answer-separator)) {
-    font-size: 16px;
-    letter-spacing: 0;
-  }
-  .letter[data-board] {
-    --cell: 13px;
-    --body-size: 15px;
-    padding-left: calc(var(--board) + 11px);
-  }
-  .power-digits {
-    font-size: 12px;
-  }
-  .letter[data-mirror] {
-    --phrase-space: 0.04em;
-  }
-  .band-pick {
-    min-width: 28px;
-  }
-  .reception {
-    font-size: 11px;
-  }
-}
-
-@media (min-width: 671px) and (max-height: 780px) {
-  .display[data-letter] {
-    --answer-space: 44px;
-    --field-gap: 8px;
-    --body-size: clamp(17px, 3.35cqi, 20px);
-    --note-size: 15px;
-  }
-  .letter {
-    --body-leading: 1.4;
-    --note-leading: 1.4;
-  }
-  .letter[data-long] {
-    --body-size: 16px;
-    --body-leading: 1.33;
-  }
-}
-
 @keyframes receive-letter {
   from {
     opacity: 0;

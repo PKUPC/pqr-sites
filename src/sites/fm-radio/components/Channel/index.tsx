@@ -1,13 +1,6 @@
-import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useAnswer, type AnswerResult } from '../../../../components/PuzzleCard/useAnswer';
-import type { QuizCardProps } from '../../../../hooks/useQuiz';
-import {
-  acceptedAnswers,
-  spectrumSize,
-  tune,
-  type RadioPuzzle,
-  type ScreenSample,
-} from '../../types';
+import type { RadioPuzzle, ScreenSample } from '../../types';
 import { readResume, saveReading, saveResume, type Readings } from '../../reception';
 import { Icon } from '../Icon';
 import { Nameplate } from './Nameplate';
@@ -35,7 +28,7 @@ export function initialStations(
 ) {
   const stations: Record<number, StationMemory> = {};
   for (const { id, spectrum } of puzzles) {
-    const total = spectrumSize(spectrum);
+    const { total } = spectrum;
     const resume = preview ? undefined : readResume(id, total);
     const done = solved.has(id) || sample === 'letter';
     const level = sample && sample !== 'open' ? Math.round(total * 0.55) : (resume?.level ?? 0);
@@ -51,12 +44,15 @@ export function initialStations(
   return stations;
 }
 
-interface ChannelProps extends QuizCardProps<RadioPuzzle> {
+interface ChannelProps {
+  puzzle: RadioPuzzle;
+  solved: boolean;
+  savedAnswer?: string;
+  onSolve: (answer: string, used?: number | null) => void;
   ref: Ref<StationMemory>;
   saved: StationMemory;
   preview: boolean;
   initialReading: number | null;
-  onRecord: (used: number | null) => void;
   onSaveFailure: () => void;
   onReply: () => void;
   onRead: () => void;
@@ -67,7 +63,7 @@ interface ChannelProps extends QuizCardProps<RadioPuzzle> {
 }
 
 export function Channel(props: ChannelProps) {
-  const { puzzle, index, saved, preview, onStep, onSaveFailure, solved } = props;
+  const { puzzle, saved, preview, onStep, onSaveFailure, solved } = props;
   const { id, spectrum } = puzzle;
   const [level, setLevel] = useState(saved.level);
   const [letter, setLetter] = useState(saved.letter);
@@ -75,8 +71,7 @@ export function Channel(props: ChannelProps) {
   const [feedback, setFeedback] = useState(saved.feedback);
   const draft = useRef(saved.draft);
   const [dialTarget, setDialTarget] = useState<number | null>(null);
-  const tuning = useMemo(() => tune(spectrum, level), [spectrum, level]);
-  const { total } = tuning;
+  const { total } = spectrum;
   const original = letter === 'open';
   const furthest = solved ? props.initialReading : peak;
 
@@ -123,17 +118,16 @@ export function Channel(props: ChannelProps) {
   const { inputRef, inputProps, onSubmit } = useAnswer({
     id,
     solved,
-    answers: acceptedAnswers(puzzle),
+    answers: puzzle.accepted,
     savedAnswer: props.savedAnswer,
     initialDraft: saved.draft,
     onAttempt(result) {
       setFeedback(result);
       if (result === 'incorrect') transmit(false);
     },
-    onSolve(_, input, value) {
+    onSolve(_, _input, value) {
       // Persist before transmission finishes so a reload never loses the solve.
-      if (!solved) props.onRecord(reveal(level));
-      props.onSolve(id, input, value);
+      props.onSolve(value, solved ? undefined : reveal(level));
       persist(level);
       transmit(true);
     },
@@ -146,7 +140,7 @@ export function Channel(props: ChannelProps) {
     setLevel(next);
   }
 
-  const controls = { tuning, dialTarget, onTune, disabled: busy, solved, furthest };
+  const controls = { step: level, dialTarget, onTune, disabled: busy };
   const result = busy ? null : feedback;
   const canSend = !busy && phase !== 'success' && !original;
   const invalid = result === 'correct' ? null : result;
@@ -157,19 +151,18 @@ export function Channel(props: ChannelProps) {
       <div className="receiver" data-action={action} data-puzzle-id={id} data-phase={phase}>
         <Screen
           puzzle={puzzle}
-          number={index + 1}
           {...controls}
+          solved={solved}
+          furthest={furthest}
           original={original}
           result={result}
           phase={phase}
           duration={duration}
         />
         <Tuner
-          level={level}
+          {...controls}
           total={total}
-          target={dialTarget}
-          onChange={onTune}
-          disabled={busy}
+          marks={spectrum.scale.dial}
           showLookupTip={props.showLookupTip && original}
           onPreview={setDialTarget}
         />
@@ -182,7 +175,7 @@ export function Channel(props: ChannelProps) {
             id={`answer-${id}`}
             ref={inputRef}
             {...inputProps}
-            aria-label={`${puzzle.dlc ? 'DLC' : '正篇'}第 ${index + 1} 题答案`}
+            aria-label={`${puzzle.bank}第 ${puzzle.number} 题答案`}
             readOnly={busy}
             onChange={(event) => {
               returnToGrid();

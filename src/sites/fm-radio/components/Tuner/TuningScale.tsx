@@ -1,30 +1,19 @@
-import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { useTuningDrag } from './useTuningDrag';
 import { Graduations } from '../Instrument';
-import type { Tuning, TuningControls } from '../../types';
-
-// One peak per distinct character. Logarithmic heights keep the quieter band
-// legible even when the other character occurs a hundred times.
-function peak(frequency: number, max: number, bars: number) {
-  const height = 5 + (16 * Math.log2(frequency + 1)) / Math.log2(max + 1);
-  let d = '';
-  for (let i = 0; i < bars; i++) {
-    const x = (i + 0.5) / bars;
-    const h = 1 + Math.round(height * Math.sin(Math.PI * x) ** 2.8);
-    d += `M${i + 0.5} ${-h}V${h}`;
-  }
-  return d;
-}
+import type { Spectrum, TuningControls } from '../../types';
 
 interface Lookup {
   selected: number | null;
   onSelect: (frequency: number | null) => void;
 }
 
-function BandLabels({ tuning, step, lookup }: { tuning: Tuning; step: number; lookup?: Lookup }) {
+type LabelProps = { spectrum: Spectrum; step: number; lookup?: Lookup };
+
+function BandLabels({ spectrum, step, lookup }: LabelProps) {
   const rail = useRef<HTMLDivElement>(null);
-  const { bands } = tuning;
-  const current = lookup?.selected ?? tuning.frequencyAt(step);
+  const { bands } = spectrum;
+  const current = lookup?.selected ?? spectrum.frequencyAt[step];
 
   // Keep the labels centred on their peaks. At the crowded end of the dial
   // give the tuned band first choice, then use the space left for wider bands.
@@ -73,21 +62,14 @@ function BandLabels({ tuning, step, lookup }: { tuning: Tuning; step: number; lo
 
 // The waveform and its printed scale stay untouched. Short bands have
 // a wider hit area along the ticks for touch and keyboard users.
-function BandPicker({ tuning, lookup }: { tuning: Tuning; lookup: Lookup }) {
-  const { bands, total } = tuning;
+function BandPicker({ bands, lookup }: { bands: Spectrum['bands']; lookup: Lookup }) {
   return (
     <div className="frequency-lookup" role="group" aria-label="按字频查看原题">
-      {bands.map(({ frequency, count, offset }) => (
+      {bands.map(({ frequency, count, picker }) => (
         <button
           key={frequency}
           className="band-pick"
-          style={
-            {
-              flexGrow: count,
-              '--from': (100 * offset) / total + '%',
-              '--span': (100 * count) / total + '%',
-            } as CSSProperties
-          }
+          style={picker}
           aria-pressed={lookup.selected === frequency}
           aria-controls="original-question"
           aria-label={`${frequency}×${count}，高亮出现 ${frequency} 次的 ${count} 种字`}
@@ -100,10 +82,14 @@ function BandPicker({ tuning, lookup }: { tuning: Tuning; lookup: Lookup }) {
 }
 
 // Moving a preview needle does not change the committed waveform.
-type WaveProps = { tuning: Tuning; marker: number | null; selected?: number | null };
-const Waveform = memo(function Waveform({ tuning, marker, selected }: WaveProps) {
-  const { step, total, bands } = tuning;
-  const bars = Math.max(5, Math.floor(65 / total) * 2 + 1);
+type WaveProps = {
+  spectrum: Spectrum;
+  step: number;
+  marker: number | null;
+  selected?: number | null;
+};
+const Waveform = memo(function Waveform({ spectrum, step, marker, selected }: WaveProps) {
+  const { width, bands } = spectrum;
   return (
     <svg
       aria-hidden="true"
@@ -113,42 +99,38 @@ const Waveform = memo(function Waveform({ tuning, marker, selected }: WaveProps)
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
-      viewBox={`0 -26 ${total * bars} 52`}
+      viewBox={`0 -26 ${width} 52`}
       preserveAspectRatio="none"
     >
-      {bands.map(({ frequency, count, offset, visible }) => {
-        const d = peak(frequency, bands[0].frequency, bars);
-        return (
-          <g
-            key={frequency}
-            data-frequency={frequency}
-            data-match={selected === frequency || undefined}
-          >
-            {Array.from({ length: count }, (_, i) => (
-              <path
-                key={i}
-                d={d}
-                transform={`translate(${(offset + i) * bars} 0)`}
-                style={{ animationDelay: (220 * (offset + i)) / total + 'ms' }}
-                data-lit={i < visible.length || undefined}
-                data-seen={(i >= visible.length && offset + i < (marker ?? 0)) || undefined}
-                data-current={step === offset + i + 1 || undefined}
-              />
-            ))}
-            {offset > 0 && <path className="divider" d={`M${offset * bars} -24V24`} />}
-          </g>
-        );
-      })}
+      {bands.map(({ frequency, cells, divider, wave }) => (
+        <g
+          key={frequency}
+          data-frequency={frequency}
+          data-match={selected === frequency || undefined}
+        >
+          {cells.map(({ index, transform, animation }) => (
+            <path
+              key={index}
+              d={wave}
+              transform={transform}
+              style={animation}
+              data-lit={index < step || undefined}
+              data-seen={(index >= step && index < (marker ?? 0)) || undefined}
+              data-current={step === index + 1 || undefined}
+            />
+          ))}
+          {divider && <path className="divider" d={divider} />}
+        </g>
+      ))}
     </svg>
   );
 });
 
 export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
-  const { tuning, dialTarget, lookup, onTune, furthest, solved, disabled } = props;
-  const { step, total } = tuning;
+  const { spectrum, step, dialTarget, lookup, onTune, furthest, solved, disabled } = props;
+  const { total, scale } = spectrum;
   // The needle follows playback. The diamond keeps the reading used for the first solve.
   const marker = furthest !== null && furthest <= total && furthest !== step ? furthest : null;
-  const needle = (level: number) => ({ left: (level / total) * 100 + '%' });
   const slider = useRef<HTMLInputElement>(null);
   const [waveTarget, setPreview] = useState<number | 'hint' | 'cancel' | null>(null);
   const preview = dialTarget === step ? 'cancel' : (dialTarget ?? waveTarget);
@@ -182,14 +164,14 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
 
   return (
     <div className="tuning-scale" data-seeking={seeking || undefined} {...handlers}>
-      <BandLabels tuning={tuning} step={indicated} lookup={lookup} />
+      <BandLabels spectrum={spectrum} step={indicated} lookup={lookup} />
       <div className="scale-track" data-lookup={!!lookup || undefined}>
-        <Graduations step={indicated} total={total} />
-        <Waveform tuning={tuning} marker={marker} selected={lookup?.selected} />
-        {marker !== null && <span className="memory-pin" style={needle(marker)} />}
-        <span className="needle" style={needle(step)} />
-        {seeking && <span className="needle target" style={needle(preview)} />}
-        {lookup && <BandPicker tuning={tuning} lookup={lookup} />}
+        <Graduations step={indicated} spectrum={spectrum} />
+        <Waveform spectrum={spectrum} step={step} marker={marker} selected={lookup?.selected} />
+        {marker !== null && <span className="memory-pin" style={scale.ticks[marker].position} />}
+        <span className="needle" style={scale.ticks[step].position} />
+        {seeking && <span className="needle target" style={scale.ticks[preview].position} />}
+        {lookup && <BandPicker bands={spectrum.bands} lookup={lookup} />}
       </div>
       {!lookup && !disabled && (
         <div className="tuning-note row">

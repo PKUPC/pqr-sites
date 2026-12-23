@@ -1,5 +1,15 @@
-import { pad } from '../types';
+import type { ReactNode } from 'react';
+import { pad, type Spectrum } from '../types';
 import { Icon } from './Icon';
+
+// Long numbers keep the same ten-digit groups before and after reception.
+export function digitGroups(length: number, render: (from: number, to: number) => ReactNode) {
+  const size = 10;
+  return Array.from({ length: Math.ceil(length / size) }, (_, i) => {
+    const start = i * size;
+    return <span key={start}>{render(start, start + size)}</span>;
+  });
+}
 
 interface CountProps {
   solved: number;
@@ -38,23 +48,22 @@ export function Difficulty({ value }: { value: number }) {
 
 // The ruler sits on the same physical track as the waveform. Each major
 // division labels a real tuning step, including the two end stops.
-export function Graduations({ total, step }: { total: number; step: number }) {
-  const stride = total <= 9 ? 1 : total <= 18 ? 2 : total <= 35 ? 5 : 10;
+export function Graduations({ spectrum, step }: { spectrum: Spectrum; step: number }) {
+  const { total, scale } = spectrum;
   return (
     <span className="graduations" aria-hidden="true">
-      {Array.from({ length: total + 1 }, (_, i) => {
-        const major = i === total || (i % stride === 0 && total - i >= stride * 0.7);
+      {scale.ticks.map(({ position, major, label }, i) => {
         const distance = Math.abs(i - step) / total;
         return (
           <span
             key={i}
-            style={{ left: (100 * i) / total + '%' }}
+            style={position}
             data-past={i <= step || undefined}
             data-major={major || undefined}
             data-cursor={i === step || undefined}
             data-close={distance < 0.055 ? 'near' : distance < 0.109 ? 'narrow' : undefined}
           >
-            {(major || i === step) && <b>{pad(i)}</b>}
+            {(major || i === step) && <b>{label}</b>}
           </span>
         );
       })}

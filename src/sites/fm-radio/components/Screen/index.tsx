@@ -1,26 +1,23 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Difficulty } from '../Instrument';
+import { Difficulty, digitGroups } from '../Instrument';
 import type { AnswerResult } from '../../../../components/PuzzleCard';
 import { Icon } from '../Icon';
 import { TuningScale } from '../Tuner/TuningScale';
 import { RadioLink } from './RadioLink';
 import { Letter, Reception } from './Letter';
 import type { Phase } from '../Channel/useExchange';
-import { pad, type TuningControls, type Tuning, type RadioPuzzle } from '../../types';
+import { visibleRun, type TuningControls, type RadioPuzzle } from '../../types';
 
-const isNarrow = (ch: string) => /^[\x21-\x7e]$/.test(ch);
-
-function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void; busy: boolean }) {
-  const { bands, step, frequencyAt } = tuning;
-  const current = frequencyAt(step);
-  const columns = String(bands[0].frequency).length;
+function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
+  const { bands, frequencyAt } = spectrum;
+  const current = frequencyAt[step];
   const sheet = useRef<HTMLDivElement>(null);
   const followKey = useRef(false);
   const previous = useRef(step);
 
   function openGroup(event: React.MouseEvent) {
     followKey.current = event.detail === 0;
-    advance();
+    onTune(step + 1);
   }
 
   // Only light the groups released together. Reopening a station or a letter
@@ -51,17 +48,14 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
 
   return (
     <div ref={sheet} className="lines">
-      {bands.map(({ frequency, count, chars, visible, offset }) => {
-        const Row = visible.length ? 'b' : 'span';
-        const longNumber = frequency >= 40 && chars.every(isNarrow);
-        const indent = columns - String(frequency).length;
+      {bands.map(({ frequency, count, cells, offset, longNumber, indent }) => {
+        const Row = step > offset ? 'b' : 'span';
         return (
           <div
             key={frequency}
             className="band"
             data-current={frequency === current || undefined}
             data-long-run={longNumber || undefined}
-            data-single={frequency === 1 || undefined}
             style={{ '--copies': frequency, '--digit-pad': indent + 'ch' } as CSSProperties}
           >
             <span className="ratio row">
@@ -73,26 +67,25 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
               </span>
             </span>
             <Row className="runs">
-              {chars.map((ch, i) => {
-                const upcoming = offset + i === step;
+              {cells.map((cell) => {
+                const upcoming = cell.index === step;
+                const visible = visibleRun(cell, step);
                 const Slot = upcoming ? 'button' : 'span';
                 return (
                   <Slot
-                    key={i}
-                    className="run"
-                    aria-hidden={(!upcoming && !visible[i]) || undefined}
+                    key={cell.index}
+                    className={longNumber ? 'run digit-groups' : 'run'}
+                    aria-hidden={(!upcoming && !visible) || undefined}
                     type={upcoming ? 'button' : undefined}
-                    disabled={upcoming && busy}
+                    disabled={upcoming && disabled}
                     aria-label={upcoming ? '点亮下一组，出现 ' + frequency + ' 次' : undefined}
                     onClick={upcoming ? openGroup : undefined}
-                    data-narrow={isNarrow(ch) || undefined}
-                    data-latest={offset + i === step - 1 || undefined}
+                    data-narrow={cell.narrow || undefined}
+                    data-latest={cell.index === step - 1 || undefined}
                   >
                     {longNumber
-                      ? Array.from({ length: Math.ceil(frequency / 10) }, (_, j) => (
-                          <span key={j}>{visible[i]?.slice(j * 10, j * 10 + 10)}</span>
-                        ))
-                      : visible[i]}
+                      ? digitGroups(frequency, (from, to) => visible?.slice(from, to))
+                      : visible}
                   </Slot>
                 );
               })}
@@ -104,31 +97,20 @@ function Lines({ tuning, advance, busy }: { tuning: Tuning; advance: () => void;
   );
 }
 
-interface ScreenProps extends TuningControls {
+interface ScreenProps extends Omit<TuningControls, 'spectrum'> {
   puzzle: RadioPuzzle;
-  number: number;
   original: boolean;
   result: AnswerResult | null;
   phase?: Phase;
   duration: number;
 }
-export function Screen({
-  puzzle,
-  number,
-  original,
-  result,
-  phase,
-  duration,
-  ...scale
-}: ScreenProps) {
-  const { tuning, furthest, onTune } = scale;
-  const { step: level, total, dense } = tuning;
-  const busy = scale.disabled;
+export function Screen({ puzzle, original, result, phase, duration, ...controls }: ScreenProps) {
+  const { spectrum, answers, wideAnswer } = puzzle;
+  const { step: level, furthest, disabled: busy } = controls;
+  const { total, density, bands } = spectrum;
   const correct = original || result === 'correct';
   const [frequency, selectFrequency] = useState<number | null>(null);
   const lookup = original ? { selected: frequency, onSelect: selectFrequency } : undefined;
-  const matches = tuning.bands.find((band) => band.frequency === frequency)?.chars;
-  const answers = [puzzle.answers].flat();
   const used = correct ? furthest : null;
   const program = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState('');
@@ -175,15 +157,14 @@ export function Screen({
         data-correct={correct || undefined}
         data-wrong={result === 'incorrect' || undefined}
         data-empty={result === 'empty' || undefined}
-        data-bands={tuning.bands.length}
-        data-dense={dense || undefined}
-        data-short={(!dense && total < 16) || undefined}
+        data-density={density}
+        style={{ '--bands': bands.length } as CSSProperties}
       >
         <div className="screen-head" id={original ? 'confirmation' : undefined}>
           <div className="readout row">
             <h2 id="channel" className="row">
               <i className="lamp" aria-hidden="true" />
-              {puzzle.dlc ? 'DLC' : '正篇'} <span className="station-number">{pad(number)}</span>
+              {puzzle.bank} <span className="station-number">{puzzle.label}</span>
             </h2>
             <span className="byline row">
               <span className="author" title={puzzle.author}>
@@ -213,7 +194,7 @@ export function Screen({
               <div className="reference row" role="status">
                 <Icon name="check" />
                 <span className="sr-only">本题的正确答案是：</span>
-                <strong data-wide={answers.some((answer) => answer.length > 4) || undefined}>
+                <strong data-wide={wideAnswer || undefined}>
                   {answers.map((answer, index) => (
                     <span key={answer}>
                       {index > 0 && <span className="answer-separator">{' / '}</span>}
@@ -246,15 +227,15 @@ export function Screen({
             aria-label={scrollable ? '上下滚动阅读完整内容' : undefined}
           >
             {original ? (
-              <Letter puzzle={puzzle} printing={phase === 'printing'} matches={matches} />
+              <Letter puzzle={puzzle} printing={phase === 'printing'} selected={frequency} />
             ) : (
-              <Lines tuning={tuning} busy={busy} advance={() => onTune(level + 1)} />
+              <Lines spectrum={spectrum} {...controls} />
             )}
           </div>
         </div>
         <div className="signal" id={original ? undefined : 'confirmation'}>
           {!original && <RadioLink busy={busy} result={result} used={used} total={total} />}
-          <TuningScale {...scale} lookup={lookup} />
+          <TuningScale spectrum={spectrum} {...controls} lookup={lookup} />
         </div>
       </div>
     </section>

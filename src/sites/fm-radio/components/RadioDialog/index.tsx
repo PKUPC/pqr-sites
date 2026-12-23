@@ -79,11 +79,12 @@ function Rules() {
       <div className="example-control row">
         <Dial
           demo
-          level={level ?? 0}
+          disabled={false}
+          step={level ?? 0}
           total={5}
-          target={target}
+          dialTarget={target}
           onPreview={setTarget}
-          onChange={(value) => {
+          onTune={(value) => {
             setSent(false);
             setLevel(value);
           }}

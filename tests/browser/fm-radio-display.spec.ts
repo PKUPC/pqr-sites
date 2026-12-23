@@ -319,6 +319,28 @@ test('narrow glass keeps all seven frequency bands readable', async ({ page }) =
   }
 });
 
+test('long numbers keep the same rows of ten digits in the spectrum and the letter', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const groups = async () => {
+    const boxes = await bounds(page, '.digit-groups > span:not(.glyph)');
+    expect(boxes).toHaveLength(10);
+    return new Set(boxes.map((box) => box.y)).size;
+  };
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(radioUrl + '?preview=screen&stage=open#ch-14');
+    const rows = await groups();
+    expect(rows).toBe(width === 320 ? 5 : 2);
+    await page.locator('.knob').press('End');
+    expect(await groups()).toBe(rows);
+    await submit(answerInput(page, 14), '古戈尔');
+    await expect(page.locator('.power-digits')).toHaveText('1' + '0'.repeat(100));
+    expect(await groups()).toBe(rows);
+  }
+});
+
 test('the next cell reveals one group and the tuner can rewind without losing the high mark', async ({
   page,
 }) => {
