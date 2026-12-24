@@ -14,13 +14,12 @@ import { Icon, Logo } from './components/Icon';
 import { About } from './components/About';
 import { Channel, initialStations, type StationMemory } from './components/Channel';
 import { RadioCompletion, useRadioCompletion } from './components/RadioCompletion';
-import { RadioDialog } from './components/RadioDialog';
+import { RulesDialog, SecretDialog } from './components/RadioDialog';
+import { useRadioDialogs } from './components/RadioDialog/useRadioDialogs';
 import { initialReadings, receptionReport, storageId } from './reception';
 import { useRadioView } from './useRadioView';
 import { allStations, selectStations } from './selection';
 import { authors, mainIds, puzzles, stationIds } from './data';
-
-const rulesSeenKey = 'pqr:fm-radio:rules-seen:v1';
 
 const placements = [
   { id: 'side', label: '侧排', position: '右侧' },
@@ -56,7 +55,6 @@ export function App() {
   }, [firstLetter]);
   const receiver = useRef<HTMLElement>(null);
   const positionFocus = useRef<'previous' | 'next' | 'tuner' | null>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
   const report = useMemo(
     () => receptionReport(solved, readings, pending),
     [solved, readings, pending],
@@ -67,29 +65,12 @@ export function App() {
     [channels, current, filter],
   );
   const { currentChannel, hasUnsolved, onlyUnsolved, adjacent } = selection;
-  const rulesButton = useRef<HTMLButtonElement>(null);
-  const [dialog, setDialog] = useState<'rules' | 'secret' | null>(() => {
-    // A completed save goes straight to its milestone, never two dialogs in a row.
-    if (preview || mainComplete) return null;
-    try {
-      return localStorage.getItem(rulesSeenKey) === '1' ? null : 'rules';
-    } catch {
-      return 'rules';
-    }
-  });
-  useEffect(() => {
-    if (dialog !== 'rules' || preview) return;
-    try {
-      localStorage.setItem(rulesSeenKey, '1');
-    } catch {
-      // The dialog remains dismissible when the browser blocks storage.
-    }
-  }, [dialog, preview]);
+  const dialogs = useRadioDialogs(preview, mainComplete);
   const completion = useRadioCompletion({
     mainComplete,
     complete,
     view,
-    paused: !!dialog,
+    paused: dialogs.active,
   });
   // Synchronize completed stations, never another tab's dial position or draft.
   const receiveProgress = useEffectEvent(({ key, newValue: raw, storageArea }: StorageEvent) => {
@@ -106,13 +87,12 @@ export function App() {
     setReadings((prev) => ({ ...prev, ...incomingReadings }));
     progress.mergeProgress(incoming);
   });
-  function open(kind: 'rules' | 'secret' | 'completion', button: HTMLButtonElement) {
-    trigger.current = button;
-    if (kind === 'completion') completion.show();
-    else setDialog(kind);
+
+  const replayButton = useRef<HTMLButtonElement>(null);
+  function replay(event: React.MouseEvent<HTMLButtonElement>) {
+    replayButton.current = event.currentTarget;
+    completion.show();
   }
-  const replay = (event: React.MouseEvent<HTMLButtonElement>) =>
-    open('completion', event.currentTarget);
 
   // Switching is the only time we copy a station's state. Leave in-flight
   // replies on their own station and never carry a pointer or timer across.
@@ -193,7 +173,7 @@ export function App() {
           </span>
         </div>
         <nav className="row" aria-label="本期导航">
-          <button className="row" ref={rulesButton} onClick={(e) => open('rules', e.currentTarget)}>
+          <button className="row" ref={dialogs.rulesButton} onClick={dialogs.openRules}>
             <Icon name="rules" size={17} />
             <span>玩法说明</span>
           </button>
@@ -220,7 +200,7 @@ export function App() {
               onSaveFailure={() => setSaveFailed(true)}
               onSolve={solveStation}
               onReply={() => setPending(undefined)}
-              onSecret={(button) => open('secret', button)}
+              onSecret={dialogs.openSecret}
               onStep={adjacent(1) === current ? undefined : step}
               onlyUnsolved={onlyUnsolved}
             />
@@ -347,18 +327,15 @@ export function App() {
         <span>P&amp;KU Quiz Research</span>
         {!warning && !preview && <span>进度自动保存在当前浏览器</span>}
       </footer>
-      <RadioDialog
-        kind={dialog}
-        onDismiss={() => setDialog(null)}
-        returnFocus={() => trigger.current ?? rulesButton.current}
-      />
+      <RulesDialog {...dialogs.rules} />
+      <SecretDialog {...dialogs.secret} />
       <RadioCompletion
         open={completion.open}
         report={report}
         onDismiss={completion.onDismiss}
         returnFocus={() =>
           completion.manuallyOpened
-            ? trigger.current
+            ? replayButton.current
             : (receiver.current?.querySelector<HTMLInputElement>('.response input') ?? null)
         }
       />

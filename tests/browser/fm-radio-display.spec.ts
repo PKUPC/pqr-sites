@@ -80,6 +80,33 @@ test('opening rules show once, preserve the station and support turning the samp
   await expect(dialog).toHaveCount(0);
 });
 
+test('closing the secret station never mounts the rules during the exit transition', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(radioUrl + '?preview=screen');
+  const title = page.getByRole('button', { name: '调频广播', exact: true });
+  const secret = page.getByRole('dialog', { name: '零号电台' });
+  // A final visibility assertion misses a flash while the portal is still mounted.
+  const flashes = await page.evaluateHandle(() => {
+    const seen = new Set<string>();
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('[role="dialog"] h2').forEach((node) => seen.add(node.textContent));
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    return seen;
+  });
+  for (const action of ['关闭', '返回广播', 'Escape']) {
+    await title.click({ clickCount: 3 });
+    await expect(secret).toBeVisible();
+    if (action === 'Escape') await page.keyboard.press('Escape');
+    else await secret.getByRole('button', { name: action, exact: true }).click();
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    await expect(title).toBeFocused();
+  }
+  expect(await flashes.evaluate((seen) => [...seen])).toEqual(['零号电台']);
+});
+
 test('frequency labels stay centred over the same bands through tuning and lookup', async ({
   page,
 }) => {
