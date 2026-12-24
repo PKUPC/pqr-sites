@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { makeDialMarks } from '../../data';
 import { Icon } from '../Icon';
 import { Dial } from '../Tuner';
 
@@ -11,6 +12,9 @@ const example = [
   { char: '于', from: 191, to: 174, step: 4 },
   { char: '几', from: 229, to: 212, step: 5 },
 ];
+
+const total = 5;
+const marks = makeDialMarks(total, 1);
 
 export function TuningExample() {
   const [level, setLevel] = useState(1);
@@ -93,7 +97,8 @@ export function TuningExample() {
           demo
           disabled={false}
           step={level}
-          total={5}
+          total={total}
+          marks={marks}
           dialTarget={target}
           onPreview={setTarget}
           onTune={(value) => {

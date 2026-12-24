@@ -4,13 +4,10 @@ import { pad } from './types';
 
 const bankNames = ['正篇', 'DLC'] as const;
 
-// All stations with the same number of steps share a single ruler and dial.
-// Expand coordinates in memory so repeated SVG transforms stay out of the download.
-function makeScale(total: number) {
+// The five-step example labels every notch. Longer puzzles use a wider stride.
+export function makeDialMarks(total: number, dialStride: number) {
   const divisions = total <= 12 ? 5 : total <= 24 ? 3 : 2;
-  const dialStride = total <= 12 ? 2 : total <= 19 ? 3 : total <= 35 ? 5 : 10;
-  const rulerStride = total <= 9 ? 1 : total <= 18 ? 2 : total <= 35 ? 5 : 10;
-  const dial = Array.from({ length: total * divisions + 1 }, (_, tick) => {
+  return Array.from({ length: total * divisions + 1 }, (_, tick) => {
     const angle = dialArc * (tick / (total * divisions) - 0.5);
     const value = tick / divisions;
     const major = value === total || (value % dialStride === 0 && total - value >= total / 10);
@@ -21,6 +18,14 @@ function makeScale(total: number) {
       upright: major ? `rotate(${-angle},0,-103)` : undefined,
     };
   });
+}
+
+// All stations with the same number of steps share a single ruler and dial.
+// Expand coordinates in memory so repeated SVG transforms stay out of the download.
+function makeScale(total: number) {
+  const dialStride = total <= 12 ? 2 : total <= 19 ? 3 : total <= 35 ? 5 : 10;
+  const rulerStride = total <= 9 ? 1 : total <= 18 ? 2 : total <= 35 ? 5 : 10;
+  const dial = makeDialMarks(total, dialStride);
   const ticks = Array.from({ length: total + 1 }, (_, value) => ({
     position: { left: (100 * value) / total + '%' },
     label: pad(value),

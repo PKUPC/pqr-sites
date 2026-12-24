@@ -19,7 +19,15 @@ test('short landscape dialogs keep their content and close controls accessible',
   const dialog = page.getByRole('dialog');
   const close = dialog.getByRole('button', { name: '关闭', exact: true });
   await page.goto(stationUrl(2));
-  await expect(dialog.locator('.example-control .knob')).toBeInViewport({ ratio: 1 });
+  const knob = dialog.getByRole('button', { name: '按住旋钮转一转！' });
+  const scale = dialog.locator('.example-control .scale');
+  await expect(knob).toBeInViewport({ ratio: 1 });
+  await expect(scale).toBeInViewport({ ratio: 1 });
+  await expect(scale.locator('text')).toHaveText(['0', '1', '2', '3', '4', '5']);
+  await expect(scale.locator('.live text')).toHaveText('1');
+  await knob.click();
+  await expect(scale.locator('.live text')).toHaveText('2');
+  await expect(dialog.locator('.example-hint')).toBeInViewport({ ratio: 1 });
   await expect(close).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');
   await page.locator('.call-sign').click({ clickCount: 3 });
