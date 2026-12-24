@@ -41,7 +41,21 @@ test('opening rules show once, preserve the station and support turning the samp
   expect(await stored(page, seen)).toBeNull();
   await page.goto(stationUrl(27));
   await expect(dialog).toBeVisible();
-  const knob = dialog.getByRole('button', { name: '点旋钮/旋转调频' });
+  const knob = dialog.getByRole('button', { name: '按住旋钮转一转！' });
+  const face = dialog.locator('.knob-face');
+  const letters = dialog.locator('.example-map text[y="60"]');
+  await expect(face).toHaveAttribute('data-level', '01');
+  await expect(letters).toHaveText(['五', '五']);
+  await expect(dialog.locator('.example-blank')).toHaveCount(4);
+  await expect(dialog.locator('.example-hint')).toHaveText('出现次数多的字先亮，随时可以发答案！');
+  await dialog.getByRole('button', { name: '发送' }).click();
+  await expect(dialog.locator('.example-send')).toHaveText('解码成功');
+  await knob.click();
+  await expect(letters).toHaveText(['五', '五', '加']);
+  await expect(dialog.locator('.example-send')).toHaveText('发送');
+  await knob.press('Home');
+  await expect(letters).toHaveCount(0);
+  await expect(dialog.locator('.example-blank')).toHaveCount(6);
   const box = (await knob.boundingBox())!;
   const x = box.x + box.width / 2,
     y = box.y + box.height / 2,
@@ -50,14 +64,15 @@ test('opening rules show once, preserve the station and support turning the samp
   await page.mouse.down();
   await page.mouse.move(x + r, y, { steps: 8 });
   await page.mouse.up();
-  await expect(dialog.locator('.knob-face')).toHaveAttribute('data-level', '02');
+  await expect(face).toHaveAttribute('data-level', '02');
+  await expect(letters).toHaveText(['五', '五', '加']);
   await expect(page.locator('.receiver .step-count b')).toHaveText('0');
   await page.reload();
   await expect(page.locator('.receiver')).toHaveAttribute('data-puzzle-id', '27');
   await expect(dialog).toHaveCount(0);
   const rules = namedButton(page, '玩法说明');
   await rules.click();
-  await expect(dialog).toBeVisible();
+  await expect(face).toHaveAttribute('data-level', '01');
   await page.keyboard.press('Escape');
   await expect(rules).toBeFocused();
   await page.reload();

@@ -93,7 +93,7 @@ export function Dial(props: DialProps) {
         type="button"
         disabled={disabled}
         className="knob"
-        aria-label={demo ? '点旋钮/旋转调频' : `调谐，已解码 ${step} / ${total} 种字`}
+        aria-label={demo ? '按住旋钮转一转！' : `调谐，已解码 ${step} / ${total} 种字`}
         aria-describedby={demo ? undefined : 'knob-help'}
         {...handlers}
         onKeyDown={key}

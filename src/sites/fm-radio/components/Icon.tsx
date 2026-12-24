@@ -11,8 +11,7 @@ const strokes = {
   close: 'm5 5 14 14M19 5 5 19',
   check: 'm4 12 5 5L20 6',
   down: 'm6 9 6 6 6-6',
-  touch:
-    'M9 11V5a2 2 0 0 1 4 0v7-3a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v4c0 2-1 5-3 6H9L3 14c-1-2 1-4 3-2l3 3z',
+  turn: 'M22 7Q11 4 3 16M3 9v7l7 1',
 };
 
 export function Icon({ name, size = 20 }: { name: keyof typeof strokes; size?: number }) {

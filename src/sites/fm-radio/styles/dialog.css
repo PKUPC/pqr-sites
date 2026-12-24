@@ -80,7 +80,7 @@
   outline-offset: -3px;
 }
 .example-control {
-  gap: clamp(6px, 2.4cqi, 12px);
+  gap: clamp(4px, 1.6cqi, 8px);
   margin: 12px 0 0 -5px;
   text-align: left;
 }
@@ -94,16 +94,16 @@
   touch-action: none;
 }
 .example-control p:first-child {
-  gap: 0.35em;
-  font: 650 1.2em/1.68 var(--sans);
+  font: 650 1.2em/1.6 var(--sans);
 }
 .example-control p + p {
   color: var(--muted);
   margin-top: 3px;
 }
-.example-control svg {
+.example-control > svg {
   color: var(--accent-ink);
-  width: 18px;
+  width: clamp(24px, 8cqi, 36px);
+  flex: none;
 }
 .example {
   margin: 0;
@@ -148,15 +148,25 @@
 .example-counts text:first-child {
   color: var(--wave);
 }
-.example-map g:not(.example-counts) {
-  opacity: 0.25;
-  transition: opacity 150ms;
+.example-map g:not([data-lit], .example-counts) text {
+  fill: #b2a896;
 }
-.example-map g[data-lit] {
-  opacity: 1;
+.example-map .example-blank {
+  stroke: #8e826e;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.example-hint {
+  text-align: right;
+  padding-bottom: 11px;
+  font-size: max(12px, 0.95em);
+}
+.example-hint strong {
+  font-weight: 550;
+  color: var(--memory);
 }
 .example-answer {
-  padding: 10px 0 12px;
+  padding: 9px 0 5px;
   border-top: 1px solid #f5d6ad30;
   margin-top: 10px;
 }
@@ -174,7 +184,7 @@
   justify-self: end;
   gap: 5px;
   min-height: 44px;
-  margin: -7px -4px;
+  margin: -7px -4px -5px;
   padding: 8px 10px;
   border-radius: 5px;
   font: 600 15px/1.68 var(--sans);
@@ -211,12 +221,14 @@
   }
   .example-control {
     margin: 0;
-    flex-wrap: wrap;
     justify-content: center;
     gap: 4px;
   }
+  .example-control > svg {
+    width: clamp(22px, 4cqi, 30px);
+  }
   .example-control .dial {
-    width: clamp(78px, 13cqi, 90px);
+    width: clamp(74px, 13cqi, 90px);
   }
   .night-sky {
     grid-row: span 2;

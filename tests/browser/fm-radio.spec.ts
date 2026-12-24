@@ -499,8 +499,10 @@ test('about is always open below the channel keys and rules return focus', async
   const rules = namedButton(page, '玩法说明');
   await rules.press('Enter');
   const dialog = page.getByRole('dialog');
-  const dial = dialog.getByRole('button', { name: '点旋钮/旋转调频' });
+  const dial = dialog.getByRole('button', { name: '按住旋钮转一转！' });
   const words = dialog.locator('.example-map g[data-lit] text:first-child');
+  await expect(words).toHaveText(['五', '五']);
+  await dial.press('End');
   await expect(words).toHaveText(['五', '五', '加', '等', '于', '几']);
   await expect(dialog.locator('.example-answer b')).toHaveText('10');
   await dial.press('Enter');
