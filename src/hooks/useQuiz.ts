@@ -20,10 +20,16 @@ export function useQuiz<T extends Pick<Puzzle, 'id' | 'author' | 'difficulty'>>(
 }: {
   storageId: string;
   puzzles: T[];
-  preview?: boolean | readonly number[];
+  preview?: boolean;
   getAuthors?: (puzzle: T) => string[];
 }) {
-  const progress = useProgress(storageId, puzzles, preview);
+  const progress = useProgress(
+    storageId,
+    puzzles,
+    preview
+      ? { mode: 'readonly', initialSolvedIds: puzzles.map((puzzle) => puzzle.id) }
+      : { mode: 'saved' },
+  );
   const [author, setAuthor] = useState('');
   const [order, setOrder] = useState('original');
   const returnFocus = useRef<HTMLInputElement | null>(null);

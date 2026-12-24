@@ -193,7 +193,7 @@ export function App() {
               ref={snapshot}
               saved={stations[current]}
               solved={currentChannel.solved || view.sample === 'letter'}
-              preview={preview}
+              progressMode={view.progress.mode}
               initialReading={readings[current]}
               showLookupTip={firstLetter === current}
               onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}

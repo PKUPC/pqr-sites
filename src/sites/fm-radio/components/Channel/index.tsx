@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useAnswer, type AnswerResult } from '../../../../components/PuzzleCard/useAnswer';
 import type { RadioPuzzle } from '../../types';
+import type { ProgressOptions } from '../../../../hooks/useProgress';
 import type { RadioView } from '../../useRadioView';
 import { readResume, saveReading, saveResume, type Readings } from '../../reception';
 import { Icon } from '../Icon';
@@ -51,7 +52,7 @@ interface ChannelProps {
   onSolve: (answer: string, used?: number | null) => void;
   ref: Ref<StationMemory>;
   saved: StationMemory;
-  preview: boolean;
+  progressMode: ProgressOptions['mode'];
   initialReading: number | null;
   onSaveFailure: () => void;
   onReply: () => void;
@@ -63,7 +64,9 @@ interface ChannelProps {
 }
 
 export function Channel(props: ChannelProps) {
-  const { puzzle, saved, preview, onStep, onSaveFailure, solved } = props;
+  const { puzzle, saved, progressMode, onStep, onSaveFailure, solved } = props;
+  const preview = progressMode !== 'saved';
+  const readOnly = progressMode === 'readonly';
   const { id, spectrum } = puzzle;
   const [level, setLevel] = useState(saved.level);
   const [letter, setLetter] = useState(saved.letter);
@@ -139,7 +142,7 @@ export function Channel(props: ChannelProps) {
   const { busy, phase, locked } = signal;
   const controls = { step: level, dialTarget, onTune, disabled: busy };
   const result = busy ? null : feedback;
-  const canSend = !locked && !original;
+  const canSend = !readOnly && !locked && !original;
   const invalid = result === 'correct' ? null : result;
   const action = original ? 'next' : result === 'correct' ? 'recall' : 'send';
   return (
@@ -172,7 +175,7 @@ export function Channel(props: ChannelProps) {
             ref={inputRef}
             {...inputProps}
             aria-label={`${puzzle.bank}第 ${puzzle.number} 题答案`}
-            readOnly={busy}
+            readOnly={readOnly || busy}
             onChange={(event) => {
               returnToGrid();
               draft.current = event.currentTarget.value;

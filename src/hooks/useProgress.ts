@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { decodeProgress, encodeProgress, progressKey } from '../lib/progress';
 import type { Puzzle } from '../types/puzzle';
 
-// A preview starts with all puzzles or a specific subset solved. Its progress
-// never touches the player's saved answers, even when they keep playing.
-export function useProgress(
-  id: string,
-  puzzles: Pick<Puzzle, 'id'>[],
-  preview: boolean | readonly number[],
-) {
+// Preview data and the right to answer are independent of each other.
+export type ProgressOptions =
+  { mode: 'saved' } | { mode: 'readonly' | 'practice'; initialSolvedIds: readonly number[] };
+
+export function useProgress(id: string, puzzles: Pick<Puzzle, 'id'>[], options: ProgressOptions) {
   const read = () =>
     decodeProgress(
       localStorage.getItem(progressKey(id)),
@@ -16,10 +14,8 @@ export function useProgress(
     );
   const [snapshot, setSnapshot] = useState(() => {
     const answers: Record<number, string> = {};
-    if (preview) {
-      const ids = preview === true ? puzzles.map((puzzle) => puzzle.id) : preview;
-      return { solved: new Set(ids), answers, warning: '' };
-    }
+    if (options.mode !== 'saved')
+      return { solved: new Set(options.initialSolvedIds), answers, warning: '' };
     try {
       return { ...read(), warning: '' };
     } catch {
@@ -31,11 +27,11 @@ export function useProgress(
     }
   });
   function solve(puzzleId: number, answer: string) {
-    if (preview === true) return;
+    if (options.mode === 'readonly') return;
     const solved = new Set(snapshot.solved).add(puzzleId);
     let answers = { ...snapshot.answers, [puzzleId]: answer };
     let warning = '';
-    if (preview) {
+    if (options.mode === 'practice') {
       setSnapshot({ solved, answers, warning });
       return;
     }
@@ -54,7 +50,7 @@ export function useProgress(
   // A site can accept progress from another tab without saving it back or
   // treating an incoming answer as a local submission.
   function mergeProgress(incoming: ReturnType<typeof decodeProgress>) {
-    if (preview) return;
+    if (options.mode !== 'saved') return;
     setSnapshot((previous) => ({
       ...previous,
       solved: new Set([...previous.solved, ...incoming.solved]),

@@ -69,6 +69,9 @@ test('preset totals distinguish a finished bank from a partial one without openi
   await page.goto(radioUrl + '?layout=bottom&preview=presets#ch-24');
   await expect(banks.locator('.bank-count')).toHaveText(['18题', '11题']);
   await expect(dialog).not.toBeVisible();
+  await namedButton(page, '返回频谱').click();
+  await expect(answerInput(page, 24)).toHaveJSProperty('readOnly', true);
+  await expect(namedButton(page, '发送答案')).toBeDisabled();
   const replay = banks.last().getByRole('button');
   await replay.click();
   await expectCompletionMeters(dialog, 11);

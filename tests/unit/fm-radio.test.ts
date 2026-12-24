@@ -118,25 +118,32 @@ it('uses the same filtered order for station keys, wraparound and the last solve
   expect(selectStations(finished.channels, 29, filter).onlyUnsolved).toBe(false);
 });
 
-it('isolates previews and distinguishes manual replay from opening a completion', () => {
+it('separates progress storage, answering and automatic completion in preview links', () => {
   const view = (search: string) => readRadioView(new URLSearchParams(search));
-  expect(view('layout=bottom')).toMatchObject({ preview: false, initialPlacement: 'bottom' });
+  expect(view('layout=bottom')).toMatchObject({
+    preview: false,
+    initialPlacement: 'bottom',
+    progress: { mode: 'saved' },
+  });
   expect(view('preview=screen&stage=letter')).toMatchObject({
     preview: true,
-    progress: [],
+    progress: { mode: 'practice', initialSolvedIds: [] },
     sample: 'letter',
     completion: 'off',
   });
-  expect(view('preview=presets&stage=main')).toMatchObject({
-    preview: true,
-    progress: mainIds,
-    completion: 'manual',
-  });
-  expect(view('preview=completion')).toMatchObject({
-    preview: true,
-    progress: true,
-    completion: 'auto',
-  });
+  for (const mode of ['presets', 'completion']) {
+    const completion = mode === 'presets' ? 'manual' : 'auto';
+    expect(view('preview=' + mode + '&stage=main')).toMatchObject({
+      preview: true,
+      progress: { mode: 'practice', initialSolvedIds: mainIds },
+      completion,
+    });
+    expect(view('preview=' + mode)).toMatchObject({
+      preview: true,
+      progress: { mode: 'readonly', initialSolvedIds: stationIds },
+      completion,
+    });
+  }
 });
 
 it('keeps the programme order and difficulty separate from persistent channel IDs', () => {
