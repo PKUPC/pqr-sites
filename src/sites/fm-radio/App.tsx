@@ -4,7 +4,8 @@ import { About } from './components/About';
 import { Channel } from './components/Channel';
 import { useStationMemory } from './components/Channel/useStationMemory';
 import { PresetDeck } from './components/PresetDeck';
-import { RadioCompletion, useRadioCompletion } from './components/RadioCompletion';
+import { RadioCompletion } from './components/RadioCompletion';
+import { useRadioCompletion } from './components/RadioCompletion/useRadioCompletion';
 import { RulesDialog, SecretDialog } from './components/RadioDialog';
 import { useRadioDialogs } from './components/RadioDialog/useRadioDialogs';
 import { useRadioProgress, useProgressSync } from './useRadioProgress';
@@ -33,7 +34,9 @@ export function App() {
   const completion = useRadioCompletion({
     mainComplete,
     complete,
-    view,
+    preview,
+    mode: view.completion,
+    awaitingLetter: progress.awaitingLetter,
     paused: dialogs.active,
   });
   useProgressSync(progress.sync, completion.receiveMilestones);
@@ -89,7 +92,9 @@ export function App() {
               onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}
               onSaveFailure={progress.onSaveFailure}
               onSolve={(answer, used) => progress.solveStation(current, answer, used)}
-              onReply={progress.finishReply}
+              onReply={progress.receiveReply}
+              onReplyFinished={progress.finishReply}
+              onLetterVisible={completion.onLetterVisible}
               onSecret={dialogs.openSecret}
               onStep={onStep}
               onlyUnsolved={onlyUnsolved}

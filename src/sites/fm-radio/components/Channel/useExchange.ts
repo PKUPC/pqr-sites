@@ -9,8 +9,14 @@ const nextPhase = {
   printing: undefined,
 } as const;
 
+interface ExchangeEvents {
+  onReply: () => void;
+  onLetter: () => void;
+  onFinished: () => void;
+}
+
 // Only the current station owns timers. Its saved view already includes the verdict.
-export function useExchange(retrying: boolean, onReply: () => void, onLetter: () => void) {
+export function useExchange(retrying: boolean, { onReply, onLetter, onFinished }: ExchangeEvents) {
   const retry = useRef(retrying);
   const [phase, setPhase] = useState<Phase>();
   const [timing, setTiming] = useState(() => exchangeTimes(retrying));
@@ -21,8 +27,8 @@ export function useExchange(retrying: boolean, onReply: () => void, onLetter: ()
     if (!reducedMotion()) return setPhase('tx');
     setPhase(undefined);
     if (correct) {
-      onReply();
       onLetter();
+      onFinished();
     }
   }
 
@@ -32,6 +38,7 @@ export function useExchange(retrying: boolean, onReply: () => void, onLetter: ()
       onReply();
     }
     if (current === 'success') onLetter();
+    if (current === 'printing') onFinished();
     setPhase(nextPhase[current]);
   });
 
@@ -42,6 +49,16 @@ export function useExchange(retrying: boolean, onReply: () => void, onLetter: ()
     return () => clearTimeout(timer);
   }, [phase, duration]);
 
-  const print = (open: boolean) => setPhase(open && !reducedMotion() ? 'printing' : undefined);
+  function print(open: boolean) {
+    if (open && !reducedMotion()) {
+      // Reopening an unread letter after an interruption cancels the old reading timer.
+      onReply();
+      setPhase('printing');
+      return;
+    }
+    // Returning to the grid can interrupt either the success message or the letter.
+    setPhase(undefined);
+    onFinished();
+  }
   return { signal: signalFor(phase, timing), transmit, print, retry };
 }

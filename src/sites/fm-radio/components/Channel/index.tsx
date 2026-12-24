@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useAnswer } from '../../../../components/PuzzleCard/useAnswer';
 import type { RadioPuzzle } from '../../types';
 import type { ProgressOptions } from '../../../../hooks/useProgress';
@@ -21,6 +21,8 @@ interface ChannelProps {
   initialReading: number | null;
   onSaveFailure: () => void;
   onReply: () => void;
+  onReplyFinished: () => void;
+  onLetterVisible?: () => void;
   onRead: () => void;
   onSecret: (trigger: HTMLButtonElement) => void;
   onlyUnsolved: boolean;
@@ -54,7 +56,11 @@ export function Channel(props: ChannelProps) {
     if (letter === 'unread') props.onRead();
     setLetter('open');
   }
-  const { signal, print, transmit, retry } = useExchange(saved.retry, props.onReply, revealLetter);
+  const { signal, print, transmit, retry } = useExchange(saved.retry, {
+    onReply: props.onReply,
+    onLetter: revealLetter,
+    onFinished: props.onReplyFinished,
+  });
 
   // Resolving a correct answer before changing channels opens its letter on return.
   useImperativeHandle(props.ref, () => ({
@@ -105,6 +111,12 @@ export function Channel(props: ChannelProps) {
   }
 
   const { busy, phase, locked } = signal;
+  const { onLetterVisible } = props;
+  const readable = original && phase !== 'printing';
+  useEffect(() => {
+    if (readable) onLetterVisible?.();
+  }, [readable, onLetterVisible]);
+
   const controls = { step: level, dialTarget, onTune, disabled: busy };
   const result = busy ? null : feedback;
   const canSend = !readOnly && !locked && !original;

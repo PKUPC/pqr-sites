@@ -1,49 +1,8 @@
-import { useEffect, useState, type PointerEvent, type CSSProperties } from 'react';
-import { Completion, useCompletion } from '../../../../components/Completion';
-import { percentOf, storageId, type RadioReport } from '../../reception';
-import { completionDelay } from '../../motion';
-import type { RadioView } from '../../useRadioView';
+import { useState, type PointerEvent, type CSSProperties } from 'react';
+import { Completion } from '../../../../components/Completion';
+import { percentOf, type RadioReport } from '../../reception';
 import { ReceiverArt } from './ReceiverArt';
 import { SolvedCount } from '../Instrument';
-
-interface Milestones {
-  mainComplete: boolean;
-  complete: boolean;
-  view: RadioView;
-  paused: boolean;
-}
-export function useRadioCompletion({ mainComplete, complete, view, paused }: Milestones) {
-  const { preview } = view;
-  // A single last answer can finish both banks. In that case only sign off once.
-  const stage = complete ? 'all' : mainComplete ? 'main' : null;
-  const [ready, setReady] = useState(stage);
-  useEffect(() => {
-    if (!stage || stage === ready) return;
-    const timer = setTimeout(() => setReady(stage), completionDelay());
-    return () => clearTimeout(timer);
-  }, [stage, ready]);
-
-  const available = view.completion !== 'off' && !paused && stage !== null && stage === ready;
-  const main = useCompletion({
-    storageId: storageId + ':main',
-    complete: available && !complete,
-    preview,
-  });
-  const all = useCompletion({ storageId, complete: available && complete, preview });
-  // Only the tab that solved the last station should automatically celebrate.
-  // Other open tabs still offer manual replay once their scores are updated.
-  function receiveMilestones(finishedMain: boolean, finishedAll: boolean) {
-    if (finishedMain) main.onDismiss();
-    if (finishedAll) all.onDismiss();
-  }
-  const active = complete ? all : main;
-  return {
-    ...active,
-    open: active.open && (view.completion === 'auto' || active.manuallyOpened),
-    available,
-    receiveMilestones,
-  };
-}
 
 type Bank = RadioReport['banks'][number];
 type Cursor = { bank: Bank; index: number };

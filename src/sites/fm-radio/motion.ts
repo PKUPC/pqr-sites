@@ -22,11 +22,6 @@ export function signalFor(phase: Phase | undefined, timing: typeof normal) {
 
 export type RadioSignal = ReturnType<typeof signalFor>;
 
-export function completionDelay() {
-  // Leave time to read the letter even when the reveal is instantaneous.
-  return 600 + (reducedMotion() ? 0 : reply.success + reply.printing);
-}
-
 export function letterInterval(length: number) {
   return Math.min(24, (reply.printing - 180) / length);
 }

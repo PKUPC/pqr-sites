@@ -306,6 +306,114 @@ test('finishing the main and DLC banks together waits for the full solution and 
   await expect(dialog).not.toBeVisible();
 });
 
+test('a delayed reveal still leaves 600 ms to read the finished letter', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await seed(page, savedGame(puzzles.filter((p) => p.id !== 7)));
+  const input = await openWithClock(page, 7);
+  await submit(input, '顶针');
+  await checkTransmission(page);
+  await expectSolved(page, '正篇', 18);
+
+  // Simulate a suspended tab. A late success timer starts printing at 1200 ms.
+  await page.clock.fastForward(1200);
+  const letter = page.locator('.letter[data-printing]');
+  const dialog = page.getByRole('dialog');
+  await expect(letter).toBeVisible();
+  await page.clock.fastForward(670);
+  // The previous fixed deadline (1870 ms) fell in the middle of this letter.
+  await expect(letter).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.clock.fastForward(180);
+  await expect(page.locator('.station-note')).toBeVisible();
+  await page.clock.fastForward(599);
+  await expect(dialog).toHaveCount(0);
+  await page.clock.fastForward(1);
+  await expect(dialog).toContainText('全部 29 道题');
+});
+
+test('reopening the last letter after interrupting success restarts the reading time', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await seed(page, savedGame(puzzles.filter((p) => p.id !== 7)));
+  const input = await openWithClock(page, 7);
+  await submit(input, '顶针');
+  await checkTransmission(page);
+
+  await page.clock.fastForward(150);
+  await expect(page.locator('.receiver')).toHaveAttribute('data-phase', 'success');
+  await page.locator('#tuner').press('ArrowRight');
+  await page.clock.fastForward(200);
+  await namedButton(page, '电台来信').press('Enter');
+
+  // The original deadline arrives 400 ms into the manually opened letter.
+  const dialog = page.getByRole('dialog');
+  await page.clock.fastForward(400);
+  await expect(page.locator('.letter[data-printing]')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+
+  await page.clock.fastForward(450);
+  await expect(page.locator('.station-note')).toBeVisible();
+  await page.clock.fastForward(599);
+  await expect(dialog).toHaveCount(0);
+  await page.clock.fastForward(1);
+  await expect(dialog).toContainText('全部 29 道题');
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`each reread before completion gets a fresh 600 ms (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await seed(page, savedGame(puzzles.filter((p) => p.id !== 7)));
+    const input = await openWithClock(page, 7);
+    await submit(input, '顶针');
+    if (reducedMotion === 'no-preference') {
+      await checkTransmission(page);
+      await page.clock.fastForward(420);
+      await expect(page.locator('.letter[data-printing]')).toBeVisible();
+      await page.clock.fastForward(180);
+    }
+
+    const dialog = page.getByRole('dialog');
+    // Reopen 100 ms before the previous deadline, then repeat during the new window.
+    for (const wait of [500, 300]) {
+      await namedButton(page, '返回频谱').press('Enter');
+      await page.clock.fastForward(wait);
+      await namedButton(page, '重读来信').press('Enter');
+      await expect(page.locator('.station-note')).toBeVisible();
+      await page.clock.fastForward(100);
+      await expect(dialog).toHaveCount(0);
+    }
+    await page.clock.fastForward(499);
+    await expect(dialog).toHaveCount(0);
+    await page.clock.fastForward(1);
+    await expect(dialog).toContainText('全部 29 道题');
+  });
+}
+
+test('leaving the last station during transmission does not block completion', async ({ page }) => {
+  await seed(page, savedGame(puzzles.filter((p) => p.id !== 7)));
+  const input = await openWithClock(page, 7);
+  await submit(input, '顶针');
+  await expect(page.locator('.receiver')).toHaveAttribute('data-phase', 'tx');
+  await namedButton(page, '下一台').press('Enter');
+  await expect(answerInput(page, 24)).toBeVisible();
+  await page.clock.fastForward(600);
+  await expect(page.getByRole('dialog')).toContainText('全部 29 道题');
+});
+
+test('reduced motion skips the reveal but keeps time to read the last letter', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await seed(page, savedGame(puzzles.filter((p) => p.id !== 7)));
+  const input = await openWithClock(page, 7);
+  await submit(input, '顶针');
+  await expect(page.locator('.station-note')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await page.clock.fastForward(599);
+  await expect(dialog).toHaveCount(0);
+  await page.clock.fastForward(1);
+  await expect(dialog).toContainText('全部 29 道题');
+});
+
 test('narrow main preview can be replayed without changing existing progress or reveal records', async ({
   page,
 }) => {

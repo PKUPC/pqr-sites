@@ -6,7 +6,7 @@ import type { ScreenSample } from './types';
 export type Placement = 'side' | 'bottom';
 export type CompletionMode = 'auto' | 'manual' | 'off';
 
-interface Mode {
+interface RadioView {
   name?: string;
   progress: ProgressOptions;
   completion: CompletionMode;
@@ -14,7 +14,7 @@ interface Mode {
   positionMeter?: boolean;
 }
 
-function viewFor(params: URLSearchParams): Mode {
+function viewFor(params: URLSearchParams): RadioView {
   const mode = params.get('preview');
   const stage = params.get('stage');
   if (mode === 'screen') {
@@ -48,8 +48,6 @@ export function readRadioView(params: URLSearchParams) {
   const initialPlacement: Placement = params.get('layout') === 'bottom' ? 'bottom' : 'side';
   return { ...view, initialPlacement, preview: view.progress.mode !== 'saved' };
 }
-
-export type RadioView = ReturnType<typeof readRadioView>;
 
 export function useRadioView() {
   const [view] = useState(() => readRadioView(new URLSearchParams(location.search)));

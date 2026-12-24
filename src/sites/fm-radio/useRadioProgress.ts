@@ -4,6 +4,8 @@ import { decodeProgress, progressKey } from '../../lib/progress';
 import { mainIds, puzzles, stationIds } from './data';
 import { initialReadings, receptionReport, storageId } from './reception';
 
+type Reply = { phase: 'pending'; id: number } | { phase: 'revealing' };
+
 export function useRadioProgress(options: ProgressOptions, positionMeter = false) {
   const preview = options.mode !== 'saved';
   const {
@@ -18,7 +20,9 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
   );
   const [saveFailed, setSaveFailed] = useState(false);
   const warning = storageWarning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
-  const [pending, setPending] = useState<number>();
+  // The deck counts the answer as soon as it arrives. Completion waits for the letter.
+  const [reply, setReply] = useState<Reply>();
+  const pending = reply?.phase === 'pending' ? reply.id : undefined;
   const report = useMemo(
     () => receptionReport(solved, readings, pending),
     [solved, readings, pending],
@@ -27,7 +31,7 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
   function solveStation(id: number, answer: string, used?: number | null) {
     if (used !== undefined) {
       setReadings((prev) => ({ ...prev, [id]: used }));
-      setPending(id);
+      setReply({ phase: 'pending', id });
     }
     solve(id, answer);
   }
@@ -46,7 +50,9 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
     solveStation,
     sync: { preview, solved, mergeStations },
     onSaveFailure: () => setSaveFailed(true),
-    finishReply: () => setPending(undefined),
+    awaitingLetter: reply !== undefined,
+    receiveReply: () => setReply({ phase: 'revealing' }),
+    finishReply: () => setReply(undefined),
   };
 }
 
