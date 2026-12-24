@@ -1,49 +1,14 @@
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { useAnswer, type AnswerResult } from '../../../../components/PuzzleCard/useAnswer';
+import { useAnswer } from '../../../../components/PuzzleCard/useAnswer';
 import type { RadioPuzzle } from '../../types';
 import type { ProgressOptions } from '../../../../hooks/useProgress';
-import type { RadioView } from '../../useRadioView';
-import { readResume, saveReading, saveResume, type Readings } from '../../reception';
+import { saveReading, saveResume } from '../../reception';
 import { Icon } from '../Icon';
 import { Nameplate } from './Nameplate';
 import { Screen } from '../Screen';
 import { Tuner } from '../Tuner';
 import { useExchange } from './useExchange';
-
-export interface StationMemory {
-  level: number;
-  peak: number | null;
-  draft?: string;
-  letter: 'unread' | 'open' | 'closed';
-  feedback: AnswerResult | null;
-  retry: boolean;
-}
-
-// Capture drafts and tuning once, before another tab can update storage.
-// Only the selected station needs a live answer form and exchange timer.
-export function initialStations(
-  puzzles: RadioPuzzle[],
-  solved: ReadonlySet<number>,
-  readings: Readings,
-  { preview, sample }: RadioView,
-) {
-  const stations: Record<number, StationMemory> = {};
-  for (const { id, spectrum } of puzzles) {
-    const { total } = spectrum;
-    const resume = preview ? undefined : readResume(id, total);
-    const done = solved.has(id) || sample === 'letter';
-    const level = sample && sample !== 'open' ? Math.round(total * 0.55) : (resume?.level ?? 0);
-    stations[id] = {
-      level,
-      peak: !done && level ? Math.max(level, readings[id] ?? 0) : readings[id],
-      draft: done ? undefined : resume?.draft,
-      letter: done ? 'open' : 'unread',
-      feedback: null,
-      retry: false,
-    };
-  }
-  return stations;
-}
+import type { StationMemory } from './useStationMemory';
 
 interface ChannelProps {
   puzzle: RadioPuzzle;

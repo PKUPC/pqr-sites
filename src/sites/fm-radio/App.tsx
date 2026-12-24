@@ -1,70 +1,34 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
-import { useProgress } from '../../hooks/useProgress';
-import { decodeProgress, progressKey } from '../../lib/progress';
-import { SolvedCount } from './components/Instrument';
+import { useEffect, useRef, useState } from 'react';
 import { Icon, Logo } from './components/Icon';
 import { About } from './components/About';
-import { Channel, initialStations, type StationMemory } from './components/Channel';
+import { Channel } from './components/Channel';
+import { useStationMemory } from './components/Channel/useStationMemory';
+import { PresetDeck } from './components/PresetDeck';
 import { RadioCompletion, useRadioCompletion } from './components/RadioCompletion';
 import { RulesDialog, SecretDialog } from './components/RadioDialog';
 import { useRadioDialogs } from './components/RadioDialog/useRadioDialogs';
-import { initialReadings, receptionReport, storageId } from './reception';
+import { useRadioProgress, useProgressSync } from './useRadioProgress';
 import { useRadioView } from './useRadioView';
-import { allStations, selectStations } from './selection';
-import { authors, mainIds, puzzles, stationIds } from './data';
-
-const placements = [
-  { id: 'side', label: '侧排', position: '右侧' },
-  { id: 'bottom', label: '底排', position: '底部' },
-] as const;
-
-function selectedId() {
-  const id = Number(location.hash.match(/^#ch-(\d+)$/)?.[1]);
-  return stationIds.includes(id) ? id : stationIds[0];
-}
+import { useStationNavigation } from './useStationNavigation';
 
 export function App() {
   const { view, placement, placeKeys } = useRadioView();
-  const { preview, positionMeter } = view;
-  const progress = useProgress(storageId, puzzles, view.progress);
-  const { solved, answers, solve, warning: storageWarning } = progress;
-  const [readings, setReadings] = useState(() =>
-    initialReadings(puzzles, preview ? (positionMeter ? new Set<number>() : solved) : undefined),
-  );
-  const [current, setCurrent] = useState(selectedId);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const warning = storageWarning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
-  const [stations, remember] = useState(() => initialStations(puzzles, solved, readings, view));
-  const snapshot = useRef<StationMemory>(null);
-  const [pending, setPending] = useState<number>();
-  const [filter, setFilter] = useState(allStations);
-  // undefined = no letter yet, null = the one-time tip has expired.
-  const [firstLetter, setFirstLetter] = useState<number | null>();
-  useEffect(() => {
-    if (firstLetter == null) return;
-    const timer = setTimeout(() => setFirstLetter(null), 6000);
-    return () => clearTimeout(timer);
-  }, [firstLetter]);
-  const receiver = useRef<HTMLElement>(null);
-  const positionFocus = useRef<'previous' | 'next' | 'tuner' | null>(null);
-  const report = useMemo(
-    () => receptionReport(solved, readings, pending),
-    [solved, readings, pending],
-  );
+  const { preview } = view;
+  const progress = useRadioProgress(view.progress, view.positionMeter);
+  const { report, warning } = progress;
   const { banks, channels, mainComplete, complete } = report;
-  const selection = useMemo(
-    () => selectStations(channels, current, filter),
-    [channels, current, filter],
-  );
-  const { currentChannel, hasUnsolved, onlyUnsolved, adjacent } = selection;
+  const memory = useStationMemory({
+    channels,
+    readings: progress.readings,
+    preview,
+    sample: view.sample,
+  });
+  const { receiver, onStep, selection } = useStationNavigation(channels, (id) => {
+    memory.remember(id);
+    progress.finishReply();
+  });
+  const { currentChannel, onlyUnsolved } = selection;
+  const current = currentChannel.puzzle.id;
   const dialogs = useRadioDialogs(preview, mainComplete);
   const completion = useRadioCompletion({
     mainComplete,
@@ -72,21 +36,7 @@ export function App() {
     view,
     paused: dialogs.active,
   });
-  // Synchronize completed stations, never another tab's dial position or draft.
-  const receiveProgress = useEffectEvent(({ key, newValue: raw, storageArea }: StorageEvent) => {
-    if (key !== progressKey(storageId) || !raw || storageArea !== localStorage) return;
-    const incoming = decodeProgress(raw, stationIds);
-    const added = puzzles.filter((p) => incoming.solved.has(p.id) && !solved.has(p.id));
-    if (!added.length) return;
-    const incomingReadings = initialReadings(added);
-    const done = (id: number) => solved.has(id) || incoming.solved.has(id);
-    completion.receiveMilestones(
-      added.some((p) => !p.dlc) && mainIds.every(done),
-      stationIds.every(done),
-    );
-    setReadings((prev) => ({ ...prev, ...incomingReadings }));
-    progress.mergeProgress(incoming);
-  });
+  useProgressSync(progress.sync, completion.receiveMilestones);
 
   const replayButton = useRef<HTMLButtonElement>(null);
   function replay(event: React.MouseEvent<HTMLButtonElement>) {
@@ -94,73 +44,13 @@ export function App() {
     completion.show();
   }
 
-  // Switching is the only time we copy a station's state. Leave in-flight
-  // replies on their own station and never carry a pointer or timer across.
-  function select(id: number) {
-    if (id === current) return;
-    const last = snapshot.current;
-    if (last) remember((previous) => ({ ...previous, [current]: last }));
-    setPending(undefined);
-    setCurrent(id);
-  }
-
-  const onHashChange = useEffectEvent(() => {
-    setFilter(allStations);
-    select(selectedId());
-  });
-
+  // undefined = no letter yet, null = the one-time tip has expired.
+  const [firstLetter, setFirstLetter] = useState<number | null>();
   useEffect(() => {
-    window.addEventListener('hashchange', onHashChange);
-    if (!preview) window.addEventListener('storage', receiveProgress);
-    return () => {
-      window.removeEventListener('hashchange', onHashChange);
-      window.removeEventListener('storage', receiveProgress);
-    };
-  }, [preview]);
-
-  function focusReceiver(target: typeof positionFocus.current) {
-    const panel = receiver.current;
-    if (!target || !panel) return;
-    const knob = panel.querySelector<HTMLButtonElement>('.knob');
-    const keys = panel.querySelectorAll<HTMLButtonElement>('.skip button');
-    const key = target === 'tuner' ? knob : keys[target === 'next' ? 1 : 0];
-    (key?.disabled ? knob : key)?.focus({ preventScroll: true });
-    if (target !== 'tuner') return;
-    const bounds = panel.getBoundingClientRect();
-    if (bounds.top < 0 || bounds.bottom > window.innerHeight)
-      panel.scrollIntoView({ block: 'start' });
-  }
-  useLayoutEffect(() => {
-    focusReceiver(positionFocus.current);
-    positionFocus.current = null;
-  }, [current]);
-
-  function tune(id: number, focus: typeof positionFocus.current = null) {
-    if (id === current) return focusReceiver(focus);
-    positionFocus.current = focus;
-    select(id);
-    history.replaceState(null, '', '#ch-' + id);
-  }
-  function step(delta: number) {
-    tune(adjacent(delta), delta === 1 ? 'next' : 'previous');
-  }
-  function changeFilter(author: string, unsolved: boolean) {
-    const next = selectStations(channels, current, { author, unsolved });
-    setFilter({ author, unsolved: next.onlyUnsolved });
-    if (author !== filter.author) {
-      tune(next.firstMatch, next.singleMatch ? 'tuner' : null);
-    } else if (next.onlyUnsolved && currentChannel.solved) {
-      tune(next.adjacent(1), 'tuner');
-    }
-  }
-
-  function solveStation(answer: string, used?: number | null) {
-    if (used !== undefined) {
-      setReadings((prev) => ({ ...prev, [current]: used }));
-      setPending(current);
-    }
-    solve(current, answer);
-  }
+    if (firstLetter == null) return;
+    const timer = setTimeout(() => setFirstLetter(null), 6000);
+    return () => clearTimeout(timer);
+  }, [firstLetter]);
 
   return (
     <>
@@ -188,132 +78,31 @@ export function App() {
           <section ref={receiver} className="radio" aria-labelledby="title">
             <Channel
               puzzle={currentChannel.puzzle}
-              savedAnswer={answers[current]}
+              savedAnswer={progress.answers[current]}
               key={current}
-              ref={snapshot}
-              saved={stations[current]}
+              ref={memory.snapshot}
+              saved={memory.stations[current]}
               solved={currentChannel.solved || view.sample === 'letter'}
               progressMode={view.progress.mode}
-              initialReading={readings[current]}
+              initialReading={progress.readings[current]}
               showLookupTip={firstLetter === current}
               onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}
-              onSaveFailure={() => setSaveFailed(true)}
-              onSolve={solveStation}
-              onReply={() => setPending(undefined)}
+              onSaveFailure={progress.onSaveFailure}
+              onSolve={(answer, used) => progress.solveStation(current, answer, used)}
+              onReply={progress.finishReply}
               onSecret={dialogs.openSecret}
-              onStep={adjacent(1) === current ? undefined : step}
+              onStep={onStep}
               onlyUnsolved={onlyUnsolved}
             />
           </section>
-          <section className="preset-deck" aria-labelledby="channel-title">
-            <div className="channel-heading row">
-              <h2 className="row" id="channel-title">
-                选台
-              </h2>
-              <div className="placement" role="group" aria-label="选台键位置">
-                {placements.map(({ id, label, position }) => (
-                  <button
-                    key={id}
-                    className="row"
-                    aria-pressed={placement === id}
-                    aria-label={`${label}，选台键放${position}`}
-                    onClick={() => placeKeys(id)}
-                  >
-                    <Icon name={id} size={16} />
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {completion.available && (
-                <button className="replay" onClick={replay}>
-                  回看通关
-                </button>
-              )}
-              <div className="channel-tools">
-                <button
-                  className="unanswered row"
-                  aria-pressed={onlyUnsolved}
-                  disabled={!hasUnsolved}
-                  title={hasUnsolved ? '换台时跳过已解题' : '已解完当前范围的题目'}
-                  onClick={() => changeFilter(filter.author, !onlyUnsolved)}
-                >
-                  只看未解
-                </button>
-                <label className="filter row">
-                  <select
-                    aria-label="按作者选台"
-                    id="author-filter"
-                    value={filter.author}
-                    onChange={(event) => changeFilter(event.currentTarget.value, onlyUnsolved)}
-                  >
-                    <option value="">全部作者</option>
-                    {authors.map((author) => (
-                      <option key={author}>{author}</option>
-                    ))}
-                  </select>
-                  <span aria-hidden="true">{filter.author || '全部作者'}</span>
-                  <Icon name="down" />
-                </label>
-              </div>
-            </div>
-            {banks.map(({ name, stations: items, solved: count }) => {
-              const total = items.length;
-              const station =
-                currentChannel.puzzle.bank === name ? currentChannel.puzzle.number : 0;
-              const meter = positionMeter ? station : undefined;
-              return (
-                <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
-                  <div
-                    className="bank-meter"
-                    data-complete={(meter === undefined && count === total) || undefined}
-                    title={positionMeter ? undefined : `${name}已解 ${count} / ${total} 题`}
-                  >
-                    <b className="row">{name}</b>
-                    <progress
-                      aria-label={name + (positionMeter ? '来信预览' : '解题进度')}
-                      value={meter ?? count}
-                      max={total}
-                      style={{ '--stations': total } as CSSProperties}
-                    />
-                    <span className="bank-count">
-                      <SolvedCount solved={count} total={total} station={meter} />
-                    </span>
-                    {completion.available && count === total && (
-                      <button
-                        className="bank-replay"
-                        title="查看通关界面"
-                        aria-label={`从${name}进度查看通关界面`}
-                        onClick={replay}
-                      />
-                    )}
-                  </div>
-                  <div className="keys">
-                    {items.map(({ puzzle, solved }) => {
-                      const { label } = puzzle;
-                      const lit = solved && !positionMeter;
-                      return !selection.visible(puzzle.id) ? (
-                        <span key={puzzle.id} className="key-slot" aria-hidden="true">
-                          {label}
-                        </span>
-                      ) : (
-                        <button
-                          key={puzzle.id}
-                          aria-label={`${name}第 ${label} 题${lit ? '，已解' : ''}`}
-                          aria-current={puzzle.id === current ? 'true' : undefined}
-                          data-solved={lit || undefined}
-                          title={puzzle.author}
-                          onClick={() => tune(puzzle.id, 'tuner')}
-                        >
-                          {label}
-                          {lit && <Icon name="check" size={10} />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </section>
+          <PresetDeck
+            banks={banks}
+            selection={selection}
+            placement={placement}
+            placeKeys={placeKeys}
+            positionMeter={view.positionMeter}
+            replay={completion.available ? replay : undefined}
+          />
         </div>
         {warning && (
           <p className="warning" role="status">
