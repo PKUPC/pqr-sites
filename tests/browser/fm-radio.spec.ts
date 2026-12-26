@@ -200,10 +200,10 @@ test('the lookup tip keeps its remaining time across the spectrum, dial and stat
   await expect(tip).toBeVisible();
 
   await page.clock.fastForward(1000);
-  await namedButton(page, '返回频谱').press('Enter');
+  await namedButton(page, '返回答题').press('Enter');
   await expect(tip).toHaveCount(0);
   await page.clock.fastForward(7200);
-  await namedButton(page, '原题面').press('Enter');
+  await namedButton(page, '查看原题').press('Enter');
   await expect(tip).toBeVisible();
 
   await page.clock.fastForward(1000);
@@ -262,7 +262,7 @@ test('accepts alternate answers and only shows a note when the puzzle has one', 
   await page.goto(stationUrl(3));
   const input = page.locator('.response input');
   await submit(input, '秋季');
-  await expect(page.locator('.verdict')).toHaveText('解码失败');
+  await expect(page.locator('.verdict')).toHaveText('答案错误');
   await page.locator('.knob').click();
   await expect(page.locator('.verdict, .station-note')).toHaveCount(0);
   await expect(input).toHaveValue('秋季');
@@ -307,11 +307,11 @@ test('resizing across the side deck breakpoint preserves the draft, tuning and h
   const stacked = (await radio.boundingBox())!;
   expect((await bank.boundingBox())!.y).toBeGreaterThanOrEqual(stacked.y + stacked.height - 10);
   await expect(entry).toHaveValue('回文');
-  await expect(page.locator('.steps')).toHaveText('解码 1/22');
+  await expect(page.locator('.steps')).toHaveText('显示 1/22');
   await expect(page.locator('.band-pick')).toHaveCount(0);
   await entry.press('Enter');
   await expect(page.locator('.original')).toBeVisible();
-  await expect(page.locator('.reception strong')).toHaveText('提前 21 格猜中');
+  await expect(page.locator('.reception strong')).toHaveText('提前 21 格答出');
   await page.setViewportSize({ width: 1366, height: 820 });
   await expect(page).toHaveURL(stationUrl(17));
   expect((await page.locator('.reference').boundingBox())!.y).toBeLessThan(
@@ -337,7 +337,7 @@ test('resizing across the side deck breakpoint preserves the draft, tuning and h
   await expect(page.locator('.keys button')).toHaveCount(1);
   await expect(page.locator('.key-slot')).toHaveCount(24);
   await page.locator('.recall').click();
-  await expect(page.locator('.steps')).toHaveText('解码 1/22');
+  await expect(page.locator('.steps')).toHaveText('显示 1/22');
   await expectSolved(page, '正篇', 1);
 });
 
@@ -426,11 +426,11 @@ test('retries keep the transmission stages but no longer repeat the full wait', 
   const input = await openWithClock(page, 2);
   await submit(input, '错');
   await checkTransmission(page);
-  await expect(page.locator('.verdict')).toHaveText('解码失败');
+  await expect(page.locator('.verdict')).toHaveText('答案错误');
   await submit(input, '爷爷');
   await checkTransmission(page, 170, 90);
-  await expect(page.locator('.verdict')).toHaveText('解码成功');
-  await expect(page.locator('.reception strong')).toHaveText('仅凭频谱');
+  await expect(page.locator('.verdict')).toHaveText('回答正确');
+  await expect(page.locator('.reception strong')).toHaveText('仅凭字频');
 });
 
 test('all seven decoded bands fit a phone and long replies scroll inside the display', async ({
@@ -474,8 +474,8 @@ test('all seven decoded bands fit a phone and long replies scroll inside the dis
   await program.press('Home');
   await expect(display).toHaveAttribute('data-more', 'below');
   await page.setViewportSize({ width: 390, height: 844 });
-  await namedButton(page, '返回频谱').click();
-  await expect(page.getByRole('slider', { name: '调谐刻度' })).toHaveValue('1');
+  await namedButton(page, '返回答题').click();
+  await expect(page.getByRole('slider', { name: '文字显示进度' })).toHaveValue('1');
   expect(await knob.boundingBox()).toEqual(before);
 });
 
@@ -524,7 +524,7 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   expect(await controls()).toEqual(idle);
   await staysOnGrid();
   expect(await page.locator('.scale-track').boundingBox()).toEqual(rail);
-  await expect(page.locator('.verdict')).toHaveText('电台核对中');
+  await expect(page.locator('.verdict')).toHaveText('判题中');
   await page.clock.fastForward(170);
   await expect(receiver).toHaveAttribute('data-phase', 'rx');
   expect(await controls()).toEqual(idle);
@@ -535,7 +535,7 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   await expect(page.locator('.recall')).toBeDisabled();
   await expectSolved(page, '正篇', 0);
   await page.clock.fastForward(320);
-  await expect(page.locator('.verdict')).toHaveText('解码成功');
+  await expect(page.locator('.verdict')).toHaveText('回答正确');
   await staysOnGrid();
   await expect(next).toBeEnabled();
   await expect(input).toBeFocused();
@@ -559,10 +559,10 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   await expect(page.locator('.send')).toBeDisabled();
   await expect(page.locator('.original')).toHaveText(byId(1).question);
   await expectSolved(page, '正篇', 1);
-  await namedButton(page, '返回频谱').press('Enter');
+  await namedButton(page, '返回答题').press('Enter');
   await expect(page.locator('.band b')).toHaveText(['音音音音', '歌歌']);
   await expect(page.locator('.original, .reference')).toHaveCount(0);
-  await namedButton(page, '原题面').press('Space');
+  await namedButton(page, '查看原题').press('Space');
   await expect(page.locator('.original')).toHaveText(byId(1).question);
   await expect(page.locator('.reply')).toHaveCount(0);
 });
@@ -572,7 +572,7 @@ test('changing channels during a broadcast never delivers an answer to another c
 }) => {
   const input = await openWithClock(page, 1);
   await submit(input, '镜音连');
-  await expect(page.locator('.reply')).toHaveText('电台核对中');
+  await expect(page.locator('.reply')).toHaveText('判题中');
   await expect(page.locator('.original, .reference')).toHaveCount(0);
   await namedButton(page, '正篇第 10 题').click();
   await page.clock.fastForward(3000);
@@ -602,7 +602,7 @@ test('answer early, retry, switch original, accept aliases and restore the succe
   await input.fill('错误');
   await expect(confirmation.locator('.verdict')).toHaveCount(0);
   await input.press('Enter');
-  await expect(confirmation.locator('.verdict')).toHaveText('解码失败');
+  await expect(confirmation.locator('.verdict')).toHaveText('答案错误');
   await expect(input).toHaveValue('错误');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('.recall')).toBeDisabled();
@@ -614,10 +614,10 @@ test('answer early, retry, switch original, accept aliases and restore the succe
   await expect(page.locator('.scale-track .wave')).toHaveCount(1);
   await expect(page.locator('.band-pick')).toHaveCount(byId(7).spectrum.length);
   await expect(page.locator('.original')).toHaveText(byId(7).question);
-  await namedButton(page, '返回频谱').click();
+  await namedButton(page, '返回答题').click();
   await expect(page.locator('.ratio')).toHaveCount(3);
   await expect(confirmation.locator('.reference')).toHaveCount(0);
-  await namedButton(page, '原题面').click();
+  await namedButton(page, '查看原题').click();
   await expect(confirmation.locator('.reference')).toBeVisible();
   await input.fill('错');
   await page.locator('.recall').click();
@@ -629,7 +629,7 @@ test('answer early, retry, switch original, accept aliases and restore the succe
   await expect(page.locator('.send')).toBeEnabled();
   await expect(confirmation.locator('.reference')).toHaveCount(0);
   await expect(confirmation.locator('.wave')).toHaveCount(1);
-  await namedButton(page, '发送答案').click();
+  await namedButton(page, '提交答案').click();
   await expectSolved(page, '正篇', 1);
   await expect(page.locator('.original')).toBeVisible();
   await submit(input, '顶 真');
@@ -664,11 +664,11 @@ test('about is always open below the channel keys and rules return focus', async
   await expect(dialog.locator('.example-answer b')).toHaveText('10');
   await dial.press('Enter');
   await expect(words).toHaveText(['五', '五']);
-  await dialog.getByRole('button', { name: '发送' }).click();
-  await expect(dialog.getByText('解码成功')).toBeVisible();
+  await dialog.getByRole('button', { name: '提交' }).click();
+  await expect(dialog.getByText('回答正确！')).toBeVisible();
   await dial.press('Space');
   await expect(words).toHaveText(['五', '五', '加']);
-  await expect(dialog.getByRole('button', { name: '发送' })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: '提交' })).toBeEnabled();
   await expect(page.locator('.receiver .step-count b')).toHaveText('0');
   await expect(page.locator('.preset-deck progress').first()).toHaveJSProperty('value', 0);
   await page.setViewportSize({ width: 320, height: 568 });
@@ -687,7 +687,7 @@ test('about is always open below the channel keys and rules return focus', async
   await expect(about.locator('ol')).toHaveCount(0);
   await expect(about).toContainText('FDU pher 的 lzy');
   await expect(about).toContainText('每周五晚 21:00');
-  await expect(about).toContainText('18 道正篇和 7 道彩蛋题');
+  await expect(about).toContainText('18 道正篇和 7 道 DLC 谜题');
   await expect(about.locator('dd')).toHaveText([
     'PQRST',
     '灵感来源自 FDU pher 的 lzy',
@@ -704,6 +704,6 @@ test('about is always open below the channel keys and rules return focus', async
   }
   await page.locator('.knob').click();
   await submit(answerInput(page), '错');
-  await expect(page.locator('.verdict')).toHaveText('解码失败');
+  await expect(page.locator('.verdict')).toHaveText('答案错误');
   expect((await axe()).violations).toEqual([]);
 });

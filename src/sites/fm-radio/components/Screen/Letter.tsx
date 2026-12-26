@@ -4,13 +4,14 @@ import { digitGroups } from '../Instrument';
 
 type ReceptionProps = { used: number; total: number; inline?: boolean };
 export function Reception({ used, total, inline }: ReceptionProps) {
-  const note = used === 0 ? '仅凭频谱' : used === total ? '全部解码' : `提前 ${total - used} 格`;
+  const note =
+    used === 0 ? '仅凭字频' : used === total ? '已显示全部文字' : `提前 ${total - used} 格`;
   return (
     <div className="reception">
-      <span className="sr-only">{`首次答对时已看 ${used}/${total}`}</span>
+      <span className="sr-only">{`首次答对时已查看 ${used}/${total}`}</span>
       <strong>
         {note}
-        {!inline && used < total && '猜中'}
+        {!inline && used < total && '答出'}
       </strong>
     </div>
   );
@@ -74,9 +75,7 @@ export function Letter({ puzzle, printing, selected }: LetterProps) {
       </div>
       {explanation && (
         <div className="letter-field station-note">
-          <span className="field-label row">
-            <span className="sr-only">电台</span>解读
-          </span>
+          <span className="field-label row">解析</span>
           <p>{explanation}</p>
         </div>
       )}

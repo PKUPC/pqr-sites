@@ -27,13 +27,13 @@ export function TuningExample() {
     .join('');
   return (
     <>
-      <figure className="example" aria-label="放字示例">
+      <figure className="example" aria-label="按字频显示文字的示例">
         <figcaption className="sr-only">
           五加五等于几？「五」出现 2 次，「加」「等」「于」「几」各出现 1 次。
         </figcaption>
         <div className="example-map" aria-hidden="true">
           <span>次数×种数</span>
-          <span>放字</span>
+          <span>已显示</span>
           <span>原题</span>
           <svg viewBox="0 0 284 162" textAnchor="middle" dominantBaseline="central">
             <g className="example-counts">
@@ -72,24 +72,21 @@ export function TuningExample() {
           </svg>
         </div>
         <span role="status" className="sr-only">
-          {revealed ? '已放出' + revealed : '尚未放字'}
+          {revealed ? '已显示' + revealed : '尚未显示文字'}
         </span>
         <div className="example-answer">
           <span>答案</span>
           <b>10</b>
           <button className="example-send row" aria-disabled={sent} onClick={() => setSent(true)}>
             <Icon name={sent ? 'check' : 'transmit'} size={18} />
-            <span aria-live="polite">{sent ? '解码成功' : '发送'}</span>
+            {sent ? '已提交' : '提交'}
           </button>
         </div>
         <p className="example-hint">
-          {sent ? (
-            '试发成功，转动旋钮可以再试一次。'
-          ) : (
-            <>
-              出现次数多的字先亮，<strong>随时可以发答案！</strong>
-            </>
-          )}
+          <span aria-hidden={sent}>
+            按字频从高到低揭示文字，<strong>随时可以作答。</strong>
+          </span>
+          <strong role="status">{sent && '回答正确！'}</strong>
         </p>
       </figure>
       <div className="example-control row">
@@ -109,7 +106,7 @@ export function TuningExample() {
         <Icon name="turn" size={34} />
         <div>
           <p>按住旋钮转一转！</p>
-          <p>点一下也能放字。</p>
+          <p>点击也能获得更多信息。</p>
         </div>
       </div>
     </>

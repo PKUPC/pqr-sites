@@ -181,9 +181,17 @@
   stroke-width: 2;
 }
 .example-hint {
+  display: grid;
   text-align: right;
   padding-bottom: 11px;
   font-size: clamp(13px, 1em - 1px, var(--type-label));
+}
+/* Keep the dial in place if the hint wraps onto two lines. */
+.example-hint > * {
+  grid-area: 1 / 1;
+}
+.example-hint [aria-hidden='true'] {
+  visibility: hidden;
 }
 .example-hint strong {
   display: inline-block;
@@ -207,6 +215,8 @@
 }
 .example-send {
   justify-self: end;
+  justify-content: center;
+  min-width: calc(3em + 49px);
   gap: 5px;
   min-height: 44px;
   margin: -7px -4px -5px;

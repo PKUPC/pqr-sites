@@ -89,9 +89,6 @@
     width: clamp(16px, 5cqi, 20px);
   }
   .recall svg {
-    width: clamp(13px, 4cqi, 17px);
-  }
-  .receiver[data-action='original'] .recall svg {
     display: none;
   }
   .receiver .hardware:enabled:not([aria-disabled='true']):active {

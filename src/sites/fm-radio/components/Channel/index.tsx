@@ -118,6 +118,7 @@ export function Channel(props: ChannelProps) {
   const result = busy ? null : feedback;
   const canSend = !readOnly && !locked && !original;
   const invalid = result === 'correct' ? null : result;
+  const contents = puzzle.explanation ? '原题及解析' : '原题';
   const action = original ? 'original' : result === 'correct' ? 'recall' : 'send';
   return (
     <div className="receiver" data-action={action} data-phase={phase}>
@@ -165,21 +166,21 @@ export function Channel(props: ChannelProps) {
           type="submit"
           aria-disabled={!canSend}
           aria-busy={busy || undefined}
-          aria-label={busy ? '收发中' : '发送答案'}
+          aria-label={busy ? '判题中' : '提交答案'}
         >
           <Icon name="transmit" size={21} />
-          发送
+          提交
         </button>
         <button
           className="hardware recall row"
           type="button"
-          title={solved ? undefined : '答对后可查看原题面'}
+          title={original ? undefined : (solved ? '查看' : '答对后可查看') + contents}
           disabled={!solved || busy}
           aria-controls="broadcast"
           onClick={original ? returnToGrid : openLetter}
         >
           <Icon name={!solved ? 'lock' : original ? 'wave' : 'question'} size={19} />
-          {original ? '返回频谱' : '原题面'}
+          {original ? '返回答题' : '查看原题'}
         </button>
       </form>
     </div>

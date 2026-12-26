@@ -91,7 +91,7 @@ export function Dial(props: DialProps) {
         type="button"
         disabled={disabled}
         className="knob"
-        aria-label={demo ? '按住旋钮转一转！' : `调谐，已解码 ${step} / ${total} 种字`}
+        aria-label={demo ? '按住旋钮转一转！' : `旋钮，已显示 ${step} / ${total} 种字`}
         aria-describedby={demo ? undefined : 'knob-help'}
         {...handlers}
         onKeyDown={key}
@@ -126,8 +126,8 @@ export function Tuner({
         </span>
       )}
       <span id="knob-help" className="sr-only">
-        点按前进一格。中央左滑退一格，右滑进一格。外圈顺时针前进，逆时针回退。转到头后可直接反向。
-        松手生效，按 Esc 取消。方向键微调，Home 回到频谱，End 解码全部。
+        每点击一次多显示一种字。在中央左右滑动，或转动外圈调整显示进度。 松手生效，按 Esc
+        取消。方向键逐步调整，Home 隐藏全部文字，End 显示全部文字。
       </span>
     </div>
   );

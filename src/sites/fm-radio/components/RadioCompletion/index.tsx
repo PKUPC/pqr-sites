@@ -12,7 +12,7 @@ function readingText({ bank, index }: Cursor) {
   const title = bank.name + ' ' + puzzle.label;
   if (!solved) return title + ' · 尚未解出';
   if (opened === null) return title + ' · 缺少记录';
-  const result = opened === 0 ? '仅凭频谱猜中' : percentOf(opened, total) + '%';
+  const result = opened === 0 ? '仅凭字频答出' : percentOf(opened, total) + '%';
   return `${title} · ${opened} / ${total} 格 · ${result}`;
 }
 
@@ -121,7 +121,7 @@ function OpeningStats({ banks, summary, complete }: RadioReport) {
   const { opened, total, percent, zero, missing } = summary;
   return (
     <div className="completion-score">
-      <div className="opening-rate" title="每题按首次答对前开过的最多格数计算，回拨不扣减">
+      <div className="opening-rate" title="每题按首次答对前最多查看的文字种数计算">
         <span>{complete ? '总开格率' : '正篇开格率'}</span>
         {percent === null ? (
           <span>缺少 {missing} 题记录</span>
@@ -129,7 +129,7 @@ function OpeningStats({ banks, summary, complete }: RadioReport) {
           <>
             <strong>{percentLabel(percent)}</strong>
             <span className="opening-count">
-              <span className="sr-only">首次答对前共开了</span>
+              <span className="sr-only">首次答对前共查看了</span>
               <b>
                 {opened} / {total}
               </b>{' '}
@@ -149,13 +149,13 @@ function OpeningStats({ banks, summary, complete }: RadioReport) {
             <span>
               {!missing && zero > 0 ? (
                 <>
-                  <b>{zero}</b> 题仅凭频谱猜中
+                  <b>{zero}</b> 题仅凭字频答出
                 </>
               ) : (
                 '按首次答对统计'
               )}
             </span>
-            <span>滑动查看每题开格数</span>
+            <span>滑动查看每题记录</span>
           </>
         )}
       </div>

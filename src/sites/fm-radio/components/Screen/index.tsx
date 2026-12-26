@@ -76,7 +76,7 @@ function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
                     aria-hidden={(!upcoming && !visible) || undefined}
                     type={upcoming ? 'button' : undefined}
                     disabled={upcoming && disabled}
-                    aria-label={upcoming ? '点亮下一组，出现 ' + frequency + ' 次' : undefined}
+                    aria-label={upcoming ? '显示下一种字，出现 ' + frequency + ' 次' : undefined}
                     onClick={upcoming ? openGroup : undefined}
                     data-narrow={cell.narrow || undefined}
                     data-latest={cell.index === step - 1 || undefined}
@@ -171,7 +171,7 @@ export function Screen({ puzzle, original, result, signal, ...controls }: Screen
               {puzzle.difficulty && <Difficulty value={puzzle.difficulty} />}
             </span>
             <span className="steps row">
-              <span className="step-label">解码</span>{' '}
+              <span className="step-label">显示</span>{' '}
               <span className="step-count row">
                 <b>{level}</b>
                 <span>/</span>

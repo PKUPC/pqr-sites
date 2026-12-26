@@ -32,7 +32,7 @@ export function useRadioProgress(options: RadioProgressOptions) {
     });
   };
   const warning =
-    storageWarning || (unsaved.size ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
+    storageWarning || (unsaved.size ? '有草稿或查看记录未保存，刷新后可能丢失。' : '');
   // The deck counts the answer as soon as it arrives. Completion waits for the letter.
   const [reply, setReply] = useState<Reply>();
   const pending = reply?.phase === 'pending' ? reply.id : undefined;

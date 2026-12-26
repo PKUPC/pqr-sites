@@ -41,6 +41,8 @@ test('short landscape dialogs keep their content and close controls accessible',
 test('opening rules show once, preserve the station and support turning the sample dial', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 568 });
   const seen = 'pqr:fm-radio:rules-seen:v1';
   const dialog = page.getByRole('dialog', { name: '玩法说明' });
   await page.goto(radioUrl + '?preview=completion&stage=main');
@@ -58,12 +60,18 @@ test('opening rules show once, preserve the station and support turning the samp
   await expect(face).toHaveAttribute('data-level', '01');
   await expect(letters).toHaveText(['五', '五']);
   await expect(dialog.locator('.example-blank')).toHaveCount(4);
-  await expect(dialog.locator('.example-hint')).toHaveText('出现次数多的字先亮，随时可以发答案！');
-  await dialog.getByRole('button', { name: '发送' }).click();
-  await expect(dialog.locator('.example-send')).toHaveText('解码成功');
+  await expect(dialog.locator('.example-hint')).toHaveText(
+    '按字频从高到低揭示文字，随时可以作答。',
+  );
+  await expect(dialog.locator('.example-control')).toContainText('点击也能获得更多信息。');
+  const initialDial = await knob.boundingBox();
+  await dialog.getByRole('button', { name: '提交' }).click();
+  await expect(dialog.locator('.example-send')).toHaveText('已提交');
+  await expect(dialog.locator('.example-hint [role="status"]')).toHaveText('回答正确！');
+  expect(await knob.boundingBox()).toEqual(initialDial);
   await knob.click();
   await expect(letters).toHaveText(['五', '五', '加']);
-  await expect(dialog.locator('.example-send')).toHaveText('发送');
+  await expect(dialog.locator('.example-send')).toHaveText('提交');
   await knob.press('Home');
   await expect(letters).toHaveCount(0);
   await expect(dialog.locator('.example-blank')).toHaveCount(6);
@@ -189,7 +197,7 @@ test('the full-width waveform turns into clickable frequency bands on reply', as
   await expect(screen.locator('.glyph[data-match]')).toHaveCount(8);
   await keys.first().press('Enter');
   await expect(screen.locator('.glyph[data-match]')).toHaveCount(0);
-  await namedButton(page, '返回频谱').click();
+  await namedButton(page, '返回答题').click();
   expect(await screen.locator('.scale-track').boundingBox()).toEqual(track);
 });
 
@@ -228,7 +236,7 @@ test('preview links use the normal dial and reply controls without saving progre
   const unread = await marker(2);
   expect(unread).toMatchObject({ height: '2px', shadow: 'none', dots: 'none' });
   expect(next.color).not.toEqual(unread.color);
-  await screen.getByRole('button', { name: /点亮下一组/ }).press('Enter');
+  await screen.getByRole('button', { name: /显示下一种字/ }).press('Enter');
   await expect(screen.locator('.step-count')).toHaveText('1/22');
   await expect(screen.locator('button.run')).toBeFocused();
   expect(await marker(1)).toMatchObject({ height: '4px', shadow: 'none', dots: 'none' });
@@ -261,7 +269,7 @@ test('preview links use the normal dial and reply controls without saving progre
   await expect(screen.locator('.step-count')).toHaveText('0/22');
   await page.locator('.knob').click();
   await submit(input, '回文');
-  await expect(page.locator('.reception strong')).toHaveText('提前 21 格猜中');
+  await expect(page.locator('.reception strong')).toHaveText('提前 21 格答出');
   expect(await radioEntries(page)).toEqual([]);
 });
 
@@ -272,28 +280,28 @@ test('the opening grid reveals one group at a time and the letter stays readable
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(stationUrl(2));
   await closeRules(page);
-  const next = page.getByRole('button', { name: /点亮下一组/ });
+  const next = page.getByRole('button', { name: /显示下一种字/ });
   await expect(next).toHaveCount(1);
   await expect(page.locator('.runs')).toHaveText(['', '', '']);
   await next.click();
   await expect(page.locator('.runs')).toHaveText(['爸爸爸爸', '', '']);
-  await expect(next).toHaveAttribute('aria-label', '点亮下一组，出现 4 次');
+  await expect(next).toHaveAttribute('aria-label', '显示下一种字，出现 4 次');
   await next.click();
   await expect(page.locator('.runs')).toHaveText(['爸爸爸爸妈妈妈妈', '', '']);
-  await expect(next).toHaveAttribute('aria-label', '点亮下一组，出现 2 次');
+  await expect(next).toHaveAttribute('aria-label', '显示下一种字，出现 2 次');
   await page.locator('.knob').press('ArrowLeft');
   await page.locator('.knob').press('ArrowLeft');
   await expect(page.locator('.runs')).toHaveText(['', '', '']);
   await answerInput(page).fill('爷爷');
   await page.locator('.send').click();
   await expect(page.locator('.reference strong')).toHaveText('爷爷');
-  await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
+  await expect(page.locator('.reception')).toContainText('提前 7 格答出');
   await page.getByRole('button', { name: /高亮出现 4 次/ }).click();
   await expect(page.locator('.original [data-match]')).toHaveCount(8);
   await expect(page.locator('.band-pick').first()).toBeInViewport({ ratio: 1 });
   await page.reload();
   await expect(page.locator('.original')).toBeVisible();
-  await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
+  await expect(page.locator('.reception')).toContainText('提前 7 格答出');
 });
 
 test('reading the original question preserves the current station and tuning', async ({ page }) => {
@@ -319,8 +327,8 @@ test('reading the original question preserves the current station and tuning', a
   await input.press('Enter');
   await page.locator('.band-pick').last().click();
   await expect(page.locator('.glyph[data-match]')).toHaveCount(10);
-  await expect(page.locator('.reception')).toContainText('提前 20 格猜中');
-  await namedButton(page, '返回频谱').click();
+  await expect(page.locator('.reception')).toContainText('提前 20 格答出');
+  await namedButton(page, '返回答题').click();
   await expect(page).toHaveURL(url);
   await expect(page.locator('.step-count')).toHaveText('2/22');
 });
@@ -412,7 +420,7 @@ test('the next cell reveals one group and the tuner can rewind without losing th
   await page.goto(stationUrl(14));
   await closeRules(page);
   const group = page.locator('.runs .digit-groups');
-  const next = page.getByRole('button', { name: /点亮下一组/ });
+  const next = page.getByRole('button', { name: /显示下一种字/ });
   await expect(group).toHaveText('');
   await expect(next).toHaveCount(1);
   await next.click();
@@ -423,5 +431,5 @@ test('the next cell reveals one group and the tuner can rewind without losing th
   await expect(page.locator('.step-count')).toHaveText('2/8');
   await page.locator('.knob').press('Home');
   await expect(group).toHaveText('');
-  await expect(page.locator('.memory-label')).toHaveText('最远 2 格');
+  await expect(page.locator('.memory-label')).toHaveText('最多已查看 2 种字');
 });

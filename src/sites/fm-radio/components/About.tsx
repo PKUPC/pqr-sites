@@ -12,7 +12,7 @@ export function About({ mainCount, dlcCount }: { mainCount: number; dlcCount: nu
         </p>
         <p>
           <span>
-            第六期《调频广播》收录 {mainCount} 道正篇和 {dlcCount} 道彩蛋题。
+            第六期《调频广播》收录 {mainCount} 道正篇和 {dlcCount} 道 DLC 谜题。
           </span>
           如果您愿意建设每周五的 PQR
           企划，无论是出题、提供企划灵感，亦或是帮助归档与设计每次的内容，都欢迎私聊

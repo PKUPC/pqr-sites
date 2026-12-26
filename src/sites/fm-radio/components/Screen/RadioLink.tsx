@@ -3,10 +3,10 @@ import { Icon } from '../Icon';
 import { Reception } from './Letter';
 
 const replies = {
-  busy: '电台核对中',
+  busy: '判题中',
   empty: '请输入答案。',
-  incorrect: '解码失败',
-  correct: '解码成功',
+  incorrect: '答案错误',
+  correct: '回答正确',
 };
 
 // Keep one live region above the waveform for the entire exchange.

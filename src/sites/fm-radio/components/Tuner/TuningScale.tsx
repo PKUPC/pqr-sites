@@ -141,7 +141,7 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
         ? { kind: 'cancel' }
         : { kind: 'seek', step: dialTarget };
   const seeking = preview.kind === 'seek';
-  const hint = '左右拖动选格，上下滑出取消';
+  const hint = '左右拖动调整进度，上下滑出取消';
 
   const indicated = seeking ? preview.step : step;
   // Keep the native slider for keyboard input. A tap shows the hint and
@@ -184,18 +184,18 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
         <div className="tuning-note row">
           {seeking ? (
             <span>
-              预选 <b>{`${indicated}/${total}`}</b> 格
+              将显示 <b>{`${indicated}/${total}`}</b> 种字
             </span>
           ) : preview.kind === 'cancel' ? (
-            '松开取消调谐'
+            '松开即可取消'
           ) : preview.kind === 'hint' ? (
             hint
           ) : marker !== null ? (
             <span className="memory-label">
-              {solved ? '首次答对' : '最远'} {marker} 格
+              {solved ? '首次答对时已查看' : '最多已查看'} {marker} 种字
             </span>
           ) : !solved && step === total ? (
-            '已放出全部文字'
+            '已显示全部文字'
           ) : null}
         </div>
       )}
@@ -211,10 +211,12 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
           max={total}
           value={step}
           disabled={disabled}
-          aria-label="调谐刻度"
+          aria-label="文字显示进度"
           aria-valuetext={
-            `已解码 ${step} / ${total} 种字` +
-            (marker === null ? '' : `，${solved ? '首次答对时已看' : '最远已看'} ${marker} 格`)
+            `已显示 ${step} / ${total} 种字` +
+            (marker === null
+              ? ''
+              : `，${solved ? '首次答对时已查看' : '最多已查看'} ${marker} 种字`)
           }
           title={hint}
           onChange={(event) => {
