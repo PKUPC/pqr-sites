@@ -1,0 +1,209 @@
+/* Prose, quotes and numeric prompts use the same answer, text and note scales. */
+.letter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(6px, 1.65cqi, 12px);
+  padding-block: 1px;
+  font: clamp(var(--type-body), 12px + 1.75cqi, var(--type-heading))/1.4 var(--sans);
+}
+.letter[data-format='quotes'] {
+  line-height: 1.33;
+}
+.display[data-density='dense'] .letter {
+  font-size: clamp(15px, 10px + 1.55cqi, var(--type-section));
+  line-height: 1.32;
+}
+.letter-field {
+  align-items: baseline;
+}
+.original {
+  white-space: pre-wrap;
+  letter-spacing: 0.01em;
+}
+.station-note p {
+  font-size: clamp(var(--type-label), 0.85em, var(--type-body));
+  color: var(--face-soft);
+  letter-spacing: 0.01em;
+}
+:is(.original, .station-note p) {
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.letter[data-printing] .station-note {
+  visibility: hidden;
+}
+.letter-summary {
+  grid-template-columns: var(--cols) minmax(0, 1fr) auto;
+  align-items: center;
+  color: var(--face-success);
+  grid-row: 4;
+}
+:is(.letter-station, .field-label) {
+  position: relative;
+  font: 500 var(--station-size)/1.3 var(--sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.field-label {
+  color: var(--face-quiet);
+}
+.reference {
+  min-width: 0;
+  gap: 9px;
+  align-self: stretch;
+  container: answer / size;
+}
+.reference > svg {
+  order: 1;
+  width: clamp(15px, 6cqi, 21px);
+  height: auto;
+  border: 1.5px solid;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 2.5px;
+}
+.reference strong {
+  font: 700 clamp(var(--type-heading), min(18cqi, 64cqb), 30px)/1.2 var(--sans);
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+.reference strong > span + span {
+  font: 500 0.84em/1.22 var(--sans);
+}
+.answer-separator {
+  opacity: 0.52;
+  margin-inline: 0.15em;
+}
+@container answer (width < 200px) {
+  .reference > svg {
+    display: none;
+  }
+  .reference strong:is([data-wide], :has(.answer-separator)) {
+    font-size: clamp(14px, 15.5cqi, 23px);
+    letter-spacing: 0;
+  }
+  .reference strong:has(.answer-separator) {
+    font-size: clamp(16px, 17cqi, 23px);
+  }
+  .answer-separator {
+    margin: 0;
+  }
+}
+@container (max-width: 300px) {
+  .band-pick {
+    min-width: 28px;
+  }
+  .reception {
+    font-size: var(--type-small);
+  }
+}
+
+/* Only the shape of the original changes. Its glyphs, lookup and scrolling stay shared. */
+.letter:not([data-format='text']) .letter-field {
+  display: block;
+  .field-label {
+    display: none;
+  }
+}
+.letter[data-format='quotes'] .original .phrase {
+  display: block;
+  text-wrap: balance;
+}
+.letter[data-format='quotes'] .original .phrase:not(:last-child) {
+  margin-left: -0.45em;
+  max-inline-size: calc(100% + 0.45em);
+}
+.letter:not(:has([data-match])) [data-pivot] {
+  color: var(--face-accent);
+}
+
+.letter[data-format='grid'] {
+  /* Leave space for all nine rows even when the screen is wide and short. */
+  --cell: round(down, clamp(13px, min(4.45cqi, 0.044 * var(--screen-h)), 16px), 1px);
+  --board: calc(9 * var(--cell));
+  min-height: calc(var(--board) + 2px);
+  align-content: center;
+  padding: 0 0 0 calc(var(--board) + clamp(11px, 3.4cqi, 23px));
+  .original {
+    letter-spacing: 0;
+  }
+}
+.board-prompt {
+  display: block;
+  white-space: normal;
+}
+.number-grid {
+  position: absolute;
+  transform: translateY(-50%);
+  width: var(--board);
+  height: var(--board);
+  outline: 1px solid var(--face-cut);
+  white-space: pre;
+  background: var(--face-cut);
+  inset: 50% auto auto 1px;
+  font: 0/0 var(--sans);
+}
+.number-grid .glyph {
+  font: 500 min(var(--type-label), var(--cell) - 1px)/var(--cell) var(--mono);
+  display: inline-block;
+  text-align: center;
+  vertical-align: top;
+  width: var(--cell);
+  height: var(--cell);
+}
+.number-grid .glyph:is(:nth-child(9n + 3), :nth-child(9n + 6)) {
+  border-right: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+.number-grid .glyph:nth-child(n + 19):nth-child(-n + 27),
+.number-grid .glyph:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+.power-digits {
+  position: relative;
+  padding-left: 1ch;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.power-digits > .glyph {
+  position: absolute;
+  color: var(--beam);
+  inset: 0 auto auto 0;
+}
+
+.original .glyph {
+  background: linear-gradient(var(--face-success) 0 0) 50% 100% / 0 1px no-repeat;
+}
+.original .glyph[data-match] {
+  color: var(--face-success);
+  background-color: color-mix(in srgb, var(--face-success) 14%, transparent);
+  background-size: 100% 1px;
+}
+.printing .glyph {
+  animation: receive-letter 160ms ease-out both;
+}
+
+.original:not(.printing) .glyph {
+  transition:
+    color 115ms,
+    background-color 145ms,
+    background-size 180ms ease-out;
+}
+
+:is(.reference strong, .letter:not([data-printing]) .station-note) {
+  animation: light-up 180ms ease-out;
+}
+@keyframes receive-letter {
+  from {
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+    color: #fffbeb;
+    text-shadow: 0 0 10px #ffc44c;
+  }
+}

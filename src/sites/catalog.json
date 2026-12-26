@@ -30,5 +30,13 @@
     "count": 36,
     "description": "题目中所隐去的数均为 3 的倍数。根据剩余信息回答 25 道正题和 11 道 DLC，支持分数排序和本地进度保存。",
     "themeColor": "#ffffff"
+  },
+  {
+    "id": "fm-radio",
+    "title": "调频广播",
+    "edition": 6,
+    "count": 25,
+    "description": "转动旋钮，按字频从高到低揭示文字。根据提示回答原题，挑战 18 道正篇和 7 道 DLC 谜题。",
+    "themeColor": "#edeae1"
   }
 ]

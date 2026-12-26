@@ -1,0 +1,501 @@
+/* The frequency rows and the reply share the glass and its columns. */
+.screen {
+  --reply: var(--beam);
+  --glow: var(--flare);
+  --face-cut: color-mix(in srgb, var(--face-soft) 16%, transparent);
+  --face-dim: color-mix(in srgb, var(--face-soft) 27%, transparent);
+  --face-text: #f7d49a;
+  --face-soft: #e1bf8f;
+  --face-quiet: #bfa88a;
+  --face-accent: #ffa346;
+  --face-key: #ff9443;
+  --face-success: #a4e4c4;
+  grid-area: screen;
+  height: var(--screen-h);
+  container-type: inline-size;
+  border: 1px solid var(--dial-edge);
+  background: var(--fascia);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 1px #ffffff2e,
+    0 1px 0 white,
+    0 -1px 2px #1614094a;
+  padding: 7px;
+}
+:where(.display, .dial-rule, .transmission, .program, .run) {
+  position: relative;
+}
+.display {
+  /* Both views use the same text columns, even when the message scrolls. */
+  container-type: inline-size;
+  --cols: clamp(46px, 15cqi, 94px);
+  --gutter-x: clamp(7px, 3cqi, 24px);
+  --body-indent: clamp(0px, (100cqi - 580px) / 5, 24px);
+  --station-size: clamp(var(--type-label), 5.4cqi, var(--type-body));
+  --reading-size: calc(var(--station-size) + 2px);
+  --meta-size: clamp(13px, 4.75cqi, var(--type-label));
+  --tick-size: clamp(var(--type-small), 4.4cqi, var(--type-label));
+  --text-size: clamp(var(--type-section), 10px + 3cqi, 24px);
+  --trace-height: clamp(46px, 10cqi, 56px);
+  --status-height: 20px;
+  --band-height: 20px;
+  --ticks: 24px;
+  --needle-gap: 17px;
+  --tick-top: 9px;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #10100f;
+  border-radius: 7px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    radial-gradient(ellipse at 44% 87%, #e6943a0b, transparent 65%),
+    linear-gradient(145deg, #22241f, #191a18 55%, #141513);
+  color: var(--face-text);
+  box-shadow:
+    inset 0 2px 9px #0008,
+    0 1px 1px #ffffff24;
+  padding: 10px clamp(13px, 3.8cqi, 26px) 13px;
+  height: 100%;
+}
+
+/* Select density from the whole question, never the currently visible prefix. */
+.display[data-density='short'] {
+  --text-size: clamp(var(--type-heading), 15px + 2.3cqi, 28px);
+  --body-indent: clamp(0px, (100cqi - 475px) / 3, 75px);
+}
+.display[data-density='dense'] {
+  --text-size: clamp(13px, 4.9cqi, 19px);
+  --leading: 1.45;
+  --cols: clamp(50px, 14cqi, 68px);
+  --gutter-x: clamp(6px, 2.3cqi, 12px);
+  --body-indent: 0px;
+  --trace-height: 43px;
+  --band-height: 18px;
+  --status-height: 18px;
+  --ticks: 19px;
+  --needle-gap: 13px;
+  --tick-top: 7px;
+  .dial-rule {
+    margin-top: 5px;
+  }
+}
+.display[data-letter] {
+  /* Equal empty tracks centre the reply between the fixed readout and the signal. */
+  grid-template: auto auto 1fr clamp(36px, 8.5cqi, 54px) minmax(0, auto) 1fr auto / minmax(0, 1fr);
+  .screen-head {
+    display: contents;
+  }
+  .transmission {
+    align-items: start;
+    grid-row: 5;
+  }
+  .signal {
+    --status-height: 0px;
+    --band-height: 18px;
+    align-self: end;
+    grid-row: -2;
+    margin-top: 4px;
+  }
+}
+.display::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(158deg, #ffffff06, transparent 51%);
+}
+
+.display[data-wrong] {
+  --glow: #ff784940;
+}
+.display:is([data-empty], [data-wrong]) {
+  --reply: #ff9c85;
+}
+.display[data-correct] {
+  --glow: #7decad42;
+  --reply: var(--face-success);
+}
+
+/* Station, byline and dial reading. */
+.readout {
+  white-space: nowrap;
+  font: var(--meta-size)/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--face-soft);
+  min-height: 26px;
+  gap: clamp(6px, 2.6cqi, 14px);
+  h2 {
+    gap: 7px;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    font-size: var(--station-size);
+  }
+}
+.station-number {
+  padding-top: 2px;
+  font: 600 var(--reading-size)/1 var(--digits);
+  color: var(--face-text);
+  letter-spacing: 0.05em;
+}
+.lamp {
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 5px var(--flare);
+  background: var(--face-key);
+  width: 6px;
+  height: 6px;
+  animation: station-lock 360ms ease-out;
+}
+.display:is([data-wrong], [data-empty], [data-correct]) .lamp {
+  background: var(--reply);
+  box-shadow: none;
+}
+:where(.screen, .screen-head, .byline, .author, .program, .runs) {
+  min-width: 0;
+}
+.byline {
+  gap: clamp(4px, 4cqi - 5px, 18px);
+  flex: 1;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--face-cut);
+  padding-left: clamp(7px, 2.4cqi, 14px);
+}
+:is(.difficulty, .steps) {
+  color: var(--face-quiet);
+  margin-left: auto;
+  gap: 6px;
+}
+.difficulty-label::before {
+  content: '难度';
+}
+.level-pips {
+  display: flex;
+  align-items: end;
+  gap: clamp(2px, 0.7cqi, 3px);
+  i {
+    background: var(--face-dim);
+    width: 4px;
+    height: 10px;
+    border-radius: 1px;
+  }
+  [data-on] {
+    background: var(--face-accent);
+  }
+}
+.steps {
+  padding-left: 16px;
+  border-left: 1px solid var(--face-cut);
+  gap: 5px;
+  font-weight: 500;
+}
+.step-count {
+  flex: none;
+  text-align: right;
+  justify-content: end;
+  font: 500 var(--station-size)/1 var(--digits);
+  font-variant-numeric: tabular-nums;
+  color: var(--face-soft);
+  gap: 0.35em;
+  b {
+    min-width: 2ch;
+    font-size: var(--reading-size);
+    font-weight: 600;
+    color: var(--face-accent);
+  }
+  span {
+    font-weight: 400;
+    opacity: 0.7;
+    color: var(--face-quiet);
+  }
+}
+.dial-rule {
+  height: 1px;
+  background: var(--face-cut);
+  margin-top: 9px;
+  overflow: hidden;
+}
+
+/* Keep the arrows in the bezel while the programme scrolls. */
+.transmission {
+  margin-right: -10px;
+  padding-right: 10px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
+  &::before,
+  &::after {
+    position: absolute;
+    z-index: 1;
+    right: 2px;
+    width: 6px;
+    height: 6px;
+    border: solid var(--crystal);
+    border-width: 2px 2px 0 0;
+    filter: drop-shadow(0 0 3px var(--glow));
+    pointer-events: none;
+  }
+  &:is([data-more='above'], [data-more='both']) {
+    --fade-top: 11px;
+    &::before {
+      content: '';
+      transform: rotate(-45deg);
+      top: 8px;
+    }
+  }
+  &:is([data-more='below'], [data-more='both']) {
+    --fade-bottom: 11px;
+    &::after {
+      content: '';
+      transform: rotate(135deg);
+      bottom: 8px;
+    }
+  }
+}
+.program {
+  max-height: 100%;
+  grid-area: 1/1;
+}
+.program:focus-visible {
+  outline: 2px solid var(--face-accent);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.program[tabindex] {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--face-dim) transparent;
+}
+
+/* Measure the open space between the header and waveform, independent of the text inside it. */
+.display:not([data-letter]) .transmission {
+  container-type: size;
+}
+.program:has(.lines) {
+  /* Allow one extra line for wrapping. More lines scroll in whole steps. */
+  --line: round(
+    down,
+    clamp(18px, 100cqb / (var(--bands) + 1), var(--leading, 1.8) * var(--text-size)),
+    1px
+  );
+  --glyph-size: min(var(--text-size), max(13px, 0.66 * var(--line)));
+  max-height: round(down, 100%, var(--line));
+}
+
+.transmission[data-more] .program:has(.letter) {
+  mask-image: linear-gradient(
+    transparent,
+    black var(--fade-top, 0px),
+    black calc(100% - var(--fade-bottom, 0px)),
+    transparent
+  );
+}
+
+:is(.lines, .letter:not([data-format='grid']), .letter-summary) {
+  padding-inline-start: var(--body-indent);
+}
+:is(.band, .letter-field, .letter-summary) {
+  display: grid;
+  grid-template-columns: var(--cols) minmax(0, 1fr);
+  gap: var(--gutter-x);
+  align-items: start;
+  min-width: 0;
+}
+:is(.ratio, .letter-station, .field-label)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: 1px;
+  height: 1.18em;
+  background: var(--face-cut);
+}
+.ratio {
+  top: 0;
+  height: var(--line);
+  position: sticky;
+  color: var(--face-quiet);
+  font-size: clamp(15px, 0.8 * var(--glyph-size), 21px);
+  transition: color 135ms;
+  &::after {
+    height: min(44%, 24px);
+  }
+}
+
+/* A frequency row has its final line breaks from the first notch. */
+.pair {
+  font: 500 1em/1 var(--digits);
+  font-variant-numeric: tabular-nums;
+  gap: clamp(1px, 0.6cqi, 0.21em);
+  padding: 0.1em 0 0 var(--digit-pad);
+}
+.pair .multiply {
+  /* Some CJK fallbacks give the multiplication sign a full character cell. */
+  display: grid;
+  place-content: center;
+  max-width: 0.6em;
+  font-weight: 400;
+  opacity: 0.72;
+}
+.runs {
+  text-wrap: balance;
+  font: 400 var(--glyph-size)/var(--line) var(--sans);
+}
+.run {
+  display: inline-block;
+  vertical-align: top;
+  min-height: var(--line);
+  word-break: break-all;
+  inline-size: calc(var(--copies) * var(--pitch, 1em));
+  max-inline-size: 100%;
+}
+.run[data-narrow] {
+  --pitch: 1ch;
+  font-family: var(--mono);
+}
+
+/* Each column reserves ten digits, including unrevealed groups. */
+.digit-groups {
+  display: grid;
+  grid-template-columns: repeat(2, 10ch);
+  gap: 0 1ch;
+  font-family: var(--mono);
+  font-size: clamp(12px, 2.4cqi, 15px);
+  font-weight: 500;
+  width: fit-content;
+  text-align: left;
+}
+.run.digit-groups > span {
+  position: relative;
+  height: var(--line);
+}
+
+:is(.run[data-latest], .band[data-current] .ratio) {
+  color: var(--face-accent);
+}
+.display:not([data-density='dense']) .run[data-latest] {
+  font-weight: 600;
+}
+
+/* The dash occupies a fixed slot, so tuning never reflows a row. */
+:is(.run, .run.digit-groups > span):empty::after {
+  content: '';
+  position: absolute;
+  inset: 0 min(0.25em, 14%);
+  margin: auto 0;
+  height: var(--mark-height, 2px);
+  border-radius: 1px;
+  background: var(--mark-ink, var(--face-dim));
+  pointer-events: none;
+}
+button.run {
+  --mark-ink: var(--face-accent);
+}
+button.run:empty::after {
+  animation: mark-ready 165ms ease-out;
+}
+button.run::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+@media (hover: hover) {
+  button.run:hover {
+    --mark-ink: var(--face-text);
+    --mark-height: 3px;
+  }
+}
+button.run:focus-visible {
+  --mark-ink: var(--face-text);
+  --mark-height: 4px;
+  outline: none;
+}
+
+@container (min-width: 490px) {
+  .digit-groups {
+    grid-template-columns: repeat(5, 10ch);
+  }
+  .display[data-density='short'] .run:not([data-narrow]) {
+    --pitch: 1.1em;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Collapse the byline and tick labels together as the glass narrows. */
+@container (max-width: 460px) {
+  .readout .steps {
+    border: 0;
+    padding: 0;
+    gap: 2px;
+  }
+  .readout h2 {
+    gap: 5px;
+  }
+  .step-count {
+    gap: 3px;
+  }
+  .level-pips i {
+    width: 3px;
+    height: 8px;
+  }
+  .display .scale-track .wave {
+    stroke-width: 0.73;
+  }
+  .display .tuning-note {
+    letter-spacing: 0.02em;
+  }
+  .graduations [data-close='narrow']:not([data-cursor]) b {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .difficulty-label {
+    display: none;
+  }
+  .display .reply {
+    font-size: var(--meta-size);
+    gap: 4px;
+  }
+}
+@container (max-width: 275px) {
+  .readout {
+    gap: 4px;
+  }
+  .author {
+    padding-left: 5px;
+  }
+  .display:not([data-density='dense']) .program:has(.lines) {
+    --leading: 1.5;
+  }
+  .step-label {
+    display: none;
+  }
+  .display .band-labels {
+    font-size: var(--type-small);
+  }
+}
+@media (forced-colors: active) {
+  :is(.run, .run.digit-groups > span):empty::after {
+    forced-color-adjust: none;
+    background: var(--mark-ink, GrayText);
+  }
+  button.run,
+  button.run:is(:hover, :focus-visible) {
+    --mark-ink: Highlight;
+  }
+}
+@keyframes station-lock {
+  from {
+    opacity: 0.32;
+  }
+  35% {
+    opacity: 1;
+    box-shadow: 0 0 9px 1px var(--face-key);
+  }
+}

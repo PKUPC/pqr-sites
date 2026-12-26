@@ -1,0 +1,31 @@
+// All times are in milliseconds. A retry shortens only the round trip.
+const reply = { success: 420, printing: 850 };
+const normal = { tx: 310, checking: 160, rx: 310, ...reply };
+const retry = { tx: 160, checking: 80, rx: 160, ...reply };
+export type Phase = keyof typeof normal;
+
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const exchangeTimes = (retrying: boolean) => (retrying ? retry : normal);
+
+// Input and the animated transmission line follow the same stage.
+export function signalFor(phase: Phase | undefined, timing: typeof normal) {
+  const direction = phase === 'tx' || phase === 'rx' ? phase : undefined;
+  const busy = !!direction || phase === 'checking';
+  return {
+    phase,
+    busy,
+    locked: busy || phase === 'success',
+    sweep: direction ? timing[direction] : 0,
+  } as const;
+}
+
+export type RadioSignal = ReturnType<typeof signalFor>;
+
+export function letterInterval(length: number) {
+  return Math.min(24, (reply.printing - 180) / length);
+}
+
+export function revealTiming(count: number, index: number): KeyframeAnimationOptions {
+  const interval = Math.min(32, 110 / Math.max(1, count - 1));
+  return { duration: 245, delay: index * interval, fill: 'backwards' };
+}

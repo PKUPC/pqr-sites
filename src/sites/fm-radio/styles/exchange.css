@@ -1,0 +1,95 @@
+/* A brief outbound and return signal travels along the existing rule. */
+.dial-rule i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, var(--face-accent) 85%, var(--face-text));
+  animation: transmit linear both;
+}
+[data-phase='rx'] .dial-rule i {
+  background: linear-gradient(90deg, var(--face-text), var(--face-success) 15%, transparent);
+  animation-direction: reverse;
+}
+
+/* Feedback and tuning hints share a row. An empty hint leaves pointer events on the scale. */
+:is(.tuning-note, .reply, .verdict) {
+  justify-content: center;
+  white-space: nowrap;
+}
+:is(.tuning-note, .signal [role='status']) {
+  grid-area: 1 / 1;
+  padding-bottom: 4px;
+}
+.signal [role='status'] {
+  pointer-events: none;
+}
+.tuning-note {
+  font-variant-numeric: tabular-nums;
+  color: var(--face-quiet);
+  letter-spacing: 0.035em;
+  font-size: var(--meta-size);
+  line-height: 18px;
+}
+.tuning-note b {
+  color: var(--beam);
+  font: 600 var(--station-size)/1 var(--digits);
+}
+.signal:has(.reply) .tuning-note:empty,
+.signal:has(.reply):not(:focus-within) .tuning-note {
+  visibility: hidden;
+}
+.signal:focus-within:has(.tuning-note:not(:empty)) [role='status'] {
+  visibility: hidden;
+}
+:is(.reply, .verdict) {
+  gap: 6px;
+}
+.reply {
+  color: var(--reply);
+  animation: light-up 145ms ease-out;
+  letter-spacing: 0.04em;
+  font: 600 var(--station-size)/1.15 var(--sans);
+}
+.reply.transmitting {
+  color: var(--face-soft);
+  font-weight: 500;
+}
+.transmitting svg {
+  width: 17px;
+  height: 15px;
+  color: var(--face-accent);
+  animation: on-air 0.32s ease-in-out alternate infinite;
+}
+.verdict svg {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: currentColor;
+  padding: 0.12em;
+  stroke-width: 3.2;
+  stroke: var(--glass);
+}
+.reception {
+  font-size: var(--meta-size);
+  white-space: nowrap;
+  text-align: right;
+}
+.reception strong {
+  font-weight: 500;
+}
+.reply .reception {
+  margin-left: 6px;
+  letter-spacing: 0.01em;
+}
+.reply .reception strong {
+  color: var(--face-soft);
+}
+
+@keyframes transmit {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(286%);
+  }
+}
