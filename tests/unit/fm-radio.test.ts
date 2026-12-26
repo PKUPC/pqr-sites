@@ -85,16 +85,16 @@ it('aggregates first-solve steps across the completed banks without counting mis
     missing: 0,
   });
   const all = receptionReport(allSolved, readings);
-  expect(all.banks.map((bank) => bank.summary.percent)).toEqual([12.5, 5.4]);
+  expect(all.banks.map((bank) => bank.summary.percent)).toEqual([12.5, 8.2]);
   expect(all.summary).toEqual({
-    zero: 26,
+    zero: 22,
     opened: 54,
-    total: 558,
-    percent: 9.7,
+    total: 482,
+    percent: 11.2,
     missing: 0,
   });
   const old = receptionReport(allSolved, { ...readings, 7: null, 2: 10 });
-  expect(old.banks.map((bank) => bank.summary.percent)).toEqual([null, 5.4]);
+  expect(old.banks.map((bank) => bank.summary.percent)).toEqual([null, 8.2]);
   expect(old.summary).toMatchObject({
     percent: null,
     missing: 2,
@@ -154,11 +154,11 @@ it('keeps the programme order and difficulty separate from persistent channel ID
   expect(main.map((p) => p.id)).toEqual([
     2, 19, 12, 3, 13, 5, 14, 17, 1, 6, 4, 9, 10, 11, 8, 15, 16, 7,
   ]);
-  expect(dlc.map((p) => p.id)).toEqual([24, 27, 23, 25, 26, 30, 29, 28, 21, 18, 22]);
+  expect(dlc.map((p) => p.id)).toEqual([24, 27, 23, 25, 26, 30, 29]);
   expect(main.map((p) => p.difficulty)).toEqual([
     1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5,
   ]);
-  expect(dlc.map((p) => p.difficulty)).toEqual([1, 2, 3, 3, 3, 4, 5, 3, 2, 4, 3]);
+  expect(dlc.map((p) => p.difficulty)).toEqual([1, 2, 3, 3, 3, 4, 5]);
   expect(byId(12).author).toBe('Winfrid');
   expect(byId(26).author).toBe('Xqbk');
   expect(byId(29).author).toBe('Xqbk');
@@ -167,9 +167,7 @@ it('keeps the programme order and difficulty separate from persistent channel ID
 it.each(sourcePuzzles)(
   'matches every decoded character to the original in channel $id',
   (puzzle) => {
-    const source = Array.from(puzzle.question).filter(
-      (char) => !/[\s\p{P}]/u.test(char) || puzzle.symbols?.includes(char),
-    );
+    const source = Array.from(puzzle.question).filter((char) => !/[\s\p{P}]/u.test(char));
     const counts = new Map<string, number>();
     for (const char of source) counts.set(char, (counts.get(char) ?? 0) + 1);
     const frequencies = Array.from(new Set(counts.values())).sort((a, b) => b - a);
@@ -276,11 +274,8 @@ it('keeps the authored order without showing grouping spaces', () => {
   expect(decoded(14)[0]).toBe('0'.repeat(100));
   expect(question(23)).toContain('常常会在哪家店里听到？');
   expect(decoded(23)).toEqual(['的的拜拜嗨嗨有有所所说说对对常常', '烦恼快乐会在哪家店里听到']);
-  expect(decoded(21)[0]).toBe('!!!!!');
-  expect(question(24)).toContain('上上下下左右左右 BA');
-  expect(decoded(24)).toEqual(['上上下下左左右右', 'BA三十命闯丛林猜游戏']);
-  expect(question(22)).toContain('二〇二二年六月');
-  expect(decoded(22)[3]).toBe('〇年六月出人是十中哪个');
+  expect(question(24)).toBe('上上下下左右左右 BA 是哪款游戏的作弊码？');
+  expect(decoded(24)).toEqual(['上上下下左左右右', 'BA是哪款游戏的作弊码']);
   expect(question(27).split('\n').slice(0, 9)).toHaveLength(9);
   expect(decoded(27)[0]).toBe(
     '987654321'
@@ -291,12 +286,12 @@ it('keeps the authored order without showing grouping spaces', () => {
 });
 
 it.each(puzzles)(
-  'keeps the answer list unambiguous and the note separate for channel $id',
+  'keeps answers unambiguous and optional notes nonempty for channel $id',
   (puzzle) => {
     const variants = puzzle.accepted.map((a) => normalizeAnswer(a));
     expect(variants).not.toContain('');
     expect(new Set(variants).size).toBe(variants.length);
-    expect(puzzle.explanation.trim()).not.toBe('');
+    if (puzzle.explanation !== undefined) expect(puzzle.explanation.trim()).not.toBe('');
   },
 );
 
@@ -309,8 +304,5 @@ it('recognizes equivalent guesses without matching subsets or other pairs', () =
     expect(accepts(11, value)).toBe(false);
   expect(accepts(3, '立春')).toBe(false);
   expect(accepts(1, '镜音铃')).toBe(false);
-  expect(accepts(21, 'bang dream')).toBe(true);
-  expect(accepts(18, '《冰与火之歌》')).toBe(true);
-  expect(accepts(18, '冰与火之舞')).toBe(false);
-  expect(accepts(22, '老虎')).toBe(true);
+  expect(accepts(24, 'Contra')).toBe(true);
 });

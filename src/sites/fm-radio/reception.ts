@@ -61,7 +61,7 @@ export type Readings = Record<number, number | null>;
 // Only the isolated demo has synthetic readings. Use different examples so
 // the preview shows zero, partial and full reveals on the same scale.
 const previewSteps = [
-  0, 4, 3, 11, 9, 1, 6, 7, 13, 0, 3, 6, 5, 11, 12, 7, 4, 15, 8, 9, 2, 0, 31, 4, 14, 5, 13, 9, 9,
+  0, 4, 3, 11, 9, 1, 6, 7, 13, 0, 3, 6, 5, 11, 12, 7, 4, 15, 8, 9, 2, 0, 31, 4, 14,
 ];
 
 export function initialReadings(puzzles: RadioPuzzle[], preview?: ReadonlySet<number>): Readings {

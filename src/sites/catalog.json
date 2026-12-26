@@ -35,8 +35,8 @@
     "id": "fm-radio",
     "title": "调频广播",
     "edition": 6,
-    "count": 29,
-    "description": "转动旋钮，从高频到低频逐档解码。根据字频和逐步揭晓的文字猜出答案，挑战 18 道正篇和 11 道 DLC 谜题。",
+    "count": 25,
+    "description": "转动旋钮，从高频到低频逐档解码。根据字频和逐步揭晓的文字猜出答案，挑战 18 道正篇和 7 道 DLC 谜题。",
     "themeColor": "#edeae1"
   }
 ]

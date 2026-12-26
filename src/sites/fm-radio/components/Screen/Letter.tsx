@@ -72,12 +72,14 @@ export function Letter({ puzzle, printing, selected }: LetterProps) {
           {parts.map(renderPart)}
         </div>
       </div>
-      <div className="letter-field station-note">
-        <span className="field-label row">
-          <span className="sr-only">电台</span>解读
-        </span>
-        <p>{explanation}</p>
-      </div>
+      {explanation && (
+        <div className="letter-field station-note">
+          <span className="field-label row">
+            <span className="sr-only">电台</span>解读
+          </span>
+          <p>{explanation}</p>
+        </div>
+      )}
     </div>
   );
 }
