@@ -42,11 +42,11 @@ test('each click reveals one distinct character, keyboard and channel changes ke
   await knob.press('ArrowLeft');
   await expect(page.locator('.steps')).toHaveText('解码 2/9');
   await input.fill('还没想好');
-  await namedButton(page, '下一台').click();
-  await expect(namedButton(page, '下一台')).toBeFocused();
+  await namedButton(page, '正篇第 02 题').click();
+  await expect(knob).toBeFocused();
   await expect(answerInput(page, 19)).toHaveValue('');
   await expect(page.locator('.ratio')).toHaveCount(2);
-  await namedButton(page, '上一台').press('Enter');
+  await namedButton(page, '正篇第 01 题').press('Enter');
   await expect(input).toHaveValue('还没想好');
   await expect(page.locator('.band b')).toHaveText(['爸爸爸爸妈妈妈妈']);
   await knob.press('ArrowLeft');
@@ -72,8 +72,8 @@ test('tuning scale and knob stay in sync with a fixed screen', async ({ page }) 
   const knob = page.locator('.knob');
   const screen = page.locator('.screen');
   await expect(scale).toHaveValue('0');
-  await expect(namedButton(page, '电台来信')).toBeDisabled();
-  const physicalControls = () => bounds(page, '.knob,.response input,.recall,.skip,.send');
+  await expect(namedButton(page, '原题面')).toBeDisabled();
+  const physicalControls = () => bounds(page, '.knob,.response input,.recall,.send');
   const before = await physicalControls();
   await scale.press('ArrowRight');
   await expect(screen.locator('.band b')).toHaveText(['清清']);
@@ -121,10 +121,10 @@ test('tuning, rewinding and feedback keep the same screen positions on the long 
   expect(await positions()).toEqual(initial);
   await knob.press('Home');
   expect(await track.boundingBox()).toEqual(rail);
-  await page.evaluate(() => window.scrollTo(0, 100));
-  const top = await page.evaluate(() => window.scrollY);
-  await namedButton(page, '下一台').click();
-  expect(await page.evaluate(() => window.scrollY)).toBe(top);
+  await namedButton(page, '正篇第 11 题').click();
+  await expect(page.locator('#channel')).toHaveText('正篇 11');
+  await expect(knob).toBeFocused();
+  await expect(page.locator('.screen')).toBeInViewport({ ratio: 1 });
 });
 
 test('the waveform follows the spectrum and the first solve keeps the furthest reveal', async ({
@@ -406,7 +406,7 @@ test('touch tuning and long broadcasts fit 320px and 390px, including the board'
     await expect(page.locator('.band b').last()).toHaveText('歌歌镜镜');
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 730 });
-      for (const id of [12, 14, 21, 23, 26, 27, 30]) {
+      for (const id of [12, 14, 24, 23, 26, 27, 30]) {
         await page
           .locator('.keys button')
           .nth(puzzles.findIndex((p) => p.id === id))
@@ -448,7 +448,7 @@ test('touch tuning and long broadcasts fit 320px and 390px, including the board'
     );
     await namedButton(page, '返回频谱').tap();
     await expect(page.locator('.band b')).toHaveCount(2);
-    await namedButton(page, '重读来信').tap();
+    await namedButton(page, '原题面').tap();
     await expect(page.locator('.original')).toBeVisible();
   } finally {
     await page.close();

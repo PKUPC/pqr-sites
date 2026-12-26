@@ -21,6 +21,7 @@ test('short landscape dialogs keep their content and close controls accessible',
   await page.goto(stationUrl(2));
   const knob = dialog.getByRole('button', { name: '按住旋钮转一转！' });
   const scale = dialog.locator('.example-control .scale');
+  await expect(dialog.locator('.instructions')).toBeInViewport({ ratio: 1 });
   await expect(knob).toBeInViewport({ ratio: 1 });
   await expect(scale).toBeInViewport({ ratio: 1 });
   await expect(scale.locator('text')).toHaveText(['0', '1', '2', '3', '4', '5']);
@@ -49,6 +50,10 @@ test('opening rules show once, preserve the station and support turning the samp
   expect(await stored(page, seen)).toBeNull();
   await page.goto(stationUrl(27));
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.instructions p')).toHaveText([
+    '将一道 Quiz 中的所有标点删除，剩余的文字按照出现次数从高到低慢慢放出。左侧给出的是汉字出现的频数与次数。',
+    '每点击一次旋钮，都会有更多信息。尽可能早地回答出原 Quiz 的答案吧！',
+  ]);
   const knob = dialog.getByRole('button', { name: '按住旋钮转一转！' });
   const face = dialog.locator('.knob-face');
   const letters = dialog.locator('.example-map text[y="60"]');
@@ -81,7 +86,9 @@ test('opening rules show once, preserve the station and support turning the samp
   const rules = namedButton(page, '玩法说明');
   await rules.click();
   await expect(face).toHaveAttribute('data-level', '01');
+  await expect(dialog.getByRole('button', { name: '关闭', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   await expect(rules).toBeFocused();
   await page.reload();
   await expect(page.locator('.receiver')).toBeVisible();
@@ -104,9 +111,11 @@ test('closing the secret station never mounts the rules during the exit transiti
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     return seen;
   });
-  for (const action of ['关闭', '返回广播', 'Escape']) {
+  for (const action of ['关闭', 'Escape']) {
     await title.click({ clickCount: 3 });
     await expect(secret).toBeVisible();
+    await expect(secret).toHaveText('', { useInnerText: true });
+    await expect(secret.getByRole('button')).toHaveCount(4);
     if (action === 'Escape') await page.keyboard.press('Escape');
     else await secret.getByRole('button', { name: action, exact: true }).click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
@@ -119,7 +128,7 @@ test('frequency labels stay centred over the same bands through tuning and looku
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(radioUrl + '?preview=screen&stage=open&layout=bottom#ch-13');
+  await page.goto(radioUrl + '?preview=screen&stage=open#ch-13');
   const scale = page.locator('.tuning-scale');
   const labels = scale.locator('.band-labels span');
   const active = scale.locator('.band-labels [data-active]');
@@ -143,7 +152,7 @@ test('frequency labels stay centred over the same bands through tuning and looku
   }
   await scale.locator('input').fill('3');
   await expect(active).toHaveText('2×5');
-  await page.goto(radioUrl + '?preview=screen&stage=letter&layout=bottom#ch-13');
+  await page.goto(radioUrl + '?preview=screen&stage=letter#ch-13');
   await expect(page.locator('.original')).toBeVisible();
   const first = (await labels.first().boundingBox())!;
   await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
@@ -181,7 +190,7 @@ test('short bands keep the current label readable on a narrow screen', async ({ 
 
 test('the full-width waveform turns into clickable frequency bands on reply', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(radioUrl + '?layout=bottom#ch-19');
+  await page.goto(stationUrl(19));
   await closeRules(page);
   const screen = page.locator('#broadcast');
   const top = await screen.locator('.readout').boundingBox();
@@ -219,11 +228,11 @@ test('preview links use the normal dial and reply controls without saving progre
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(radioUrl + '?layout=bottom&preview=screen#ch-17');
+  await page.goto(radioUrl + '?preview=screen#ch-17');
   const screen = page.locator('#broadcast');
   const input = answerInput(page, 17);
   await input.fill('我的猜想');
-  await expect(page).toHaveURL(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-17');
+  await expect(page).toHaveURL(radioUrl + '?preview=screen&stage=open#ch-17');
   const before = await screen.boundingBox();
   const wave = () =>
     screen.locator('.scale-track .wave').evaluate((svg) => ({
@@ -267,7 +276,7 @@ test('preview links use the normal dial and reply controls without saving progre
   await expect(screen.locator('.step-count')).toHaveText('1/22');
   await expect(screen.locator('.band b')).toHaveText(['自自']);
   expect(await screen.boundingBox()).toEqual(before);
-  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=decode#ch-17');
+  await page.goto(radioUrl + '?preview=screen&stage=decode#ch-17');
   await expect(screen.locator('.step-count')).toHaveText('12/22');
   await page.locator('.knob').press('ArrowLeft');
   await expect(screen.locator('.step-count')).toHaveText('11/22');
@@ -280,7 +289,7 @@ test('preview links use the normal dial and reply controls without saving progre
   expect(await screen.boundingBox()).toEqual(before);
   await page.locator('.recall').click();
   await expect(screen.locator('.step-count')).toHaveText('11/22');
-  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-17');
+  await page.goto(radioUrl + '?preview=screen&stage=open#ch-17');
   await expect(screen.locator('.step-count')).toHaveText('0/22');
   await page.locator('.knob').click();
   await submit(input, '回文');
@@ -319,15 +328,18 @@ test('the opening grid reveals one group at a time and the letter stays readable
   await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
 });
 
-test('station links keep the layout and tuning position when reading and returning', async ({
+test('old bottom links open the same station in the responsive layout and preserve tuning', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1366, height: 800 });
-  const url = radioUrl + '?layout=bottom#ch-17';
-  await page.goto(url);
+  const url = stationUrl(17);
+  await page.goto(radioUrl + '?layout=bottom#ch-17');
   await closeRules(page);
-  await expect(namedButton(page, '选台键放底部')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(url);
+  const radio = (await page.locator('.radio').boundingBox())!;
+  const deck = (await page.locator('.preset-deck').boundingBox())!;
+  expect(deck.x).toBeGreaterThanOrEqual(radio.x + radio.width - 1);
   await expect(page.locator('#channel')).toHaveText('正篇 08');
   const knob = page.locator('.knob');
   const input = answerInput(page, 17);
@@ -375,8 +387,8 @@ test('wrapped text stays on the same character grid without source spaces', asyn
 });
 
 test('narrow glass keeps all seven frequency bands readable', async ({ page }) => {
-  await page.goto(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-26');
-  await expect(page).toHaveURL(radioUrl + '?layout=bottom&preview=screen&stage=open#ch-26');
+  await page.goto(radioUrl + '?preview=screen&stage=open#ch-26');
+  await expect(page).toHaveURL(radioUrl + '?preview=screen&stage=open#ch-26');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.knob').press('Home');
@@ -386,6 +398,24 @@ test('narrow glass keeps all seven frequency bands readable', async ({ page }) =
     await expect(page.locator('.band').first()).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.band').last()).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('frequency counts stay clear of the separator and the two answer buttons share a size', async ({
+  page,
+}) => {
+  await page.goto(radioUrl + '?preview=screen#ch-14');
+  const buttons = page.locator('.response button');
+  for (const width of [320, 390, 800, 1366]) {
+    await page.setViewportSize({ width, height: 760 });
+    const [send, recall] = await buttons.evaluateAll((keys) =>
+      keys.map((key) => getComputedStyle(key).fontSize),
+    );
+    expect(send).toBe(recall);
+    const rows = await bounds(page, '.ratio');
+    const counts = await bounds(page, '.pair');
+    expect(counts).toHaveLength(2);
+    for (const [i, count] of counts.entries()) expect(count.right).toBeLessThan(rows[i].right);
   }
 });
 
