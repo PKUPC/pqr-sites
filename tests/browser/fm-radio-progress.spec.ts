@@ -467,6 +467,37 @@ test('narrow main preview can be replayed without changing existing progress or 
   ).toEqual(initial);
 });
 
+test('letter and unknown preview URLs never open a saved game', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const initial = {
+    [key]: JSON.stringify({ version: 1, solved: [19], answers: { 19: '西游记' } }),
+    'pqr:fm-radio:resume:v1:2': JSON.stringify({ level: 4, draft: '未发送' }),
+    'pqr:fm-radio:reception:v1:2': '4',
+  };
+  await seed(page, initial);
+  await page.goto(radioUrl + '?preview=letter#ch-2');
+  await expect(page.locator('.original')).toHaveText(byId(2).question);
+  await expect(page.locator('.preview-note')).toContainText('原题面预览');
+  await expect(page.locator('.step-count')).toHaveText('0/9');
+  await expect(page.locator('.reception, .replay')).toHaveCount(0);
+  await expect(page.locator('.bank-count')).toHaveText(['01/18', '7 题']);
+  await namedButton(page, '返回频谱').click();
+  await page.locator('.knob').click();
+  await expect(answerInput(page)).toHaveJSProperty('readOnly', true);
+  await expect(namedButton(page, '发送答案')).toBeDisabled();
+  await namedButton(page, 'DLC第 01 题').click();
+  await expect(page.locator('.original')).toHaveText(byId(24).question);
+  await expect(page.locator('.bank-count')).toHaveText(['18 题', '01/7']);
+  expect(Object.fromEntries(await radioEntries(page))).toEqual(initial);
+
+  await page.goto(radioUrl + '?preview=unknown#ch-2');
+  await expectSolved(page, '正篇', 0);
+  await expect(answerInput(page)).toHaveValue('');
+  await submit(answerInput(page), '爷爷');
+  await expectSolved(page, '正篇', 1);
+  expect(Object.fromEntries(await radioEntries(page))).toEqual(initial);
+});
+
 test('completion preview leaves real progress untouched, storage failure allows play', async ({
   page,
 }) => {

@@ -39,16 +39,10 @@ function previewReadings(solvedIds: readonly number[] = []): Readings {
 export function readRadioView(params: URLSearchParams): RadioView {
   const mode = params.get('preview');
   const stage = params.get('stage');
-  if (mode === 'screen') {
-    return {
-      name: '屏幕预览',
-      progress: { mode: 'practice', initialSolvedIds: [], readings: previewReadings() },
-      completion: 'off',
-      sample: stage === 'decode' || stage === 'letter' ? stage : undefined,
-    };
-  }
+  // Only a URL without a preview parameter may access the player's saved progress.
+  if (mode === null) return { progress: { mode: 'saved' }, completion: 'auto' };
 
-  if (import.meta.env.DEV && mode === 'letter') {
+  if (mode === 'letter') {
     const name = '原题面预览';
     return {
       name,
@@ -74,7 +68,12 @@ export function readRadioView(params: URLSearchParams): RadioView {
     };
   }
 
-  return { progress: { mode: 'saved' }, completion: 'auto' };
+  return {
+    name: '屏幕预览',
+    progress: { mode: 'practice', initialSolvedIds: [], readings: previewReadings() },
+    completion: 'off',
+    sample: mode === 'screen' && (stage === 'decode' || stage === 'letter') ? stage : undefined,
+  };
 }
 
 export function useRadioView() {

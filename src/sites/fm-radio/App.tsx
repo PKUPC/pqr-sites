@@ -101,7 +101,7 @@ export function App() {
           <PresetDeck
             banks={banks}
             selection={selection}
-            {...(import.meta.env.DEV && { stationMeter: view.stationMeter })}
+            stationMeter={view.stationMeter}
             replay={completion.available ? replay : undefined}
           />
         </div>

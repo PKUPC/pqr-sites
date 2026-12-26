@@ -127,6 +127,13 @@ it('separates progress storage, answering and automatic completion in preview li
   const view = (search: string) => readRadioView(new URLSearchParams(search));
   expect(view('').progress).toEqual({ mode: 'saved' });
   const blank = Object.fromEntries(stationIds.map((id) => [id, null]));
+  for (const query of ['preview', 'preview=', 'preview=unknown']) {
+    expect(view(query).progress).toEqual({
+      mode: 'practice',
+      initialSolvedIds: [],
+      readings: blank,
+    });
+  }
   expect(view('preview=screen&stage=letter')).toMatchObject({
     progress: { mode: 'practice', initialSolvedIds: [], readings: blank },
     sample: 'letter',

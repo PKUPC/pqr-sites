@@ -13,8 +13,7 @@ interface PresetDeckProps {
   replay?: MouseEventHandler<HTMLButtonElement>;
 }
 
-export function PresetDeck(props: PresetDeckProps) {
-  const { banks, selection, replay } = props;
+export function PresetDeck({ banks, selection, stationMeter, replay }: PresetDeckProps) {
   const { author, onlyUnsolved, hasUnsolved, currentChannel, visible, changeFilter, onPick } =
     selection;
   return (
@@ -59,7 +58,7 @@ export function PresetDeck(props: PresetDeckProps) {
       {banks.map(({ name, stations: items, solved: count }) => {
         const total = items.length;
         const station = currentChannel.puzzle.bank === name ? currentChannel.puzzle.number : 0;
-        const meter = import.meta.env.DEV ? props.stationMeter?.(station, total) : undefined;
+        const meter = stationMeter?.(station, total);
         return (
           <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
             <div
