@@ -31,8 +31,7 @@ export function useStationMemory({ channels, readings, preview, sample }: Statio
     } of channels) {
       const resume = preview ? undefined : readResume(id, spectrum.total);
       const done = solved || sample === 'letter';
-      const level =
-        sample && sample !== 'open' ? Math.round(spectrum.total * 0.55) : (resume?.level ?? 0);
+      const level = sample ? Math.round(spectrum.total * 0.55) : (resume?.level ?? 0);
       initial[id] = {
         level,
         peak: !done && level ? Math.max(level, readings[id] ?? 0) : readings[id],

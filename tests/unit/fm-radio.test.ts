@@ -125,26 +125,30 @@ it('uses the same filtered order for station keys, wraparound and the last solve
 
 it('separates progress storage, answering and automatic completion in preview links', () => {
   const view = (search: string) => readRadioView(new URLSearchParams(search));
-  expect(view('')).toMatchObject({
-    preview: false,
-    progress: { mode: 'saved' },
-  });
+  expect(view('').progress).toEqual({ mode: 'saved' });
+  const blank = Object.fromEntries(stationIds.map((id) => [id, null]));
   expect(view('preview=screen&stage=letter')).toMatchObject({
-    preview: true,
-    progress: { mode: 'practice', initialSolvedIds: [] },
+    progress: { mode: 'practice', initialSolvedIds: [], readings: blank },
     sample: 'letter',
     completion: 'off',
   });
+  const review = view('preview=letter');
+  expect(review.progress).toMatchObject({
+    mode: 'readonly',
+    initialSolvedIds: stationIds,
+    readings: blank,
+  });
+  expect(review.completion).toBe('off');
+  expect(review.stationMeter?.(8, 18).text).toBe('08/18');
+  expect(review.stationMeter?.(0, 7).text).toBe('7 题');
   for (const mode of ['presets', 'completion']) {
     const completion = mode === 'presets' ? 'manual' : 'auto';
     expect(view('preview=' + mode + '&stage=main')).toMatchObject({
-      preview: true,
-      progress: { mode: 'practice', initialSolvedIds: mainIds },
+      progress: { mode: 'practice', initialSolvedIds: mainIds, readings: { 2: 0, 24: null } },
       completion,
     });
     expect(view('preview=' + mode)).toMatchObject({
-      preview: true,
-      progress: { mode: 'readonly', initialSolvedIds: stationIds },
+      progress: { mode: 'readonly', initialSolvedIds: stationIds, readings: { 2: 0, 24: 8 } },
       completion,
     });
   }

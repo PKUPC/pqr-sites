@@ -128,7 +128,7 @@ test('frequency labels stay centred over the same bands through tuning and looku
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(radioUrl + '?preview=screen&stage=open#ch-13');
+  await page.goto(radioUrl + '?preview=screen#ch-13');
   const scale = page.locator('.tuning-scale');
   const labels = scale.locator('.band-labels span');
   const active = scale.locator('.band-labels [data-active]');
@@ -232,7 +232,6 @@ test('preview links use the normal dial and reply controls without saving progre
   const screen = page.locator('#broadcast');
   const input = answerInput(page, 17);
   await input.fill('我的猜想');
-  await expect(page).toHaveURL(radioUrl + '?preview=screen&stage=open#ch-17');
   const before = await screen.boundingBox();
   const wave = () =>
     screen.locator('.scale-track .wave').evaluate((svg) => ({
@@ -289,7 +288,7 @@ test('preview links use the normal dial and reply controls without saving progre
   expect(await screen.boundingBox()).toEqual(before);
   await page.locator('.recall').click();
   await expect(screen.locator('.step-count')).toHaveText('11/22');
-  await page.goto(radioUrl + '?preview=screen&stage=open#ch-17');
+  await page.goto(radioUrl + '?preview=screen#ch-17');
   await expect(screen.locator('.step-count')).toHaveText('0/22');
   await page.locator('.knob').click();
   await submit(input, '回文');
@@ -328,15 +327,12 @@ test('the opening grid reveals one group at a time and the letter stays readable
   await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
 });
 
-test('old bottom links open the same station in the responsive layout and preserve tuning', async ({
-  page,
-}) => {
+test('reading the original question preserves the current station and tuning', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1366, height: 800 });
   const url = stationUrl(17);
-  await page.goto(radioUrl + '?layout=bottom#ch-17');
+  await page.goto(url);
   await closeRules(page);
-  await expect(page).toHaveURL(url);
   const radio = (await page.locator('.radio').boundingBox())!;
   const deck = (await page.locator('.preset-deck').boundingBox())!;
   expect(deck.x).toBeGreaterThanOrEqual(radio.x + radio.width - 1);
@@ -387,8 +383,7 @@ test('wrapped text stays on the same character grid without source spaces', asyn
 });
 
 test('narrow glass keeps all seven frequency bands readable', async ({ page }) => {
-  await page.goto(radioUrl + '?preview=screen&stage=open#ch-26');
-  await expect(page).toHaveURL(radioUrl + '?preview=screen&stage=open#ch-26');
+  await page.goto(radioUrl + '?preview=screen#ch-26');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.knob').press('Home');
@@ -430,7 +425,7 @@ test('long numbers keep the same rows of ten digits in the spectrum and the lett
   };
   for (const width of [320, 1366]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(radioUrl + '?preview=screen&stage=open#ch-14');
+    await page.goto(radioUrl + '?preview=screen#ch-14');
     const rows = await groups();
     expect(rows).toBe(width === 320 ? 5 : 2);
     await page.locator('.knob').press('End');

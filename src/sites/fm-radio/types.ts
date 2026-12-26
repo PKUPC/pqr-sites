@@ -23,4 +23,4 @@ export interface TuningControls extends TuningInput {
   solved: boolean;
 }
 
-export type ScreenSample = 'open' | 'decode' | 'letter';
+export type ScreenSample = 'decode' | 'letter';

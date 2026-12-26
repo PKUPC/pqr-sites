@@ -15,9 +15,8 @@ import { useStationNavigation } from './useStationNavigation';
 
 export function App() {
   const view = useRadioView();
-  const { preview } = view;
-  const progress = useRadioProgress(view.progress, view.positionMeter);
-  const { report, warning } = progress;
+  const progress = useRadioProgress(view.progress);
+  const { report, warning, preview } = progress;
   const { banks, channels, mainComplete, complete } = report;
   const memory = useStationMemory({
     channels,
@@ -41,7 +40,7 @@ export function App() {
     awaitingLetter: progress.awaitingLetter,
     paused: dialogs.active,
   });
-  useProgressSync(progress.sync, completion.receiveMilestones);
+  useProgressSync(progress, completion.receiveMilestones);
 
   const replayButton = useRef<HTMLButtonElement>(null);
   function replay(event: React.MouseEvent<HTMLButtonElement>) {
@@ -102,7 +101,7 @@ export function App() {
           <PresetDeck
             banks={banks}
             selection={selection}
-            positionMeter={view.positionMeter}
+            {...(import.meta.env.DEV && { stationMeter: view.stationMeter })}
             replay={completion.available ? replay : undefined}
           />
         </div>

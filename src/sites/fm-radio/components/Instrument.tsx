@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { pad, type Spectrum } from '../types';
+import type { Spectrum } from '../types';
 import { Icon } from './Icon';
 
 // Long numbers keep the same ten-digit groups before and after reception.
@@ -14,10 +14,8 @@ export function digitGroups(length: number, render: (from: number, to: number) =
 interface CountProps {
   solved: number;
   total: number;
-  station?: number;
 }
-export function SolvedCount({ solved, total, station }: CountProps) {
-  if (station !== undefined) return station ? `${pad(station)}/${total}` : `${total} 题`;
+export function SolvedCount({ solved, total }: CountProps) {
   return (
     <>
       <strong>{solved}</strong>

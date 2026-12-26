@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEventHandler } from 'react';
 import { authors } from '../data';
 import type { RadioReport } from '../reception';
+import type { StationMeter } from '../useRadioView';
 import type { StationSelection } from '../useStationNavigation';
 import { Icon } from './Icon';
 import { SolvedCount } from './Instrument';
@@ -8,11 +9,12 @@ import { SolvedCount } from './Instrument';
 interface PresetDeckProps {
   banks: RadioReport['banks'];
   selection: StationSelection;
-  positionMeter?: boolean;
+  stationMeter?: StationMeter;
   replay?: MouseEventHandler<HTMLButtonElement>;
 }
 
-export function PresetDeck({ banks, selection, positionMeter, replay }: PresetDeckProps) {
+export function PresetDeck(props: PresetDeckProps) {
+  const { banks, selection, replay } = props;
   const { author, onlyUnsolved, hasUnsolved, currentChannel, visible, changeFilter, onPick } =
     selection;
   return (
@@ -58,23 +60,23 @@ export function PresetDeck({ banks, selection, positionMeter, replay }: PresetDe
       {banks.map(({ name, stations: items, solved: count }) => {
         const total = items.length;
         const station = currentChannel.puzzle.bank === name ? currentChannel.puzzle.number : 0;
-        const meter = positionMeter ? station : undefined;
+        const meter = import.meta.env.DEV ? props.stationMeter?.(station, total) : undefined;
         return (
           <div className="preset-row row" key={name} data-active={station > 0 || undefined}>
             <div
               className="bank-meter"
-              data-complete={(meter === undefined && count === total) || undefined}
-              title={positionMeter ? undefined : `${name}已解 ${count} / ${total} 题`}
+              data-complete={(!meter && count === total) || undefined}
+              title={meter ? undefined : `${name}已解 ${count} / ${total} 题`}
             >
               <b className="row">{name}</b>
               <progress
-                aria-label={name + (positionMeter ? '原题面预览' : '解题进度')}
-                value={meter ?? count}
+                aria-label={name + (meter?.label ?? '解题进度')}
+                value={meter ? station : count}
                 max={total}
                 style={{ '--stations': total } as CSSProperties}
               />
               <span className="bank-count">
-                <SolvedCount solved={count} total={total} station={meter} />
+                {meter?.text ?? <SolvedCount solved={count} total={total} />}
               </span>
               {replay && count === total && (
                 <button
@@ -88,7 +90,7 @@ export function PresetDeck({ banks, selection, positionMeter, replay }: PresetDe
             <div className="keys">
               {items.map(({ puzzle, solved }) => {
                 const { label } = puzzle;
-                const lit = solved && !positionMeter;
+                const lit = solved && !meter;
                 return !visible(puzzle.id) ? (
                   <span key={puzzle.id} className="key-slot" aria-hidden="true">
                     {label}

@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { useProgress, type ProgressOptions } from '../../hooks/useProgress';
+import { useProgress } from '../../hooks/useProgress';
 import { decodeProgress, progressKey } from '../../lib/progress';
 import { mainIds, puzzles, stationIds } from './data';
-import { initialReadings, receptionReport, storageId } from './reception';
+import { loadReadings, receptionReport, storageId } from './reception';
+import type { RadioProgressOptions } from './useRadioView';
 
 type Reply = { phase: 'pending'; id: number } | { phase: 'revealing' };
 
-export function useRadioProgress(options: ProgressOptions, positionMeter = false) {
+export function useRadioProgress(options: RadioProgressOptions) {
   const preview = options.mode !== 'saved';
   const {
     solved,
@@ -16,7 +17,7 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
     warning: storageWarning,
   } = useProgress(storageId, puzzles, options);
   const [readings, setReadings] = useState(() =>
-    initialReadings(puzzles, preview ? (positionMeter ? new Set<number>() : solved) : undefined),
+    preview ? options.readings : loadReadings(puzzles),
   );
   const [saveFailed, setSaveFailed] = useState(false);
   const warning = storageWarning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
@@ -37,7 +38,7 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
   }
 
   function mergeStations(incoming: ReturnType<typeof decodeProgress>, added: typeof puzzles) {
-    const incomingReadings = initialReadings(added);
+    const incomingReadings = loadReadings(added);
     setReadings((prev) => ({ ...prev, ...incomingReadings }));
     mergeProgress(incoming);
   }
@@ -48,7 +49,9 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
     report,
     warning,
     solveStation,
-    sync: { preview, solved, mergeStations },
+    preview,
+    solved,
+    mergeStations,
     onSaveFailure: () => setSaveFailed(true),
     awaitingLetter: reply !== undefined,
     receiveReply: () => setReply({ phase: 'revealing' }),
@@ -56,7 +59,10 @@ export function useRadioProgress(options: ProgressOptions, positionMeter = false
   };
 }
 
-type ProgressSync = ReturnType<typeof useRadioProgress>['sync'];
+type ProgressSync = Pick<
+  ReturnType<typeof useRadioProgress>,
+  'preview' | 'solved' | 'mergeStations'
+>;
 
 // Synchronize completed stations, never another tab's dial position or draft.
 export function useProgressSync(
