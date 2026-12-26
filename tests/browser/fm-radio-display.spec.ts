@@ -81,7 +81,7 @@ test('opening rules show once, preserve the station and support turning the samp
   await expect(letters).toHaveText(['五', '五', '加']);
   await expect(page.locator('.receiver .step-count b')).toHaveText('0');
   await page.reload();
-  await expect(page.locator('.receiver')).toHaveAttribute('data-puzzle-id', '27');
+  await expect(page.getByRole('heading', { name: 'DLC 02' })).toBeVisible();
   await expect(dialog).toHaveCount(0);
   const rules = namedButton(page, '玩法说明');
   await rules.click();
@@ -201,13 +201,13 @@ test('the full-width waveform turns into clickable frequency bands on reply', as
     screen.locator(selector).evaluateAll((paths) => paths.map((path) => path.getAttribute('d')));
   const tuning = await traces('.scale-track path:not(.divider)');
   const fixed = () =>
-    bounds(screen, '.readout, .author, .meter-level, .steps, .scale-track, .wave, .needle');
+    bounds(screen, '.readout, .author, .difficulty, .steps, .scale-track, .wave, .needle');
   await page.locator('.knob').click();
   const before = await fixed();
   const labels = screen.locator('.graduations b:visible');
   const ticks = await labels.allTextContents();
   expect(ticks.length).toBeGreaterThan(1);
-  await answerInput(page, 19).fill('西游记');
+  await answerInput(page).fill('西游记');
   await page.locator('.send').click();
   await expect(page.locator('.original')).toBeVisible();
   const keys = screen.locator('.band-pick');
@@ -230,7 +230,7 @@ test('preview links use the normal dial and reply controls without saving progre
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(radioUrl + '?preview=screen#ch-17');
   const screen = page.locator('#broadcast');
-  const input = answerInput(page, 17);
+  const input = answerInput(page);
   await input.fill('我的猜想');
   const before = await screen.boundingBox();
   const wave = () =>
@@ -315,7 +315,7 @@ test('the opening grid reveals one group at a time and the letter stays readable
   await page.locator('.knob').press('ArrowLeft');
   await page.locator('.knob').press('ArrowLeft');
   await expect(page.locator('.runs')).toHaveText(['', '', '']);
-  await answerInput(page, 2).fill('爷爷');
+  await answerInput(page).fill('爷爷');
   await page.locator('.send').click();
   await expect(page.locator('.reference strong')).toHaveText('爷爷');
   await expect(page.locator('.reception')).toContainText('提前 7 格猜中');
@@ -338,7 +338,7 @@ test('reading the original question preserves the current station and tuning', a
   expect(deck.x).toBeGreaterThanOrEqual(radio.x + radio.width - 1);
   await expect(page.locator('#channel')).toHaveText('正篇 08');
   const knob = page.locator('.knob');
-  const input = answerInput(page, 17);
+  const input = answerInput(page);
   const before = await knob.boundingBox();
   await knob.click();
   await knob.press('ArrowRight');
@@ -430,7 +430,7 @@ test('long numbers keep the same rows of ten digits in the spectrum and the lett
     expect(rows).toBe(width === 320 ? 5 : 2);
     await page.locator('.knob').press('End');
     expect(await groups()).toBe(rows);
-    await submit(answerInput(page, 14), '古戈尔');
+    await submit(answerInput(page), '古戈尔');
     await expect(page.locator('.power-digits')).toHaveText('1' + '0'.repeat(100));
     expect(await groups()).toBe(rows);
   }
@@ -442,13 +442,13 @@ test('the next cell reveals one group and the tuner can rewind without losing th
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(stationUrl(14));
   await closeRules(page);
-  const group = page.locator('.band[data-long-run] .runs');
+  const group = page.locator('.runs .digit-groups');
   const next = page.getByRole('button', { name: /点亮下一组/ });
   await expect(group).toHaveText('');
   await expect(next).toHaveCount(1);
   await next.click();
   await expect(group).toHaveText('0'.repeat(100));
-  await expect(group.locator('.run > span')).toHaveCount(10);
+  await expect(group.locator(':scope > span')).toHaveCount(10);
   await next.press('Enter');
   await expect(next).toBeFocused();
   await expect(page.locator('.step-count')).toHaveText('2/8');

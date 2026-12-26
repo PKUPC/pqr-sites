@@ -103,11 +103,7 @@ const Waveform = memo(function Waveform({ spectrum, step, marker, selected }: Wa
       preserveAspectRatio="none"
     >
       {bands.map(({ frequency, cells, divider, wave }) => (
-        <g
-          key={frequency}
-          data-frequency={frequency}
-          data-match={selected === frequency || undefined}
-        >
+        <g key={frequency} data-match={selected === frequency || undefined}>
           {cells.map(({ index, transform, animation }) => (
             <path
               key={index}

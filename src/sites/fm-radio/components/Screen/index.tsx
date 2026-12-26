@@ -54,7 +54,6 @@ function Lines({ spectrum, step, onTune, disabled }: TuningControls) {
             key={frequency}
             className="band"
             data-current={frequency === current || undefined}
-            data-long-run={longNumber || undefined}
             style={{ '--copies': frequency, '--digit-pad': indent + 'ch' } as CSSProperties}
           >
             <span className="ratio row">

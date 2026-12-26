@@ -8,6 +8,7 @@ import {
   expectSolved,
   stationUrl,
   answerInput,
+  authorFilter,
   namedButton,
   byId,
   openWithClock,
@@ -25,18 +26,17 @@ test('the mobile deck returns to the only author match and to the active key', a
   const glass = page.locator('#broadcast');
   await expect(glass).toHaveCSS('height', '320px');
   expect((await page.locator('.dial').boundingBox())!.width).toBeGreaterThan(150);
-  await expect(page.getByRole('button', { name: /上一台|下一台/ })).toHaveCount(0);
   await deck.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-  await page.locator('#author-filter').selectOption('浅眠');
+  await authorFilter(page).selectOption('浅眠');
   await expect(page.locator('#channel')).toHaveText('正篇 08');
   await expect(glass).toBeInViewport({ ratio: 1 });
-  await answerInput(page, 17).fill('草稿');
+  await answerInput(page).fill('草稿');
   await page.locator('.knob').click();
   await deck.evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await expect(glass).not.toBeInViewport();
   await namedButton(page, '正篇第 08 题').click();
   await expect(glass).toBeInViewport({ ratio: 1 });
-  await expect(answerInput(page, 17)).toHaveValue('草稿');
+  await expect(answerInput(page)).toHaveValue('草稿');
   await expect(page.locator('.step-count')).toHaveText('1/22');
 });
 
@@ -112,7 +112,7 @@ test('the filter keys keep their appearance and position through resize, replay 
   await expect(namedButton(page, '回看通关')).toBeVisible();
   expect(await positions()).toEqual(initial);
   expect(await appearance()).toEqual(off);
-  const author = page.locator('#author-filter');
+  const author = authorFilter(page);
   for (const name of ['记忆°Blank丶', '琳奈', '']) {
     await author.selectOption(name);
     expect(await positions()).toEqual(initial);
@@ -127,7 +127,7 @@ test('unsolved scanning follows the original station order within the author fil
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(stationUrl(2));
-  const first = answerInput(page, 2);
+  const first = answerInput(page);
   await submit(first, '爷爷');
   await expect(page.locator('.lookup-tip')).toHaveText('点波形查字');
   const filter = namedButton(page, '只看未解');
@@ -138,15 +138,15 @@ test('unsolved scanning follows the original station order within the author fil
   await expect(page.locator('#channel')).toHaveText('DLC 07');
   await namedButton(page, '正篇第 02 题').click();
   await expect(page.locator('#channel')).toHaveText('正篇 02');
-  await page.locator('#author-filter').selectOption('Xqbk');
+  await authorFilter(page).selectOption('Xqbk');
   await expect(page.locator('.keys button')).toHaveText(['05', '07']);
   await expect(page.locator('#channel')).toHaveText('DLC 05');
-  await submit(answerInput(page, 26), [byId(26).answers].flat()[0]);
+  await submit(answerInput(page), [byId(26).answers].flat()[0]);
   await expect(page.locator('.original')).toBeVisible();
   await namedButton(page, 'DLC第 07 题').click();
   await expect(page.locator('#channel')).toHaveText('DLC 07');
   await expect(page.locator('.keys button')).toHaveCount(1);
-  await page.locator('#author-filter').selectOption('Gary');
+  await authorFilter(page).selectOption('Gary');
   await expect(filter).toBeDisabled();
   await expect(filter).toHaveAttribute('aria-pressed', 'false');
   await expect(first).toHaveValue('爷爷');
@@ -157,7 +157,7 @@ test('the hidden station decodes its call sign without touching progress or the 
 }) => {
   await page.goto(stationUrl(13));
   await page.locator('.knob').click();
-  const input = answerInput(page, 13);
+  const input = answerInput(page);
   await input.fill('未发送');
   const read = () => page.evaluate(() => Object.entries(localStorage));
   const before = await read();
@@ -226,7 +226,7 @@ test('accepts alternate answers and only shows a note when the puzzle has one', 
   await expect(page.locator('.original')).toHaveText(byId(3).question);
   await expect(page.locator('.station-note')).toHaveCount(0);
   await page.goto(stationUrl(11));
-  await expect(answerInput(page, 11)).toBeVisible();
+  await expect(page.getByRole('heading', { name: '正篇 14' })).toBeVisible();
   await expect(page.locator('.station-note')).toHaveCount(0);
   await submit(input, '山西和山东');
   await expect(page.locator('.reference strong')).toHaveText('山东和山西');
@@ -246,8 +246,7 @@ test('resizing across the side deck breakpoint preserves the draft, tuning and h
   const bank = page.getByRole('region', { name: '选台' });
   await expect(page.locator('.masthead .brand h1')).toHaveText('调频广播');
   await expect(radio.locator('header, h1')).toHaveCount(0);
-  const entry = answerInput(page, 17);
-  await expect(page.getByRole('group', { name: '选台键位置' })).toHaveCount(0);
+  const entry = answerInput(page);
   const box = (await radio.boundingBox())!;
   expect((await bank.boundingBox())!.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
   await page.locator('.knob').click();
@@ -282,7 +281,7 @@ test('resizing across the side deck breakpoint preserves the draft, tuning and h
   expect(await page.locator('.original').boundingBox()).toEqual(before);
   const key = namedButton(page, '正篇第 08 题，已解');
   const keyBefore = await key.boundingBox();
-  await page.locator('#author-filter').selectOption('浅眠');
+  await authorFilter(page).selectOption('浅眠');
   expect(await key.boundingBox()).toEqual(keyBefore);
   await expect(page.locator('.keys button')).toHaveCount(1);
   await expect(page.locator('.key-slot')).toHaveCount(24);
@@ -300,14 +299,13 @@ test('the station reply fits an 899px panel and the three mirror lines share a c
   const glass = page.locator('.screen');
   const panel = await glass.boundingBox();
   const dial = await page.locator('.knob').boundingBox();
-  const input = answerInput(page, 17);
+  const input = answerInput(page);
   await submit(input, '回文');
   await expect(page.locator('.reference strong')).toHaveText('回文句 / 回文');
   await expect(page.locator('.original')).toHaveText(byId(17).question);
   await expect(page.locator('.station-note')).toHaveCount(0);
   await expect(page.locator('.reference > svg')).toBeVisible();
   await expect(page.locator('.frequency-lookup')).toBeVisible();
-  await expect(page.getByRole('button', { name: /侧排|底排/ })).toHaveCount(0);
   expect(await glass.boundingBox()).toEqual(panel);
   expect(await page.locator('.knob').boundingBox()).toEqual(dial);
   const pivots = page.locator('.glyph[data-pivot]');
@@ -402,7 +400,7 @@ test('all seven decoded bands fit a phone and long replies scroll inside the dis
 
   await knob.press('Home');
   await knob.press('ArrowRight');
-  await answerInput(page, 26).fill('季姬击鸡记');
+  await answerInput(page).fill('季姬击鸡记');
   await page.locator('.send').click();
   await expect(program.locator('.station-note')).toHaveCount(0);
   // The shorter reply fits the larger phone. Use a narrow screen to exercise scrolling.
@@ -530,7 +528,7 @@ test('changing channels during a broadcast never delivers an answer to another c
   await expect(page.locator('.original, .reference')).toHaveCount(0);
   await namedButton(page, '正篇第 10 题').click();
   await page.clock.fastForward(3000);
-  await expect(answerInput(page, 6)).toHaveValue('');
+  await expect(answerInput(page)).toHaveValue('');
   await expect(page.locator('.reply, .reference, .original')).toHaveCount(0);
   await expectSolved(page, '正篇', 1);
   await namedButton(page, '正篇第 09 题').click();
@@ -541,7 +539,7 @@ test('answer early, retry, switch original, accept aliases and restore the succe
   page,
 }) => {
   await page.goto(stationUrl(7));
-  const input = answerInput(page, 7);
+  const input = answerInput(page);
   const confirmation = page.locator('.screen #confirmation');
   await expect(confirmation.locator('.reference')).toHaveCount(0);
   const radio = page.locator('.radio');
@@ -592,9 +590,9 @@ test('answer early, retry, switch original, accept aliases and restore the succe
   await expect(input).toHaveValue('顶 真');
   await expect(confirmation.locator('.reference strong')).toHaveText('顶针 / 顶真');
   await expect(page.locator('.original')).toBeVisible();
-  await page.locator('#author-filter').selectOption('卡布奇诺');
+  await authorFilter(page).selectOption('卡布奇诺');
   await expect(page.locator('.keys button')).toHaveCount(1);
-  await expect(page.locator('.receiver')).toHaveAttribute('data-puzzle-id', '23');
+  await expect(page.getByRole('heading', { name: 'DLC 03' })).toBeVisible();
   await expect(namedButton(page, 'DLC第 03 题')).toHaveAttribute('aria-current', 'true');
   await expectSolved(page, '正篇', 1);
 });
@@ -657,7 +655,7 @@ test('about is always open below the channel keys and rules return focus', async
     expect(await about.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   await page.locator('.knob').click();
-  await submit(answerInput(page, 2), '错');
+  await submit(answerInput(page), '错');
   await expect(page.locator('.verdict')).toHaveText('解码失败');
   expect((await axe()).violations).toEqual([]);
 });

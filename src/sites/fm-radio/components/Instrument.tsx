@@ -32,7 +32,7 @@ export function SolvedCount({ solved, total }: CountProps) {
 
 export function Difficulty({ value }: { value: number }) {
   return (
-    <span className="difficulty meter-level row">
+    <span className="difficulty row">
       <span className="sr-only">难度 {value}</span>
       <span aria-hidden="true" className="difficulty-label" />
       <span className="level-pips" aria-hidden="true">

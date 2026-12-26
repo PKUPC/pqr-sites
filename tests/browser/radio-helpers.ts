@@ -22,10 +22,9 @@ export async function skipRules({ page }: { page: Page }) {
 }
 
 export async function closeRules(page: Page) {
-  await page
-    .getByRole('dialog', { name: '玩法说明' })
-    .getByRole('button', { name: '关闭' })
-    .click();
+  const rules = page.getByRole('dialog', { name: '玩法说明' });
+  await rules.getByRole('button', { name: '关闭' }).click();
+  await expect(rules).toHaveCount(0);
 }
 
 export async function submit(input: Locator, answer: string) {
@@ -60,7 +59,8 @@ export function expectSolved(page: Page, bank: '正篇' | 'DLC', count: number) 
 export const stationUrl = (id: number) => radioUrl + '#ch-' + id;
 export const dialReading = (page: Page, id: number) =>
   stored(page, 'pqr:fm-radio:reception:v1:' + id);
-export const answerInput = (page: Page, id: number) => page.locator('#answer-' + id);
+export const answerInput = (page: Page) => page.getByRole('textbox', { name: /题答案$/ });
+export const authorFilter = (page: Page) => page.getByRole('combobox', { name: '按作者选台' });
 export const namedButton = (page: Page, name: string) => page.getByRole('button', { name });
 
 export async function seed(page: Page, entries: Record<string, string>) {
@@ -74,7 +74,7 @@ export async function seed(page: Page, entries: Record<string, string>) {
 export async function openWithClock(page: Page, id: number) {
   await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
   await page.goto(id === 2 ? radioUrl : stationUrl(id));
-  const input = answerInput(page, id);
+  const input = answerInput(page);
   await expect(input).toBeVisible();
   await page.clock.pauseAt(new Date('2026-01-01T10:05:00'));
   return input;

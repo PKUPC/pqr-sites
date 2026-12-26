@@ -22,7 +22,7 @@ test('each click reveals one distinct character, keyboard and channel changes ke
   await page.goto(radioUrl);
   const knob = page.locator('.knob');
   await expect(namedButton(page, '正篇第 01 题')).toHaveAttribute('aria-current', 'true');
-  const input = answerInput(page, 2);
+  const input = answerInput(page);
   await expect(page.locator('.difficulty')).toHaveText('难度 1');
   await expect(page.locator('.run:empty')).toHaveCount(9);
   await expect(page.locator('.runs')).toHaveText(['', '', '']);
@@ -44,7 +44,7 @@ test('each click reveals one distinct character, keyboard and channel changes ke
   await input.fill('还没想好');
   await namedButton(page, '正篇第 02 题').click();
   await expect(knob).toBeFocused();
-  await expect(answerInput(page, 19)).toHaveValue('');
+  await expect(answerInput(page)).toHaveValue('');
   await expect(page.locator('.ratio')).toHaveCount(2);
   await namedButton(page, '正篇第 01 题').press('Enter');
   await expect(input).toHaveValue('还没想好');
@@ -82,7 +82,7 @@ test('tuning scale and knob stay in sync with a fixed screen', async ({ page }) 
   await scale.press('End');
   await expect(page.locator('.steps')).toHaveText('解码 11/11');
   await expect(screen.getByRole('button')).toHaveCount(0);
-  await submit(answerInput(page, 5), '李清照');
+  await submit(answerInput(page), '李清照');
   await expect(scale).toBeDisabled();
   await expect(page.locator('.recall')).toBeEnabled();
   await expect(page.locator('.original')).toHaveText(byId(5).question);
@@ -132,12 +132,10 @@ test('the waveform follows the spectrum and the first solve keeps the furthest r
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(stationUrl(17));
-  const peaks = page.locator('.scale-track [data-frequency] path:not(.divider)');
-  await expect(peaks).toHaveCount(22);
-  await expect(page.locator('.scale-track [data-frequency="2"] path:not(.divider)')).toHaveCount(
-    12,
-  );
   const track = page.locator('.scale-track');
+  await expect(page.locator('.band-labels span')).toHaveText(['2×12', '1×10']);
+  await expect(track.locator('.wave path:not(.divider)')).toHaveCount(22);
+  await expect(track.locator('.wave > g').first().locator('path:not(.divider)')).toHaveCount(12);
   const box = (await track.boundingBox())!;
   const move = (step: number, deltaY = 0) =>
     page.mouse.move(box.x + (box.width * step) / 22, box.y + box.height / 2 + deltaY);
@@ -188,7 +186,7 @@ test('the waveform follows the spectrum and the first solve keeps the furthest r
   await expect(page.locator('.band b')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.memory-label')).toHaveText('最远 12 格');
-  const input = answerInput(page, 17);
+  const input = answerInput(page);
   await submit(input, '回文');
   const receipt = page.locator('.reception');
   await expect(receipt.locator('strong')).toHaveText('提前 10 格猜中');
@@ -311,7 +309,8 @@ test('a touch swipe previews one notch and a turn or waveform drag tunes on rele
     const session = await context.newCDPSession(page);
     await page.goto(stationUrl(7));
     await closeRules(page);
-    const knob = (await page.locator('.knob').boundingBox())!;
+    const dial = page.getByRole('button', { name: /^调谐，已解码/ });
+    const knob = (await dial.boundingBox())!;
     const x = knob.x + knob.width / 2;
     const y = knob.y + knob.height / 2;
     const touch = (
@@ -393,12 +392,12 @@ test('touch tuning and long broadcasts fit 320px and 390px, including the board'
     const knob = page.locator('.knob');
     await knob.tap();
     await expect(page.locator('.band b')).toHaveText(['音音音音']);
-    await answerInput(page, 1).fill('  ');
+    await answerInput(page).fill('  ');
     await namedButton(page, '发送答案').tap();
     await expect(page.locator('.screen .verdict')).toHaveText('请输入答案。');
     await expect(page.locator('.band b')).toHaveText(['音音音音']);
-    await expect(answerInput(page, 1)).toBeFocused();
-    await answerInput(page, 1).fill('音');
+    await expect(answerInput(page)).toBeFocused();
+    await answerInput(page).fill('音');
     await expect(page.locator('.screen .verdict')).toHaveCount(0);
     await knob.tap();
     await expect(page.locator('.band b').last()).toHaveText('歌歌');
@@ -427,7 +426,7 @@ test('touch tuning and long broadcasts fit 320px and 390px, including the board'
       }
     }
     await namedButton(page, 'DLC第 02 题').tap();
-    await answerInput(page, 27).fill('数独');
+    await answerInput(page).fill('数独');
     await namedButton(page, '发送答案').tap();
     await expect(page.locator('.reply, .printing')).toHaveCount(0);
     await expect(page.locator('.screen .reference')).toBeInViewport();

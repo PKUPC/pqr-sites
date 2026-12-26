@@ -64,10 +64,9 @@ function ScoreBand({ bank, cursor, select, compare }: ScoreProps) {
           <SolvedCount solved={solved} total={n} />
         </span>
         <span className="score-lights" aria-hidden="true">
-          {stations.map(({ puzzle, total, opened, solved }, i) => (
+          {stations.map(({ puzzle, total, opened }, i) => (
             <i
               key={puzzle.id}
-              data-lit={solved || undefined}
               data-zero={opened === 0 || undefined}
               data-known={opened !== null || undefined}
               data-active={i === current || undefined}

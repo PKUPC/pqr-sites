@@ -41,7 +41,6 @@ export function PresetDeck(props: PresetDeckProps) {
           <label className="filter row">
             <select
               aria-label="按作者选台"
-              id="author-filter"
               value={author}
               onChange={(event) => changeFilter(event.currentTarget.value, onlyUnsolved)}
             >

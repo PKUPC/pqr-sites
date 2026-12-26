@@ -122,7 +122,7 @@ export function Channel(props: ChannelProps) {
   const invalid = result === 'correct' ? null : result;
   const action = original ? 'original' : result === 'correct' ? 'recall' : 'send';
   return (
-    <div className="receiver" data-action={action} data-puzzle-id={id} data-phase={phase}>
+    <div className="receiver" data-action={action} data-phase={phase}>
       <Screen
         puzzle={puzzle}
         {...controls}
@@ -145,7 +145,6 @@ export function Channel(props: ChannelProps) {
         data-error={invalid || undefined}
       >
         <input
-          id={`answer-${id}`}
           ref={inputRef}
           {...inputProps}
           aria-label={`${puzzle.bank}第 ${puzzle.number} 题答案`}
