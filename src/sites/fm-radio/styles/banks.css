@@ -1,5 +1,6 @@
-/* Bottom decks wrap by available width. A docked deck puts both banks on one grid. */
+/* Both banks share one grid rhythm: nine columns below, four beside the receiver. */
 .preset-deck {
+  --key-gap: 9px;
   --bank-track: color-mix(in srgb, var(--ink) 21%, transparent);
   --bank-fill: var(--strike);
   --bank-check: #155b41;
@@ -26,56 +27,36 @@
   padding-bottom: 10px;
   h2 {
     gap: 10px;
-    font: 800 clamp(17px, 2cqi, 18px)/1.5 var(--sans);
-    letter-spacing: 0.07em;
+    font: 700 var(--type-section)/1.4 var(--sans);
+    letter-spacing: 0.04em;
     text-shadow: var(--deboss);
-  }
-  h2::after {
-    color: var(--muted);
-    content: 'PRESET';
-    font: 650 12px var(--mono);
-    letter-spacing: 0.1em;
-  }
-}
-.placement {
-  display: none;
-  align-items: center;
-  padding: 3px;
-  border: 1px solid var(--seam);
-  border-radius: 8px;
-  box-shadow: var(--routed-edge);
-  background: var(--key-bed);
-  gap: 3px;
-  button {
-    gap: 5px;
-    padding: 0 clamp(5px, 3cqi, 10px);
-    height: 34px;
-    font: 650 14px/1.5 var(--sans);
-    border-radius: 5px;
-    color: var(--muted);
-  }
-  button[aria-pressed='true'] {
-    color: var(--accent-ink);
-    background: var(--cap);
-    box-shadow:
-      inset 0 1px var(--lip),
-      0 1px 3px var(--contact);
   }
 }
 .channel-tools {
-  display: flex;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(94px, 1fr);
+  gap: var(--key-gap);
   margin-left: auto;
   min-width: 0;
-  font-size: 14px;
-  :is(.filter, .unanswered) {
-    min-height: 40px;
+  font-size: var(--type-label);
+  > * {
+    position: relative;
+    min-width: 0;
+    height: 40px;
     line-height: 1.25;
-    gap: clamp(3px, 1.3cqi, 6px);
-    padding: 0 clamp(4px, 2cqi, 9px);
-    text-align: center;
+    gap: 4px;
     box-shadow: var(--bevel);
   }
+}
+/* Extend the touch targets into the space above and below the keys. */
+.unanswered::after,
+.filter select {
+  position: absolute;
+  inset: -3px 0;
+  height: calc(100% + 6px);
+}
+.unanswered::after {
+  content: '';
 }
 .unanswered::before {
   content: '';
@@ -94,14 +75,11 @@
   background: var(--strike);
   box-shadow: 0 0 4px #ff782477;
 }
-.filter {
-  flex: 1;
-  min-width: 5em;
-  position: relative;
-}
 .filter select {
+  width: 100%;
+  opacity: 0;
   appearance: none;
-  font-size: 16px;
+  font-size: var(--type-body);
   background: #fffef9;
   color: var(--ink);
 }
@@ -109,37 +87,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.filter:active {
-  transform: translateY(1px);
-}
 .filter svg {
   width: 14px;
+  height: 14px;
+  margin-inline: -2px;
+  pointer-events: none;
+}
+.filter [data-wide] {
+  font-size: 13px;
+  letter-spacing: -0.035em;
 }
 
 .replay {
   min-height: 40px;
   text-decoration: underline;
   text-underline-offset: 0.25em;
-  font-size: 14px;
-}
-
-:is(.filter, .unanswered:enabled, .replay):hover {
-  color: var(--accent-ink);
+  font-size: clamp(13px, 4cqi, var(--type-label));
 }
 
 .preset-row {
-  gap: clamp(8px, 1.4cqi, 14px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 .preset-row + .preset-row {
   margin-top: 12px;
 }
 .keys {
-  --key-digits: 'Bahnschrift', 'DIN Alternate', var(--mono);
-  font: 500 17px/1 var(--key-digits);
-  flex: 1;
+  font: 500 var(--type-section)/1 var(--digits);
   display: grid;
-  grid-template-columns: repeat(var(--columns, 18), minmax(0, 1fr));
-  gap: clamp(5px, 1cqi, 8px);
+  grid-template-columns: repeat(var(--columns, 9), minmax(0, 1fr));
+  gap: clamp(8px, 2.4cqi, 12px) clamp(4px, 1.7cqi, 11px);
   grid-auto-rows: 44px;
   > * {
     display: grid;
@@ -151,8 +129,7 @@
     border: 1px solid #b9b5a9;
     background: var(--cap);
     box-shadow: var(--bevel);
-    letter-spacing: 0.025em;
-    font-weight: 550;
+    letter-spacing: 0.015em;
     font-variant-numeric: tabular-nums;
   }
   svg {
@@ -172,10 +149,6 @@
     box-shadow:
       inset 0 2px 3px #1918143d,
       0 1px #fff;
-  }
-  button:where(:not([aria-current])):enabled:hover {
-    transform: translateY(-1px);
-    border-color: var(--accent-ink);
   }
   button[data-solved] {
     color: #1a5942;
@@ -232,22 +205,19 @@
   display: grid;
   align-items: center;
   align-content: center;
-  gap: 5px 10px;
-  width: 116px;
+  gap: 10px;
   height: 36px;
-  padding-inline: 1px 3px;
+  padding-inline: 0 2px;
   text-shadow: var(--deboss);
-  flex: none;
-  grid-template: 19px 4px / auto 1fr;
+  grid-template: 1fr / 46px minmax(0, 1fr) 57px;
 }
 .bank-meter[data-complete] {
   --bank-fill: #328462;
   --count-ink: var(--bank-check);
 }
 .bank-meter b {
-  letter-spacing: 0.04em;
-  gap: 8px;
-  font: bold 14px/1.2 var(--sans);
+  gap: 6px;
+  font: 600 var(--type-body)/1.2 var(--sans);
 }
 .bank-meter b::before {
   content: '';
@@ -264,17 +234,14 @@
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font: 550 13px/1 var(--mono);
+  font: 500 var(--type-body)/1 var(--digits);
   color: var(--count-ink, var(--muted));
   font-variant-numeric: tabular-nums;
 }
 .bank-count strong {
   color: var(--count-ink, var(--ink));
-  font-weight: 650;
-  font-size: 16px;
-}
-.bank-count span {
-  font-weight: 500;
+  font-weight: 600;
+  font-size: var(--type-section);
 }
 .bank-count svg {
   align-self: center;
@@ -283,9 +250,9 @@
   stroke-width: 2.75;
 }
 .bank-meter progress {
-  grid-area: 2/1/3/-1;
+  grid-area: 1/2;
   width: 100%;
-  height: 100%;
+  height: 5px;
   min-width: 0;
   appearance: none;
   background: var(--bank-track);
@@ -307,11 +274,6 @@
 .bank-meter progress::-moz-progress-bar {
   background: var(--bank-fill);
 }
-.bank-meter:has(.bank-replay:hover) b {
-  color: var(--bank-check);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .preset-row[data-active] .bank-meter b::before {
   background: radial-gradient(circle at 38% 28%, #fffbd8 2%, #ff732b 49%, #dc4215);
   box-shadow:
@@ -327,52 +289,43 @@
 }
 
 @media (hover: hover) {
+  .bank-meter:has(.bank-replay:hover) b {
+    color: var(--bank-check);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  :is(.filter, .unanswered:enabled, .replay):hover {
+    color: var(--accent-ink);
+  }
   .keys button:hover {
     filter: brightness(1.04);
   }
+  .keys button:hover:not([aria-current]) {
+    border-color: var(--accent-ink);
+  }
 }
 
-@container presets (width < 900px) {
-  .preset-row {
-    --columns: 9;
-    align-items: start;
+@media (width < 800px) {
+  .preset-deck {
+    padding-inline: max(clamp(8px, 2.6vw, 24px), (97.4% - 542px) / 2);
   }
-}
-@container presets (max-width: 540px) {
-  .preset-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    --columns: 6;
-  }
-  .bank-meter {
-    width: auto;
-    padding: 0 2px;
-    gap: 10px;
-    grid-template: 1fr / 46px minmax(0, 1fr) 57px;
-  }
-  .bank-meter progress {
-    grid-area: 1/2;
-    height: 5px;
-  }
-  .replay {
-    font-size: 12px;
-  }
-}
-@container presets (max-width: 310px) {
-  .channel-heading:has(.replay) h2 {
-    display: none;
+  .channel-heading {
+    min-height: 50px;
+    gap: clamp(4px, 1.5cqi, 12px);
   }
   .channel-tools {
-    font-size: 13px;
+    /* Leave room for the title and replay link even before a bank is solved. */
+    width: min(203px, 100% - 100px);
+  }
+  .keys {
+    font-size: clamp(var(--type-body), 5cqi, var(--type-section));
   }
 }
-@container presets (width < 800px) {
+@media (min-width: 800px) {
   .channel-heading h2::after {
-    display: none;
-  }
-}
-@media (min-width: 1200px) {
-  .console[data-layout='side'] .channel-heading h2::after {
-    display: inline;
+    color: var(--muted);
+    content: 'PRESET';
+    font: 500 var(--type-label)/1 var(--digits);
+    letter-spacing: 0.14em;
   }
 }

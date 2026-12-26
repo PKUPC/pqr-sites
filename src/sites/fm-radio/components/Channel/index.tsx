@@ -1,10 +1,9 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { useAnswer } from '../../../../components/PuzzleCard/useAnswer';
 import type { RadioPuzzle } from '../../types';
 import type { ProgressOptions } from '../../../../hooks/useProgress';
 import { saveReading, saveResume } from '../../reception';
 import { Icon } from '../Icon';
-import { Nameplate } from './Nameplate';
 import { Screen } from '../Screen';
 import { Tuner } from '../Tuner';
 import { useExchange } from './useExchange';
@@ -24,14 +23,12 @@ interface ChannelProps {
   onReplyFinished: () => void;
   onLetterVisible?: () => void;
   onRead: () => void;
-  onSecret: (trigger: HTMLButtonElement) => void;
-  onlyUnsolved: boolean;
+  onLockChange: (locked: boolean) => void;
   showLookupTip: boolean;
-  onStep?: (delta: number) => void;
 }
 
 export function Channel(props: ChannelProps) {
-  const { puzzle, saved, progressMode, onStep, onSaveFailure, solved } = props;
+  const { puzzle, saved, progressMode, onSaveFailure, solved } = props;
   const preview = progressMode !== 'saved';
   const readOnly = progressMode === 'readonly';
   const { id, spectrum } = puzzle;
@@ -111,9 +108,11 @@ export function Channel(props: ChannelProps) {
   }
 
   const { busy, phase, locked } = signal;
-  const { onLetterVisible } = props;
+  const { onLetterVisible, onLockChange } = props;
+  useLayoutEffect(() => onLockChange(locked), [locked, onLockChange]);
   const readable = original && phase !== 'printing';
-  useEffect(() => {
+  // An instant reread must reset the completion timer before the question is painted.
+  useLayoutEffect(() => {
     if (readable) onLetterVisible?.();
   }, [readable, onLetterVisible]);
 
@@ -121,84 +120,71 @@ export function Channel(props: ChannelProps) {
   const result = busy ? null : feedback;
   const canSend = !readOnly && !locked && !original;
   const invalid = result === 'correct' ? null : result;
-  const action = original ? 'next' : result === 'correct' ? 'recall' : 'send';
+  const action = original ? 'original' : result === 'correct' ? 'recall' : 'send';
   return (
-    <div className="channel-face">
-      <Nameplate signal={signal} onSecret={props.onSecret} />
-      <div className="receiver" data-action={action} data-puzzle-id={id} data-phase={phase}>
-        <Screen
-          puzzle={puzzle}
-          {...controls}
-          solved={solved}
-          furthest={furthest}
-          original={original}
-          result={result}
-          signal={signal}
+    <div className="receiver" data-action={action} data-puzzle-id={id} data-phase={phase}>
+      <Screen
+        puzzle={puzzle}
+        {...controls}
+        solved={solved}
+        furthest={furthest}
+        original={original}
+        result={result}
+        signal={signal}
+      />
+      <Tuner
+        {...controls}
+        total={total}
+        marks={spectrum.scale.dial}
+        showLookupTip={props.showLookupTip && original}
+        onPreview={setDialTarget}
+      />
+      <form
+        className="response"
+        onSubmit={canSend ? onSubmit : (event) => event.preventDefault()}
+        data-error={invalid || undefined}
+      >
+        <input
+          id={`answer-${id}`}
+          ref={inputRef}
+          {...inputProps}
+          aria-label={`${puzzle.bank}第 ${puzzle.number} 题答案`}
+          readOnly={readOnly || busy}
+          onChange={(event) => {
+            returnToGrid();
+            draft.current = event.currentTarget.value;
+            if (!solved) persist(level, draft.current);
+            inputProps.onChange?.(event);
+          }}
+          autoComplete="off"
+          enterKeyHint="send"
+          spellCheck={false}
+          aria-invalid={Boolean(invalid)}
+          aria-describedby="confirmation"
+          placeholder="输入原题的答案"
         />
-        <Tuner
-          {...controls}
-          total={total}
-          marks={spectrum.scale.dial}
-          showLookupTip={props.showLookupTip && original}
-          onPreview={setDialTarget}
-        />
-        <form
-          className="response"
-          onSubmit={canSend ? onSubmit : (event) => event.preventDefault()}
-          data-error={invalid || undefined}
+        <button
+          className="hardware send row"
+          type="submit"
+          aria-disabled={!canSend}
+          aria-busy={busy || undefined}
+          aria-label={busy ? '收发中' : '发送答案'}
         >
-          <input
-            id={`answer-${id}`}
-            ref={inputRef}
-            {...inputProps}
-            aria-label={`${puzzle.bank}第 ${puzzle.number} 题答案`}
-            readOnly={readOnly || busy}
-            onChange={(event) => {
-              returnToGrid();
-              draft.current = event.currentTarget.value;
-              if (!solved) persist(level, draft.current);
-              inputProps.onChange?.(event);
-            }}
-            autoComplete="off"
-            enterKeyHint="send"
-            spellCheck={false}
-            aria-invalid={Boolean(invalid)}
-            aria-describedby="confirmation"
-            placeholder="输入原题的答案"
-          />
-          <button
-            className="hardware send row"
-            type="submit"
-            aria-disabled={!canSend}
-            aria-busy={busy || undefined}
-            aria-label={busy ? '收发中' : '发送答案'}
-          >
-            <Icon name="transmit" size={21} />
-            发送
-          </button>
-        </form>
-        <div className="station-controls">
-          <button
-            className="hardware recall row"
-            type="button"
-            title={solved ? (original ? undefined : '查看原题和解读') : '答对后，电台会发来原题'}
-            disabled={!solved || busy}
-            aria-controls="broadcast"
-            onClick={original ? returnToGrid : openLetter}
-          >
-            <Icon name={!solved ? 'lock' : original ? 'wave' : 'letter'} size={19} />
-            {original ? '返回频谱' : letter === 'closed' ? '重读来信' : '电台来信'}
-          </button>
-          <div className="skip">
-            <button className="hardware row" disabled={!onStep} onClick={() => onStep?.(-1)}>
-              {props.onlyUnsolved ? '上一未解' : '上一台'}
-            </button>
-            <button className="hardware row" disabled={!onStep} onClick={() => onStep?.(1)}>
-              {props.onlyUnsolved ? '下一未解' : '下一台'}
-            </button>
-          </div>
-        </div>
-      </div>
+          <Icon name="transmit" size={21} />
+          发送
+        </button>
+        <button
+          className="hardware recall row"
+          type="button"
+          title={solved ? undefined : '答对后可查看原题面'}
+          disabled={!solved || busy}
+          aria-controls="broadcast"
+          onClick={original ? returnToGrid : openLetter}
+        >
+          <Icon name={!solved ? 'lock' : original ? 'wave' : 'question'} size={19} />
+          {original ? '返回频谱' : '原题面'}
+        </button>
+      </form>
     </div>
   );
 }

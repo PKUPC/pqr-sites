@@ -27,12 +27,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--face-quiet);
   letter-spacing: 0.035em;
-  font-size: var(--meta-size, 13px);
+  font-size: var(--meta-size);
   line-height: 18px;
 }
 .tuning-note b {
   color: var(--beam);
-  font: bold 14px var(--mono);
+  font: 600 var(--station-size)/1 var(--digits);
 }
 .signal:has(.reply) .tuning-note:empty,
 .signal:has(.reply):not(:focus-within) .tuning-note {
@@ -48,7 +48,7 @@
   color: var(--reply);
   animation: light-up 145ms ease-out;
   letter-spacing: 0.04em;
-  font: 600 14px/1.15 var(--sans);
+  font: 600 var(--station-size)/1.15 var(--sans);
 }
 .reply.transmitting {
   color: var(--face-soft);
@@ -70,7 +70,7 @@
   stroke: var(--glass);
 }
 .reception {
-  font-size: var(--meta-size, 13px);
+  font-size: var(--meta-size);
   white-space: nowrap;
   text-align: right;
 }

@@ -187,9 +187,7 @@ export function Screen({ puzzle, original, result, signal, ...controls }: Screen
           </div>
           {original && (
             <div className="letter-summary">
-              <span className="letter-station row">
-                <span className="sr-only">{phase === 'printing' ? '接收' : '电台'}</span>来信
-              </span>
+              <span className="letter-station row">答案</span>
               <div className="reference row" role="status">
                 <Icon name="check" />
                 <span className="sr-only">本题的正确答案是：</span>

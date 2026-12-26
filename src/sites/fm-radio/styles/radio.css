@@ -1,17 +1,23 @@
 /* Dark graphite key wells, ivory mouldings and a warm amber dial. */
 :root {
-  /* Type and page */
+  /* Keep prose and controls in the same face. Only fixed puzzle cells need a mono font. */
   --sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --digits: 'Bahnschrift', 'DIN Alternate', 'Avenir Next', 'Segoe UI', var(--sans);
+  --mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  --type-small: 12px;
+  --type-label: 14px;
+  --type-body: 16px;
+  --type-section: 18px;
+  --type-heading: 20px;
+  /* Page */
   --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 165 165' xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.09' d='M0 0h165v165H0z'/%3E%3C/svg%3E");
   --focus: #995026;
   --rule: color-mix(in srgb, var(--ink) 17%, transparent);
-  --mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace, var(--sans);
   --page: #dcd8ce;
   --paper: #f9f7f0;
   --ink: #292a27;
   --muted: #56544b;
   --accent-ink: #9e380d;
-  --digits: 'Bahnschrift', 'DIN Alternate', 'Avenir Next', var(--mono);
   /* Case and controls */
   --under: #575041;
   --lip: #fff;
@@ -21,7 +27,6 @@
   --strike: #ff621c;
   --hot-ink: #291b10;
   --deboss: 0 1px 0 var(--sheen);
-  --seam: color-mix(in srgb, var(--ink) 24%, transparent);
   --body: linear-gradient(142deg, #fcfbf6 1%, #f3f1e9 47%, #eae7de);
   --contact: #463d2e43;
   --joint: #a39f91;
@@ -44,7 +49,7 @@
   --wave: #ffa443;
   --flare: #ff9c283d;
   color-scheme: light;
-  font: 16px/1.5 var(--sans);
+  font: var(--type-body)/1.5 var(--sans);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   background: var(--page);
@@ -59,7 +64,7 @@ body {
     var(--grain), radial-gradient(ellipse at 45% 18%, var(--paper) 5%, transparent 83%),
     linear-gradient(112deg, #ffffff0c, #00000006), var(--page);
 }
-:is(h1, h2, h3, p, dl, dd, ol) {
+:is(h1, h2, h3, p, dl, dd) {
   margin: 0;
 }
 :is(button, input, select) {
@@ -97,19 +102,18 @@ svg {
   display: block;
   flex: none;
 }
-:is(.filter select, input[type='range']) {
+input[type='range'] {
   position: absolute;
   opacity: 0;
   inset: 0;
   width: 100%;
-}
-input[type='range'] {
   margin: 0;
   height: 100%;
 }
 #root {
   container: page / inline-size;
-  width: min(1040px, 94%);
+  --page-inset: clamp(10px, 1.65vw, 24px);
+  width: min(1240px, 100% - clamp(16px, 4vw, 52px));
   margin: auto;
   padding-bottom: 20px;
 }
@@ -121,18 +125,28 @@ input[type='range'] {
   justify-content: space-between;
 }
 .masthead {
-  padding: clamp(10px, 5svh - 19px, 40px) clamp(3px, 0.65vw, 9px);
+  padding: clamp(12px, 2.5svh, 28px) var(--page-inset);
+  font-weight: 600;
   nav {
-    gap: clamp(16px, 2.1vw, 32px);
+    gap: clamp(14px, 1.5cqi, 20px);
+    white-space: nowrap;
   }
-  :is(button, a) {
-    font: 600 15px/1.5 var(--sans);
+  nav::after {
+    content: '';
+    width: 1px;
+    height: 16px;
+    background: var(--rim);
+  }
+  nav :is(button, a) {
     gap: 7px;
+    border-radius: 5px;
     text-decoration: none;
     min-height: 44px;
   }
   a {
+    order: 1;
     flex-direction: row-reverse;
+    color: var(--muted);
   }
   a svg {
     transform: rotate(135deg);
@@ -140,125 +154,162 @@ input[type='range'] {
 }
 .logo {
   color: #ee5319;
-  width: 35px;
 }
 .brand {
-  gap: 9px;
-  strong {
-    letter-spacing: -0.045em;
-    font:
-      1000 25px/1 'Arial Black',
-      Arial,
-      sans-serif;
+  --edition-gap: clamp(14px, 1.5cqi, 20px);
+  gap: var(--edition-gap);
+  white-space: nowrap;
+  .logo {
+    width: clamp(34px, 3.5cqi, 44px);
   }
-  > span {
-    font: 500 14px/1.5 var(--sans);
-    margin-left: 8px;
-    padding-left: 17px;
+  strong {
+    padding-left: var(--edition-gap);
     border-left: 1px solid var(--rim);
     color: var(--muted);
+    font-weight: 500;
+  }
+  strong span {
+    margin-right: 0.45em;
+    font-weight: 700;
   }
 }
-nav :is(a, button):hover,
+.call-sign {
+  gap: 10px;
+  min-height: 44px;
+  font: 700 clamp(28px, 2.5cqi, 30px)/1.2 var(--sans);
+  letter-spacing: 0.04em;
+  text-shadow: var(--deboss);
+}
+.call-sign[data-taps='1'] .logo {
+  filter: drop-shadow(0 0 4px #f89556);
+}
+.call-sign[data-taps='2'] .logo {
+  filter: drop-shadow(0 0 5px #fb5d0c) brightness(1.24);
+}
+@media (hover: hover) {
+  .masthead nav :is(a, button):hover {
+    color: var(--accent-ink);
+  }
+}
 .warning,
 .episode-about a {
   color: var(--accent-ink);
 }
-.warning {
-  margin: 26px 0 10px;
+:is(.warning, .preview-note) {
+  margin: 24px var(--page-inset) 0;
   text-align: center;
 }
+.preview-note {
+  font-size: var(--type-label);
+  color: var(--muted);
+}
 .episode-about {
-  font: 14px/1.8 var(--sans);
-  margin: 32px 14px 0;
+  line-height: 1.75;
+  margin: clamp(34px, 3.45cqi, 44px) var(--page-inset) 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
-  gap: 4%;
+  grid-template-columns: minmax(0, 1.55fr) minmax(306px, 1fr);
+  gap: clamp(22px, 3.5cqi, 46px);
   overflow-wrap: anywhere;
   color: color-mix(in srgb, var(--ink) 90%, var(--paper));
   :is(h2, h3) {
-    font-size: 17px;
-    margin-bottom: 10px;
+    font-size: var(--type-section);
+    font-weight: 700;
+    margin-bottom: 12px;
     line-height: 28px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
   }
   :is(h2, h3, strong) {
     color: var(--ink);
   }
   h2 {
     gap: 12px;
-    font-size: 19px;
-    font-weight: 800;
   }
   .stripes {
     width: 22px;
     height: 14px;
+    background: linear-gradient(
+      90deg,
+      #ec4816 27%,
+      transparent 27% 36%,
+      #ff8923 36% 63%,
+      transparent 63% 72%,
+      #ffc248 72%
+    );
+    transform: skew(-24deg);
   }
 }
 .episode-intro {
-  span:not(.stripes) {
-    display: inline-block;
-    max-width: 100%;
+  p {
+    text-wrap: pretty;
   }
+
   p + p {
-    margin-top: 9px;
-  }
-  h3 {
-    font-size: 16px;
-    margin: 18px 0 6px;
-  }
-  ol {
-    padding-left: 1.6em;
-  }
-  li + li {
-    margin-top: 4px;
-  }
-  li::marker {
-    font: 700 14px var(--mono);
-    color: var(--accent-ink);
+    margin-top: 10px;
   }
 }
 .episode-credits {
   border-left: 1px solid var(--rule);
-  padding-left: clamp(20px, 3vw, 36px);
+  padding-left: clamp(22px, 3.5cqi, 46px);
   dl {
     display: grid;
-    grid-template-columns: 4.6em 1fr;
-    gap: 6px 10px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 1.35em;
   }
   dt {
     color: var(--muted);
+  }
+  dd {
+    word-break: keep-all;
+    text-wrap: balance;
   }
 }
 .episode-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 18px;
-  padding-top: 14px;
-  a {
-    font-family: var(--mono);
-  }
+  align-items: baseline;
+  gap: 3px 1.55em;
+  margin-top: 14px;
+  font-size: var(--type-label);
+  color: var(--muted);
 }
-footer,
-.episode-contact {
-  border-top: 1px solid var(--rule);
+.preview-note + .episode-about {
+  margin-top: 20px;
 }
 footer {
-  padding: 15px 5px 0;
-  margin-top: 24px;
-  font-size: 12px;
+  margin: 26px var(--page-inset) 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--type-label);
   color: var(--muted);
-  span:first-child {
-    font: 13px var(--mono);
-  }
 }
 
-/* The header and credits fit the space left inside the page margins. */
-@container page (width < 750px) {
+@media (width < 800px) {
+  .masthead {
+    padding: clamp(8px, 2cqi, 14px) clamp(3px, 2cqi - 3px, 10px);
+    font-size: clamp(var(--type-small), 4cqi - 1px, var(--type-body));
+    nav {
+      gap: clamp(5px, 1.8cqi, 14px);
+    }
+    nav svg {
+      display: none;
+    }
+  }
+  .brand {
+    --edition-gap: clamp(4px, 3cqi - 5px, 14px);
+    .logo {
+      width: clamp(22px, 7.5cqi, 36px);
+    }
+    .call-sign {
+      gap: clamp(5px, 1.6cqi, 10px);
+      font-size: clamp(var(--type-section), 5.85cqi, 28px);
+    }
+    strong span {
+      margin-right: 0.3em;
+    }
+  }
   .episode-about {
     grid-template-columns: 1fr;
-    margin: 26px 9px 0;
+    margin-top: 32px;
     gap: 20px;
   }
   .episode-credits {
@@ -266,81 +317,15 @@ footer {
     border-top: 1px solid var(--rule);
     padding: 16px 0 0;
   }
-  .brand-long {
-    display: none;
-  }
-}
-@container page (width >= 984px) {
-  .console[data-layout='side'] ~ .episode-about {
-    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr) minmax(265px, 0.83fr);
-    gap: 3%;
-    .episode-intro {
-      display: contents;
-    }
-    .episode-rules {
-      border-left: 1px solid var(--rule);
-      padding-left: clamp(20px, 2.4vw, 34px);
-    }
-    .episode-intro h3 {
-      font-size: 17px;
-      margin: 0 0 10px;
-    }
-  }
-}
-
-@container page (width <= 540px) {
-  .masthead {
-    padding-block: 7px 10px;
-    nav {
-      gap: 12px;
-    }
-    a {
-      width: 44px;
-      justify-content: center;
-    }
-    button {
-      gap: 5px;
-      font-size: 14px;
-    }
-    a svg {
-      width: 20px;
-      height: 20px;
-    }
-    a span {
-      display: none;
-    }
-  }
-  .brand {
-    gap: 6px;
-    strong {
-      font-size: 21px;
-    }
-    > span {
-      margin-left: 3px;
-      padding-left: 9px;
-      font-size: 12px;
-    }
-  }
-  .logo {
-    width: 26px;
+  .episode-contact {
+    gap: 2px 14px;
   }
   footer {
-    padding: 14px 1px 0;
+    padding-top: 14px;
     margin-top: 18px;
-  }
-  footer span:first-child {
-    font-size: 11px;
-  }
-}
-@container page (width <= 354px) {
-  .masthead button svg {
-    display: none;
-  }
-  .masthead nav {
-    gap: 7px;
-  }
-  footer {
-    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: clamp(var(--type-small), 3.6cqi, var(--type-label));
   }
 }
 

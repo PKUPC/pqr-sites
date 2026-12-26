@@ -1,4 +1,4 @@
-/* Only the case chooses phone, compact dock or full-size placement. */
+/* The station keys stack below the receiver until there is room beside it. */
 .console {
   --radio-radius: 22px;
   --case-shadow:
@@ -7,11 +7,11 @@
     0 20px 26px -13px var(--contact), 0 38px 50px -30px var(--contact);
   --fascia: linear-gradient(135deg, #343531, #262826 60%, #1c1e1d);
   --dial-edge: #171916;
-  --head: clamp(37px, 3.7vw, 44px);
   --key-h: clamp(54px, 7.5svh, 60px);
   --row-gap: clamp(14px, 2svh, 20px);
-  --screen-h: clamp(340px, 43svh, 410px);
-  --case-padding: var(--row-gap) calc(var(--row-gap) + 9px);
+  --screen-h: clamp(388px, 47svh, 430px);
+  --case-inset: clamp(16px, 1.65vw, 24px);
+  --case-padding: var(--case-inset) calc(var(--case-inset) + 4px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -22,26 +22,99 @@
   position: relative;
   scroll-margin-top: 12px;
   padding-block: var(--case-padding);
-  padding-inline: clamp(18px, 2.2vw, 34px);
+  padding-inline: var(--case-inset);
   border: 1px solid var(--rim);
   border-radius: var(--radio-radius);
   background: var(--grain), var(--body);
   box-shadow: var(--case-shadow);
 }
-.channel-face {
-  --side: clamp(170px, 27cqi, 232px);
-  --gap: clamp(16px, 3cqi, 32px);
-}
 .receiver {
+  /* Keep the focused station key anchored while changing channels. */
+  grid-area: 1/1;
+  position: relative;
+  --side: clamp(146px, 27cqi, 232px);
+  --control-size: clamp(var(--type-body), 2cqi, var(--type-section));
   display: grid;
   grid-template:
-    'screen screen tuner' auto
-    'answer recall nav' var(--key-h) / minmax(0, 1fr) auto var(--side);
+    'screen tuner' auto
+    'answer answer' var(--key-h) / minmax(0, 1fr) var(--side);
   row-gap: var(--row-gap);
 }
 
-/* A shared bezel sits behind the screen and dial when they share a row. */
-@media (width > 670px) {
+/* The dial appears below the display on a phone. */
+@media (width < 800px) {
+  #root {
+    padding-bottom: 14px;
+  }
+
+  .console {
+    --input-corners: 8px;
+    --input-edge: 1px solid var(--joint);
+    --recall-margin: 0;
+    --screen-h: clamp(320px, 40svh, 358px);
+    --key-h: clamp(44px, 13cqi, 54px);
+    --row-gap: clamp(12px, 1.8svh, 15px);
+    --case-padding: 14px 18px;
+  }
+  .radio {
+    padding-inline: clamp(12px, 3.8vw, 16px);
+  }
+  .receiver {
+    --pad-gap: clamp(6px, 2cqi, 10px);
+    --pad-width: clamp(66px, 21cqi, 108px);
+    --control-size: clamp(var(--type-label), 4.7cqi, var(--type-body));
+    grid-template:
+      'screen' auto
+      'answer' var(--key-h)
+      'tuner' clamp(168px, 50vw, 214px) / minmax(0, 1fr);
+  }
+  .screen {
+    border-radius: 12px;
+  }
+
+  .response {
+    gap: var(--pad-gap);
+  }
+  .response input {
+    margin-bottom: 0;
+    padding: 0 clamp(8px, 3cqi, 12px);
+  }
+  .receiver .hardware {
+    height: var(--key-h);
+    margin-bottom: 0;
+    border-radius: 8px;
+  }
+  .response .send,
+  .hardware.recall {
+    min-width: var(--pad-width);
+    gap: clamp(3px, 1cqi, 5px);
+  }
+  .send svg {
+    width: clamp(16px, 5cqi, 20px);
+  }
+  .recall svg {
+    width: clamp(13px, 4cqi, 17px);
+  }
+  .receiver[data-action='original'] .recall svg {
+    display: none;
+  }
+  .receiver .hardware:enabled:not([aria-disabled='true']):active {
+    transition-duration: 30ms;
+    box-shadow:
+      inset 0 2px 5px #19171036,
+      var(--deboss);
+  }
+  .tuning {
+    color: var(--knob-ink);
+    padding: 0 0 2px;
+    text-shadow: var(--deboss);
+  }
+  .dial {
+    width: min(100%, 100cqb);
+  }
+}
+
+@media (min-width: 800px) {
   .receiver::before {
     content: '';
     grid-area: 1/1/2/-1;
@@ -61,142 +134,8 @@
     border-color: transparent;
     padding: 13px;
   }
-}
-
-/* The dial appears below the display on a phone. */
-@media (max-width: 670px) {
-  #root {
-    width: min(540px, 100% - clamp(16px, 5vw, 24px));
-    padding-bottom: 14px;
-  }
-
   .console {
-    --input-corners: 8px;
-    --input-edge: 1px solid var(--joint);
-    --recall-margin: 0;
-    --recall-width: 0;
-    --screen-h: clamp(320px, 40svh, 358px);
-    --key-h: 54px;
-    --row-gap: clamp(12px, 1.8svh, 15px);
-    --case-padding: 14px 18px;
-  }
-  .radio {
-    padding-inline: clamp(12px, 3.8vw, 16px);
-  }
-  .receiver {
-    grid-template:
-      'screen screen' auto
-      'answer answer' var(--key-h)
-      'tuner nav' 180px / minmax(0, 1fr) 44%;
-    column-gap: clamp(10px, 3.6cqi, 14px);
-  }
-  .screen {
-    border-radius: 12px;
-  }
-
-  .nameplate {
-    margin-inline: 2px;
-    --badge-gap: 9px;
-    .stripes {
-      font-size: 19px;
-    }
-    .grille {
-      margin-left: 0;
-      height: 21px;
-      flex-basis: 18%;
-      --vent: 8px;
-    }
-  }
-  .model {
-    display: none;
-  }
-  .lamps {
-    letter-spacing: 0;
-  }
-  .response {
-    gap: clamp(8px, 2.6vw, 12px);
-  }
-  .response .send {
-    min-width: clamp(98px, 32cqi, 118px);
-    font-size: 17px;
-    gap: 7px;
-  }
-  .response input {
-    font-size: 16px;
-    padding-inline: 12px;
-  }
-  .station-controls,
-  .station-controls .skip {
-    flex-direction: column;
-    gap: 9px;
-  }
-  .station-controls {
-    justify-content: center;
-    display: flex;
-  }
-  .station-controls .hardware {
-    flex: none;
-    height: 50px;
-    position: relative;
-    font-size: clamp(15px, 4.1vw, 16px);
-    border-radius: 8px;
-  }
-  /* Align all labels regardless of which side carries the icon. */
-  .station-controls .recall svg {
-    position: absolute;
-    left: calc(14% - 9.5px);
-  }
-  .skip button:first-child::before {
-    position: absolute;
-    left: calc(14% - 4px);
-  }
-  .skip button:last-child::after {
-    position: absolute;
-    right: calc(14% - 4px);
-  }
-  .receiver .hardware:enabled:not([aria-disabled='true']):active {
-    transition-duration: 30ms;
-    box-shadow:
-      inset 0 2px 5px #19171036,
-      var(--deboss);
-  }
-  .tuning {
-    color: var(--knob-ink);
-    padding: 0 0 2px;
-    text-shadow: var(--deboss);
-  }
-  .dial {
-    width: min(100%, clamp(144px, 43vw, 176px));
-  }
-}
-
-/* A side deck uses the height of the receiver. The bottom deck keeps its natural height. */
-@media (min-width: 800px) {
-  #root:has(.console[data-layout='side']) {
-    width: min(1240px, 96%);
-  }
-  .placement {
-    display: inline-flex;
-  }
-  .console[data-layout='bottom'] {
-    .placement {
-      order: 3;
-    }
-    .channel-heading::after {
-      content: '';
-      order: 1;
-      flex: 1;
-      height: 1px;
-      background: var(--seam);
-      box-shadow: 0 1px var(--lip);
-    }
-    .channel-heading :is(.channel-tools, .replay) {
-      order: 2;
-    }
-  }
-
-  .console[data-layout='side'] {
-    grid-template-columns: minmax(0, 1fr) clamp(236px, 25vw, 328px);
+    grid-template-columns: minmax(0, 1fr) 232px;
     isolation: isolate;
     border: 1px solid var(--rim);
     border-radius: var(--radio-radius);
@@ -209,16 +148,14 @@
     }
 
     .preset-deck {
-      /* The receiver sets the height. Each generated key row gets an equal share. */
       container-type: size;
       display: grid;
       margin: 0;
       width: auto;
       padding-block: var(--case-padding);
-      padding-inline: clamp(12px, 1.25vw, 18px);
-      grid-template: var(--head) / repeat(6, minmax(0, 1fr));
-      grid-auto-rows: minmax(max-content, 1fr);
-      gap: 7px 6px;
+      padding-inline: 14px;
+      grid-template: 32px / minmax(0, 1fr);
+      align-content: space-between;
       border-radius: 0 var(--radio-radius) var(--radio-radius) 0;
       border-width: 0 0 0 1px;
       box-shadow:
@@ -228,80 +165,31 @@
         inset 0 1.5px 1px var(--sheen),
         inset -2px -3px 5px #211c1129;
     }
-    :is(.channel-heading, .preset-row, .keys) {
+    .channel-heading {
       display: contents;
     }
-    .channel-heading:has(.replay) h2 {
-      display: none;
+    .preset-row {
+      --columns: 4;
+      margin: 0;
+      gap: 6px;
     }
-    .channel-heading > :is(h2, .placement, .replay) {
+    .bank-meter {
+      height: 28px;
+    }
+    .keys {
+      grid-auto-rows: 36px;
+      gap: var(--key-gap);
+    }
+    .channel-heading > :is(h2, .replay) {
       grid-area: 1/1/2/-1;
       place-self: center start;
     }
-    .channel-heading .placement {
+    .channel-heading .replay {
       justify-self: end;
-    }
-    .bank-meter,
-    .channel-tools {
-      grid-column: 1/-1;
-      align-self: center;
     }
     .channel-tools {
       order: 1;
-      margin: 0;
-      display: grid;
-      grid-template-columns: 9fr 11fr;
-      height: calc(var(--key-h) - 4px);
-      align-self: end;
-    }
-  }
-}
-
-/* Compact side deck: the tuner spans the answer and navigation rows. */
-@media (800px <= width < 1024px) {
-  .console[data-layout='side'] {
-    --input-corners: 8px;
-    --input-edge: 1px solid var(--joint);
-    --recall-margin: 0;
-    --recall-width: 0;
-    --screen-h: clamp(340px, 44svh, 370px);
-    grid-template-columns: minmax(0, 1fr) clamp(236px, 28vw, 268px);
-    .receiver {
-      grid-template:
-        'screen screen' auto
-        'answer tuner' 68px
-        'nav tuner' 68px / minmax(0, 1fr) var(--side);
-      column-gap: var(--gap);
-    }
-    .receiver::before {
-      content: none;
-    }
-    .screen {
-      background: var(--fascia);
-      padding: 9px;
-    }
-
-    :is(.response, .station-controls) {
-      height: var(--key-h);
-    }
-    .response {
-      align-self: end;
-      gap: 8px;
-    }
-    .station-controls {
-      display: grid;
-      align-self: start;
-      gap: 10px;
-      grid-template: 'recall nav' / 1fr 2fr;
-    }
-    .tuning {
-      padding: 0;
-    }
-    .dial {
-      width: 136px;
-    }
-    .preset-deck {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin: 0 0 1px;
     }
   }
 }

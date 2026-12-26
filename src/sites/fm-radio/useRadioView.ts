@@ -3,7 +3,6 @@ import type { ProgressOptions } from '../../hooks/useProgress';
 import { mainIds, stationIds } from './data';
 import type { ScreenSample } from './types';
 
-export type Placement = 'side' | 'bottom';
 export type CompletionMode = 'auto' | 'manual' | 'off';
 
 interface RadioView {
@@ -29,7 +28,7 @@ function viewFor(params: URLSearchParams): RadioView {
 
   const full = { mode: 'readonly', initialSolvedIds: stationIds } as const;
   if (import.meta.env.DEV && mode === 'letter') {
-    return { name: '来信预览', progress: full, completion: 'off', positionMeter: true };
+    return { name: '原题面预览', progress: full, completion: 'off', positionMeter: true };
   }
   if (mode === 'presets' || mode === 'completion') {
     const main = stage === 'main';
@@ -45,22 +44,19 @@ function viewFor(params: URLSearchParams): RadioView {
 
 export function readRadioView(params: URLSearchParams) {
   const view = viewFor(params);
-  const initialPlacement: Placement = params.get('layout') === 'bottom' ? 'bottom' : 'side';
-  return { ...view, initialPlacement, preview: view.progress.mode !== 'saved' };
+  return { ...view, preview: view.progress.mode !== 'saved' };
 }
 
 export function useRadioView() {
   const [view] = useState(() => readRadioView(new URLSearchParams(location.search)));
-  const [placement, placeKeys] = useState(view.initialPlacement);
 
   useLayoutEffect(() => {
     if (location.protocol === 'file:') return;
     const url = new URL(location.href);
     if (view.sample) url.searchParams.set('stage', view.sample);
-    if (placement === 'bottom') url.searchParams.set('layout', placement);
-    else if (url.searchParams.get('layout') === 'bottom') url.searchParams.delete('layout');
+    url.searchParams.delete('layout');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [view, placement]);
+  }, [view]);
 
-  return { view, placement, placeKeys };
+  return view;
 }

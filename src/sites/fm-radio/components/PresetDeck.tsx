@@ -2,32 +2,17 @@ import type { CSSProperties, MouseEventHandler } from 'react';
 import { authors } from '../data';
 import type { RadioReport } from '../reception';
 import type { StationSelection } from '../useStationNavigation';
-import type { Placement } from '../useRadioView';
 import { Icon } from './Icon';
 import { SolvedCount } from './Instrument';
-
-const placements = [
-  { id: 'side', label: '侧排', position: '右侧' },
-  { id: 'bottom', label: '底排', position: '底部' },
-] as const;
 
 interface PresetDeckProps {
   banks: RadioReport['banks'];
   selection: StationSelection;
-  placement: Placement;
-  placeKeys: (placement: Placement) => void;
   positionMeter?: boolean;
   replay?: MouseEventHandler<HTMLButtonElement>;
 }
 
-export function PresetDeck({
-  banks,
-  selection,
-  placement,
-  placeKeys,
-  positionMeter,
-  replay,
-}: PresetDeckProps) {
+export function PresetDeck({ banks, selection, positionMeter, replay }: PresetDeckProps) {
   const { author, onlyUnsolved, hasUnsolved, currentChannel, visible, changeFilter, onPick } =
     selection;
   return (
@@ -36,20 +21,6 @@ export function PresetDeck({
         <h2 className="row" id="channel-title">
           选台
         </h2>
-        <div className="placement" role="group" aria-label="选台键位置">
-          {placements.map(({ id, label, position }) => (
-            <button
-              key={id}
-              className="row"
-              aria-pressed={placement === id}
-              aria-label={`${label}，选台键放${position}`}
-              onClick={() => placeKeys(id)}
-            >
-              <Icon name={id} size={16} />
-              {label}
-            </button>
-          ))}
-        </div>
         {replay && (
           <button className="replay" onClick={replay}>
             回看通关
@@ -60,7 +31,7 @@ export function PresetDeck({
             className="unanswered row"
             aria-pressed={onlyUnsolved}
             disabled={!hasUnsolved}
-            title={hasUnsolved ? '换台时跳过已解题' : '已解完当前范围的题目'}
+            title={hasUnsolved ? '只显示未解的题目' : '已解完当前范围的题目'}
             onClick={() => changeFilter(author, !onlyUnsolved)}
           >
             只看未解
@@ -77,7 +48,9 @@ export function PresetDeck({
                 <option key={author}>{author}</option>
               ))}
             </select>
-            <span aria-hidden="true">{author || '全部作者'}</span>
+            <span aria-hidden="true" data-wide={author.length > 7 || undefined}>
+              {author || '全部作者'}
+            </span>
             <Icon name="down" />
           </label>
         </div>
@@ -95,7 +68,7 @@ export function PresetDeck({
             >
               <b className="row">{name}</b>
               <progress
-                aria-label={name + (positionMeter ? '来信预览' : '解题进度')}
+                aria-label={name + (positionMeter ? '原题面预览' : '解题进度')}
                 value={meter ?? count}
                 max={total}
                 style={{ '--stations': total } as CSSProperties}

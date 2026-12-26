@@ -120,9 +120,8 @@ it('uses the same filtered order for station keys, wraparound and the last solve
 
 it('separates progress storage, answering and automatic completion in preview links', () => {
   const view = (search: string) => readRadioView(new URLSearchParams(search));
-  expect(view('layout=bottom')).toMatchObject({
+  expect(view('')).toMatchObject({
     preview: false,
-    initialPlacement: 'bottom',
     progress: { mode: 'saved' },
   });
   expect(view('preview=screen&stage=letter')).toMatchObject({

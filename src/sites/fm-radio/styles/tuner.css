@@ -27,13 +27,11 @@
 }
 .engraved {
   top: 8%;
-  padding-left: 0.17em;
+  padding-left: 0.14em;
   gap: 12px;
-  font:
-    400 13px/1.15 Consolas,
-    var(--mono);
+  font: 500 var(--type-label)/1 var(--digits);
   color: var(--dial-mark);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-shadow: var(--deboss);
 }
 .engraved::before,
@@ -62,7 +60,8 @@
   fill: currentColor;
   text-anchor: middle;
   dominant-baseline: central;
-  font: 420 16px/1 var(--digits);
+  /* Compensate for the SVG scale on a small dial. */
+  font: 500 clamp(16px, 31px - 7cqi, 22px)/1 var(--digits);
 }
 .scale .minor-ticks {
   stroke-width: 0.85;
@@ -225,7 +224,7 @@
   text-shadow: 0 0 8px color-mix(in srgb, currentColor 18%, transparent);
   padding-top: 0.08em;
 }
-.receiver[data-action='next'] .knob-face::after {
+.receiver[data-action='original'] .knob-face::after {
   content: 'OK';
   color: #a3e9c6;
 }
@@ -263,9 +262,9 @@
   gap: 5px;
   color: var(--beam);
   pointer-events: none;
-  font: 500 12px/1.5 var(--sans);
+  font: 500 13px/1.4 var(--sans);
 }
-@container tuner (max-height: 200px) {
+@container tuner (max-height: 214px) {
   .engraved {
     display: none;
   }
@@ -283,7 +282,7 @@
     color: var(--knob-ink);
   }
   .scale text {
-    font: 500 18px var(--digits);
+    font-size: var(--type-section);
   }
   .scale .live text {
     font-weight: 600;

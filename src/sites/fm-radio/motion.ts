@@ -7,7 +7,7 @@ export type Phase = keyof typeof normal;
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const exchangeTimes = (retrying: boolean) => (retrying ? retry : normal);
 
-// Input and lamp state follow the same stage as the animated transmission line.
+// Input and the animated transmission line follow the same stage.
 export function signalFor(phase: Phase | undefined, timing: typeof normal) {
   const direction = phase === 'tx' || phase === 'rx' ? phase : undefined;
   const busy = !!direction || phase === 'checking';
@@ -15,7 +15,6 @@ export function signalFor(phase: Phase | undefined, timing: typeof normal) {
     phase,
     busy,
     locked: busy || phase === 'success',
-    light: phase === 'printing' ? 'rx' : direction,
     sweep: direction ? timing[direction] : 0,
   } as const;
 }

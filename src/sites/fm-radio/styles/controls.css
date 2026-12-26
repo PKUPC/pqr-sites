@@ -11,14 +11,14 @@
   font-weight: 600;
   justify-content: center;
 }
-:is(.filter, .hardware, .keys button) {
+:is(.filter, .unanswered, .hardware, .keys button) {
   transition-property: box-shadow, transform, color, filter;
   transition-duration: 0.1s;
 }
 .hardware {
   min-height: 42px;
   margin-bottom: 4px;
-  font-size: clamp(15px, 2cqi, 16px);
+  font-size: var(--control-size);
   box-shadow:
     inset 0 1px 1px #fff,
     inset 0 -1px 0 #e6e3d9,
@@ -28,8 +28,10 @@
     0 4px 5px -2px #40332845;
   white-space: nowrap;
 }
-.hardware:enabled:not([aria-disabled='true'], input:placeholder-shown + .send):hover {
-  filter: brightness(1.045);
+@media (hover: hover) {
+  .hardware:enabled:not([aria-disabled='true'], input:placeholder-shown + .send):hover {
+    filter: brightness(1.045);
+  }
 }
 .send[aria-disabled='true']:not([aria-busy]) {
   border-color: color-mix(in srgb, var(--rim) 70%, transparent);
@@ -37,9 +39,9 @@
   background: color-mix(in srgb, var(--key-bed) 53%, transparent);
   box-shadow: var(--routed-edge);
 }
-.receiver[data-action='send'] .send,
-.receiver[data-action='recall'] .recall:enabled,
-.receiver[data-action='next'] .skip :where(button:last-child):enabled {
+.send[aria-disabled='false'],
+.send[aria-busy='true'],
+.receiver[data-action='recall'] .recall:enabled {
   background: var(--grain), var(--hot-key);
   color: var(--hot-ink);
   border-color: var(--hot-rim);
@@ -90,7 +92,7 @@
     0 1px #fff;
   background: linear-gradient(#f8f6ee, #fffdf8 75%);
   color: #292925;
-  font-size: 17px;
+  font-size: max(var(--type-body), var(--control-size));
   /* The key faces end above their lower bevel. */
   padding: 0 16px 3px;
   transition: box-shadow 0.16s;
@@ -110,7 +112,6 @@
 }
 .response input::placeholder {
   color: var(--muted);
-  font-size: calc(1em - 1px);
 }
 .response[data-error] input {
   outline-color: #ad2914;
@@ -119,7 +120,7 @@
   min-width: clamp(94px, 15cqi, 128px);
   gap: 9px;
   border-radius: var(--input-corners, 0 var(--key-radius) var(--key-radius) 0);
-  font: 700 clamp(16px, 2.15cqi, 18px)/1.5 var(--sans);
+  font-weight: 700;
 }
 .send[aria-busy] {
   cursor: wait;
@@ -128,37 +129,10 @@
   animation: on-air 0.45s ease-in-out infinite alternate;
 }
 .hardware.recall {
-  grid-area: recall;
   min-width: var(--recall-width, clamp(102px, 15cqi, 126px));
   gap: clamp(5px, 0.85cqi, 7px);
-  margin-inline: var(--recall-margin, 12px var(--gap));
-  font-weight: 650;
+  margin-inline-start: var(--recall-margin, 12px);
 }
 .recall:enabled {
   color: #514d43;
-}
-
-.station-controls {
-  display: contents;
-  grid-area: nav;
-}
-.skip {
-  grid-area: nav;
-  display: flex;
-  gap: clamp(7px, 1.2cqi, 10px);
-}
-.skip button {
-  gap: clamp(5px, 1cqi, 10px);
-  flex: 1;
-}
-.skip button:first-child::before,
-.skip button:last-child::after {
-  content: '';
-  width: 0;
-  height: 0;
-  border-block: 6px solid transparent;
-  border-inline-end: 8px solid;
-}
-.skip button:last-child::after {
-  transform: scaleX(-1);
 }

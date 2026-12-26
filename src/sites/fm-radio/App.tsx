@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, Logo } from './components/Icon';
+import { Icon } from './components/Icon';
 import { About } from './components/About';
 import { Channel } from './components/Channel';
 import { useStationMemory } from './components/Channel/useStationMemory';
@@ -8,12 +8,13 @@ import { RadioCompletion } from './components/RadioCompletion';
 import { useRadioCompletion } from './components/RadioCompletion/useRadioCompletion';
 import { RulesDialog, SecretDialog } from './components/RadioDialog';
 import { useRadioDialogs } from './components/RadioDialog/useRadioDialogs';
+import { RadioTitle } from './components/RadioTitle';
 import { useRadioProgress, useProgressSync } from './useRadioProgress';
 import { useRadioView } from './useRadioView';
 import { useStationNavigation } from './useStationNavigation';
 
 export function App() {
-  const { view, placement, placeKeys } = useRadioView();
+  const view = useRadioView();
   const { preview } = view;
   const progress = useRadioProgress(view.progress, view.positionMeter);
   const { report, warning } = progress;
@@ -24,13 +25,14 @@ export function App() {
     preview,
     sample: view.sample,
   });
-  const { receiver, onStep, selection } = useStationNavigation(channels, (id) => {
+  const { receiver, selection } = useStationNavigation(channels, (id) => {
     memory.remember(id);
     progress.finishReply();
   });
-  const { currentChannel, onlyUnsolved } = selection;
+  const { currentChannel } = selection;
   const current = currentChannel.puzzle.id;
   const dialogs = useRadioDialogs(preview, mainComplete);
+  const [locked, setLocked] = useState(false);
   const completion = useRadioCompletion({
     mainComplete,
     complete,
@@ -59,11 +61,10 @@ export function App() {
     <>
       <header className="masthead row">
         <div className="brand row">
-          <Logo />
-          <strong>PQR</strong>
-          <span>
-            <span className="brand-long">P&amp;KU 群聊集萃 · </span>第 6 期
-          </span>
+          <RadioTitle key={current} disabled={locked} onSecret={dialogs.openSecret} />
+          <strong>
+            <span>PQR</span>第 6 期
+          </strong>
         </div>
         <nav className="row" aria-label="本期导航">
           <button className="row" ref={dialogs.rulesButton} onClick={dialogs.openRules}>
@@ -77,7 +78,7 @@ export function App() {
         </nav>
       </header>
       <main>
-        <div className="console" data-layout={placement}>
+        <div className="console">
           <section ref={receiver} className="radio" aria-labelledby="title">
             <Channel
               puzzle={currentChannel.puzzle}
@@ -95,16 +96,12 @@ export function App() {
               onReply={progress.receiveReply}
               onReplyFinished={progress.finishReply}
               onLetterVisible={completion.onLetterVisible}
-              onSecret={dialogs.openSecret}
-              onStep={onStep}
-              onlyUnsolved={onlyUnsolved}
+              onLockChange={setLocked}
             />
           </section>
           <PresetDeck
             banks={banks}
             selection={selection}
-            placement={placement}
-            placeKeys={placeKeys}
             positionMeter={view.positionMeter}
             replay={completion.available ? replay : undefined}
           />
@@ -114,7 +111,7 @@ export function App() {
             {warning}
           </p>
         )}
-        {preview && <p className="warning">{view.name} · 不写入进度</p>}
+        {preview && <p className="preview-note">{view.name} · 不写入进度</p>}
         <About mainCount={banks[0].stations.length} dlcCount={banks[1].stations.length} />
       </main>
       <footer className="row">

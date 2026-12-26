@@ -15,12 +15,12 @@ export function useStationNavigation(
   const [current, setCurrent] = useState(selectedId);
   const [filter, setFilter] = useState(allStations);
   const receiver = useRef<HTMLElement>(null);
-  const positionFocus = useRef<'previous' | 'next' | 'tuner' | null>(null);
+  const focusOnChange = useRef(false);
   const stationsInView = useMemo(
     () => selectStations(channels, current, filter),
     [channels, current, filter],
   );
-  const { currentChannel, adjacent } = stationsInView;
+  const { currentChannel } = stationsInView;
 
   function select(id: number) {
     if (id === current) return;
@@ -38,45 +38,40 @@ export function useStationNavigation(
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  function focusReceiver(target: typeof positionFocus.current) {
+  function focusReceiver() {
     const panel = receiver.current;
-    if (!target || !panel) return;
-    const knob = panel.querySelector<HTMLButtonElement>('.knob');
-    const keys = panel.querySelectorAll<HTMLButtonElement>('.skip button');
-    const key = target === 'tuner' ? knob : keys[target === 'next' ? 1 : 0];
-    (key?.disabled ? knob : key)?.focus({ preventScroll: true });
-    if (target !== 'tuner') return;
+    if (!panel) return;
+    panel.querySelector<HTMLButtonElement>('.knob')?.focus({ preventScroll: true });
     const bounds = panel.getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > window.innerHeight)
       panel.scrollIntoView({ block: 'start' });
   }
   useLayoutEffect(() => {
-    focusReceiver(positionFocus.current);
-    positionFocus.current = null;
+    if (focusOnChange.current) focusReceiver();
+    focusOnChange.current = false;
   }, [current]);
 
-  function tune(id: number, focus: typeof positionFocus.current = null) {
-    if (id === current) return focusReceiver(focus);
-    positionFocus.current = focus;
+  function tune(id: number, focus = true) {
+    if (id === current) {
+      if (focus) focusReceiver();
+      return;
+    }
+    focusOnChange.current = focus;
     select(id);
     history.replaceState(null, '', '#ch-' + id);
-  }
-  function step(delta: number) {
-    tune(adjacent(delta), delta === 1 ? 'next' : 'previous');
   }
   function changeFilter(author: string, unsolved: boolean) {
     const next = selectStations(channels, current, { author, unsolved });
     setFilter({ author, unsolved: next.onlyUnsolved });
     if (author !== filter.author) {
-      tune(next.firstMatch, next.singleMatch ? 'tuner' : null);
+      tune(next.firstMatch, next.singleMatch);
     } else if (next.onlyUnsolved && currentChannel.solved) {
-      tune(next.adjacent(1), 'tuner');
+      tune(next.adjacent(1));
     }
   }
 
   return {
     receiver,
-    onStep: adjacent(1) === current ? undefined : step,
     selection: {
       currentChannel,
       hasUnsolved: stationsInView.hasUnsolved,
@@ -84,7 +79,7 @@ export function useStationNavigation(
       visible: stationsInView.visible,
       author: filter.author,
       changeFilter,
-      onPick: (id: number) => tune(id, 'tuner'),
+      onPick: (id: number) => tune(id),
     },
   };
 }

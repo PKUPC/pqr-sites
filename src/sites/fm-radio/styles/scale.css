@@ -138,12 +138,12 @@
   height: 8px;
 }
 .graduations b {
-  font: 450 var(--tick-size, 12px)/1 var(--digits);
-  letter-spacing: 0.045em;
+  font: 500 var(--tick-size)/1 var(--digits);
+  letter-spacing: 0.025em;
   top: var(--tick-top);
 }
 .graduations [data-cursor] b {
-  font-weight: 650;
+  font-weight: 700;
 }
 .graduations [data-close='near']:not([data-cursor]) b {
   display: none;
@@ -168,9 +168,9 @@
 .band-labels {
   align-self: end;
   color: var(--face-quiet);
-  font: 500 clamp(12px, 2.1cqi, 14px)/1 var(--digits);
+  font: 500 var(--meta-size)/1 var(--digits);
   font-variant-numeric: tabular-nums;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
 }
 .band-labels > div {
   min-width: 0;
@@ -181,7 +181,7 @@
   transition: color 120ms;
 }
 .band-labels i {
-  font: 400 0.9em/1 var(--figures);
+  font: 400 0.9em/1 var(--digits);
   margin-inline: 0.1em;
   opacity: 0.82;
 }

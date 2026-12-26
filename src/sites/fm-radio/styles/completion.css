@@ -19,16 +19,14 @@
     0 5px var(--under),
     0 22px 70px #0c0a0766;
   text-align: center;
-  font-size: clamp(14px, min(4vw, 2.3svh), 16px);
+  font-size: clamp(var(--type-label), min(4vw, 2.3svh), var(--type-body));
 }
 .completion-card[data-open] {
   animation: radio-complete 0.24s ease-out;
 }
 .completion-dismiss {
   position: absolute;
-  font:
-    400 25px/1 Arial,
-    sans-serif;
+  font: 400 24px/1 var(--sans);
   color: var(--muted);
   inset: clamp(2px, 2vmin - 4px, 10px) clamp(4px, 2.5cqi, 11px) auto auto;
 }
@@ -37,14 +35,14 @@
   color: var(--muted);
   letter-spacing: 0.055em;
   text-shadow: var(--deboss);
-  font: 600 clamp(12px, 3cqi, 14px)/1.5 var(--sans);
+  font: 600 clamp(var(--type-small), 3cqi, var(--type-label))/1.5 var(--sans);
 }
 .completion-card h2 {
   margin: 0.15em 0 clamp(6px, 4svh - 14px, 20px);
   letter-spacing: 0.08em;
   text-indent: 0.5em;
   text-shadow: var(--deboss);
-  font: 850 clamp(22px, min(8.8cqi, 4.6svh), 34px)/1.32 var(--sans);
+  font: 700 clamp(22px, min(8.8cqi, 4.6svh), 30px)/1.32 var(--sans);
 }
 .completion-art {
   --art-lit: #fff1cf;
@@ -95,7 +93,7 @@
   padding: clamp(6px, 1.4svh, 12px) clamp(0px, 2cqi - 6px, 5px) 0;
   border-top: 1px solid var(--guide);
   color: var(--crystal);
-  font: 500 clamp(13px, 3.6cqi, 14px)/1.3 var(--sans);
+  font: 500 clamp(13px, 3.6cqi, var(--type-label))/1.3 var(--sans);
   font-variant-numeric: tabular-nums;
   text-align: left;
   max-width: 380px;
@@ -111,7 +109,7 @@
   margin-bottom: clamp(3px, 1svh - 2px, 6px);
 }
 .opening-rate strong {
-  font: 550 clamp(22px, min(7cqi, 3.8svh), 29px)/1 var(--digits);
+  font: 600 clamp(22px, min(7cqi, 3.8svh), 28px)/1 var(--digits);
   color: var(--beam);
   margin-right: auto;
 }
@@ -120,7 +118,7 @@
   margin-left: 2px;
 }
 .opening-count b {
-  font: 500 clamp(14px, 4.1cqi, 16px)/1 var(--digits);
+  font: 500 clamp(var(--type-label), 4cqi, var(--type-body))/1 var(--digits);
 }
 /* The invisible slider spans the lights exactly, even when the labels change width. */
 .score-row {
@@ -144,11 +142,11 @@
 .score-reading {
   grid-area: 2/1;
   gap: 2px;
-  font-size: 12px;
+  font-size: var(--type-small);
   align-self: start;
 }
 .score-reading strong {
-  font: 500 14px/1 var(--digits);
+  font: 500 var(--type-label)/1 var(--digits);
 }
 .score-reading svg {
   width: 13px;
@@ -169,7 +167,7 @@
     gap: 3px;
   }
   strong {
-    font-size: 17px;
+    font-size: var(--type-body);
   }
 }
 .score-lights {
@@ -225,7 +223,7 @@
   text-align: right;
 }
 .bank-rate:has(small) {
-  font: 500 clamp(16px, 4.7cqi, 18px)/1 var(--digits);
+  font: 500 clamp(var(--type-body), 4.7cqi, var(--type-section))/1 var(--digits);
   color: var(--lit-ink);
 }
 .score-row input {
@@ -252,14 +250,14 @@
   font-size: clamp(11px, 3.6cqi, 12px);
 }
 .opening-detail b {
-  font: 550 16px/1 var(--digits);
+  font: 600 var(--type-body)/1 var(--digits);
   color: var(--zero-ink);
 }
 .opening-detail[data-active] {
   justify-content: center;
   color: var(--lit-ink);
-  font-family: Bahnschrift, 'DIN Alternate', 'Avenir Next', var(--sans);
-  font-size: clamp(14px, 4cqi, 15px);
+  font-family: var(--digits);
+  font-size: clamp(var(--type-label), 4cqi, 15px);
 }
 .completion-description {
   margin: clamp(4px, 3svh - 8px, 16px) 0 clamp(6px, 3.5svh - 8px, 20px);
@@ -293,10 +291,12 @@
   transition:
     filter 0.16s,
     transform 0.12s;
-  font: 700 17px/1.5 var(--sans);
+  font: 700 var(--type-body)/1.5 var(--sans);
 }
-.completion-close:hover {
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .completion-close:hover {
+    filter: brightness(1.06);
+  }
 }
 .completion-close:active {
   transform: translateY(2px);

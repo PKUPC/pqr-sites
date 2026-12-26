@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/radio.css';
-import './styles/console.css';
 import './styles/controls.css';
 import './styles/tuner.css';
 import './styles/banks.css';

@@ -6,17 +6,24 @@
   align-items: start;
   gap: clamp(6px, 1.65cqi, 12px);
   padding-block: 1px;
-  font: clamp(15px, min(var(--text-size), 10px + 1.8cqi), 20px)/1.4 var(--sans);
+  font: clamp(var(--type-body), 12px + 1.75cqi, var(--type-heading))/1.4 var(--sans);
+}
+.letter[data-format='quotes'] {
+  line-height: 1.33;
+}
+.display[data-density='dense'] .letter {
+  font-size: clamp(15px, 10px + 1.55cqi, var(--type-section));
+  line-height: 1.32;
 }
 .letter-field {
   align-items: baseline;
 }
 .original {
   white-space: pre-wrap;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.01em;
 }
 .station-note p {
-  font-size: clamp(13px, 0.86em, 16px);
+  font-size: clamp(var(--type-label), 0.85em, var(--type-body));
   color: var(--face-soft);
   letter-spacing: 0.01em;
 }
@@ -36,8 +43,8 @@
 }
 :is(.letter-station, .field-label) {
   position: relative;
-  font: 500 clamp(12px, 3.1cqi, 17px)/1.3 var(--sans);
-  letter-spacing: 0.08em;
+  font: 500 var(--station-size)/1.3 var(--sans);
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 .field-label {
@@ -59,8 +66,8 @@
   stroke-width: 2.5px;
 }
 .reference strong {
-  font: 600 clamp(18px, min(16cqi, 61cqb), 30px)/1.22 var(--sans);
-  letter-spacing: 0.045em;
+  font: 700 clamp(var(--type-heading), min(18cqi, 64cqb), 30px)/1.2 var(--sans);
+  letter-spacing: 0.025em;
   white-space: nowrap;
 }
 .reference strong > span + span {
@@ -75,8 +82,11 @@
     display: none;
   }
   .reference strong:is([data-wide], :has(.answer-separator)) {
-    font-size: clamp(14px, 14cqi, 22px);
+    font-size: clamp(14px, 15.5cqi, 23px);
     letter-spacing: 0;
+  }
+  .reference strong:has(.answer-separator) {
+    font-size: clamp(16px, 17cqi, 23px);
   }
   .answer-separator {
     margin: 0;
@@ -87,7 +97,7 @@
     min-width: 28px;
   }
   .reception {
-    font-size: 11px;
+    font-size: var(--type-small);
   }
 }
 
@@ -110,7 +120,7 @@
   color: var(--face-accent);
 }
 @container (min-width: 420px) {
-  .letter[data-format='quotes'] {
+  .letter[data-format='quotes']:has(.station-note) {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: center;
   }
@@ -121,7 +131,8 @@
 }
 
 .letter[data-format='grid'] {
-  --cell: clamp(13px, 4.45cqi, 16px);
+  /* Leave space for all nine rows even when the screen is wide and short. */
+  --cell: round(down, clamp(13px, min(4.45cqi, 0.044 * var(--screen-h)), 16px), 1px);
   --board: calc(9 * var(--cell));
   min-height: calc(var(--board) + 2px);
   align-content: center;
@@ -146,7 +157,7 @@
   font: 0/0 var(--sans);
 }
 .number-grid .glyph {
-  font: 550 calc(var(--cell) - 2px)/var(--cell) var(--mono);
+  font: 500 min(var(--type-label), var(--cell) - 1px)/var(--cell) var(--mono);
   display: inline-block;
   text-align: center;
   vertical-align: top;
