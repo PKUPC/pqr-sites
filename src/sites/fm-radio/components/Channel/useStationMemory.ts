@@ -49,5 +49,9 @@ export function useStationMemory({ channels, readings, preview, sample }: Statio
     if (last) setStations((previous) => ({ ...previous, [id]: last }));
   }
 
-  return { snapshot, stations, remember };
+  // The mounted channel owns its live reading until the next station change.
+  const showDialHint = channels.every(
+    ({ puzzle, solved }) => !solved && stations[puzzle.id].peak === null,
+  );
+  return { snapshot, stations, remember, showDialHint };
 }

@@ -84,6 +84,7 @@ export function App() {
               solved={currentChannel.solved || view.sample === 'letter'}
               progressMode={view.progress.mode}
               initialReading={progress.readings[current]}
+              showDialHint={memory.showDialHint && !rules.dialog.open}
               lookupTip={lookupTip}
               onSaveResult={progress.onSaveResult}
               onSolve={(answer, used) => progress.solveStation(current, answer, used)}

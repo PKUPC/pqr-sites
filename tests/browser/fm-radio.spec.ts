@@ -129,7 +129,7 @@ test('unsolved scanning follows the original station order within the author fil
   await page.goto(stationUrl(2));
   const first = answerInput(page);
   await submit(first, '爷爷');
-  await expect(page.locator('.lookup-tip')).toHaveText('点波形查字');
+  await expect(page.getByText('点波形查字', { exact: true })).toHaveText('点波形查字');
   const filter = namedButton(page, '只看未解');
   await filter.click();
   await expect(page.locator('#channel')).toHaveText('正篇 02');
@@ -229,6 +229,29 @@ test('the lookup tip keeps its remaining time across the spectrum, dial and stat
   await expect(tip).toBeVisible();
   await page.clock.fastForward(1);
   await expect(tip).toHaveCount(0);
+});
+
+test('the title is static and the dial hint retires after the first adjustment', async ({
+  page,
+}) => {
+  await page.goto(stationUrl(2));
+  const title = page.getByRole('heading', { level: 1, name: '调频广播' });
+  await expect(title.getByRole('button')).toHaveCount(0);
+  await title.click({ clickCount: 3 });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const hint = page.getByText('按住旋钮转一转！', { exact: true });
+  await expect(hint).toBeVisible();
+  await expect(namedButton(page, '查看原题')).toHaveAttribute('title', '答对后可查看原题');
+  await page.getByRole('button', { name: /^旋钮，已显示/ }).click();
+  await expect(hint).toHaveCount(0);
+  await page.locator('.knob').press('Home');
+  await expect(hint).toHaveCount(0);
+  await namedButton(page, '正篇第 03 题').click();
+  await expect(hint).toHaveCount(0);
+  await expect(namedButton(page, '查看原题')).toHaveAttribute('title', '答对后可查看原题及解析');
+  await page.reload();
+  await expect(page.locator('.steps')).toHaveText('显示 0/18');
+  await expect(hint).toHaveCount(0);
 });
 
 test('the archive, static metadata and graphics point to the same episode', async ({
@@ -542,9 +565,9 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   await expect(page.locator('.send')).toBeDisabled();
   await input.press('Enter');
   await expect(receiver).toHaveAttribute('data-phase', 'success');
-  await expect(page.locator('.lookup-tip')).toHaveCount(0);
+  await expect(page.getByText('点波形查字', { exact: true })).toHaveCount(0);
   await page.clock.fastForward(430);
-  await expect(page.locator('.lookup-tip')).toBeVisible();
+  await expect(page.getByText('点波形查字', { exact: true })).toBeVisible();
   await expect(page.locator('.original.printing')).toHaveText(byId(1).question);
   const post = await page.locator('.letter').boundingBox();
   const answerBox = await page.locator('.reference strong').boundingBox();

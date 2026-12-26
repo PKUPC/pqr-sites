@@ -110,19 +110,20 @@ export function Dial(props: DialProps) {
 }
 
 export function Tuner({
+  showDialHint,
   lookupTipRef,
   ...dial
-}: DialProps & { lookupTipRef?: RefCallback<HTMLSpanElement> }) {
+}: DialProps & { showDialHint: boolean; lookupTipRef?: RefCallback<HTMLSpanElement> }) {
   return (
     <div className="tuning">
       <span className="engraved row" aria-hidden="true">
         TUNING
       </span>
       <Dial {...dial} />
-      {lookupTipRef && dial.dialTarget === null && (
-        <span ref={lookupTipRef} className="lookup-tip row" role="status">
-          <Icon name="wave" size={16} />
-          点波形查字
+      {(showDialHint || lookupTipRef) && dial.dialTarget === null && (
+        <span ref={lookupTipRef} className="tuner-tip row" role="status">
+          <Icon name={lookupTipRef ? 'wave' : 'turn'} size={16} />
+          {lookupTipRef ? '点波形查字' : '按住旋钮转一转！'}
         </span>
       )}
       <span id="knob-help" className="sr-only">

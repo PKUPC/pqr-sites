@@ -22,7 +22,7 @@
   color: #d9cbb3;
   padding: 18px 14px 14px 0;
 }
-:is(.engraved, .lookup-tip, .scale, .dial-rim, .knob-face, .knob-face i) {
+:is(.engraved, .tuner-tip, .scale, .dial-rim, .knob-face, .knob-face i) {
   position: absolute;
 }
 .engraved {
@@ -257,7 +257,7 @@
   border-radius: 50%;
 }
 
-.lookup-tip {
+.tuner-tip {
   bottom: 5%;
   gap: 5px;
   color: var(--beam);
@@ -271,10 +271,10 @@
   .scale .live {
     color: var(--accent-ink);
   }
-  :is(.scale .minor-ticks, .lookup-tip) {
+  :is(.scale .minor-ticks, .tuner-tip) {
     color: var(--knob-ink);
   }
-  .lookup-tip {
+  .tuner-tip {
     bottom: 0;
   }
 

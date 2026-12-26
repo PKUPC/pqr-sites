@@ -23,6 +23,7 @@ interface ChannelProps {
   onReply: () => void;
   onReplyFinished: () => void;
   onLetterVisible?: () => void;
+  showDialHint: boolean;
   lookupTip: ReturnType<typeof useLookupTip>;
 }
 
@@ -117,8 +118,8 @@ export function Channel(props: ChannelProps) {
   const controls = { step: level, dialTarget, onTune, disabled: busy };
   const result = busy ? null : feedback;
   const canSend = !readOnly && !locked && !original;
-  const invalid = result === 'correct' ? null : result;
   const contents = puzzle.explanation ? '原题及解析' : '原题';
+  const invalid = result === 'correct' ? null : result;
   const action = original ? 'original' : result === 'correct' ? 'recall' : 'send';
   return (
     <div className="receiver" data-action={action} data-phase={phase}>
@@ -135,6 +136,7 @@ export function Channel(props: ChannelProps) {
         {...controls}
         total={total}
         marks={spectrum.scale.dial}
+        showDialHint={props.showDialHint && !solved && !locked && furthest === null}
         lookupTipRef={original ? props.lookupTip.tipRef : undefined}
         onPreview={setDialTarget}
       />
