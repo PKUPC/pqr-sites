@@ -123,21 +123,6 @@ export function SecretStation() {
           );
         })}
       </div>
-      <div className="night-message" role="status">
-        {done ? (
-          <p>
-            这里是 PQR。
-            <br />
-            今晚的星光，送给找到零号台的你。
-          </p>
-        ) : (
-          <p>
-            收到了三组摩斯电码。
-            <br />
-            点按三组信号，解开电台的呼号。
-          </p>
-        )}
-      </div>
     </div>
   );
 }
