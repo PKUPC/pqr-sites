@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useProgress } from '../../hooks/useProgress';
 import { decodeProgress, progressKey } from '../../lib/progress';
 import { mainIds, puzzles, stationIds } from './data';
-import { loadReadings, receptionReport, storageId } from './reception';
+import { loadReadings, receptionReport, storageId, type SaveResultHandler } from './reception';
 import type { RadioProgressOptions } from './useRadioView';
 
 type Reply = { phase: 'pending'; id: number } | { phase: 'revealing' };
@@ -19,8 +19,20 @@ export function useRadioProgress(options: RadioProgressOptions) {
   const [readings, setReadings] = useState(() =>
     preview ? options.readings : loadReadings(puzzles),
   );
-  const [saveFailed, setSaveFailed] = useState(false);
-  const warning = storageWarning || (saveFailed ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
+  // Each channel saves its draft and furthest reading independently.
+  const [unsaved, setUnsaved] = useState(() => new Set<string>());
+  const onSaveResult: SaveResultHandler = (key, result) => {
+    setUnsaved((previous) => {
+      const failed = result === 'failed';
+      if (previous.has(key) === failed) return previous;
+      const next = new Set(previous);
+      if (failed) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  };
+  const warning =
+    storageWarning || (unsaved.size ? '有草稿或开格记录未保存，刷新后可能丢失。' : '');
   // The deck counts the answer as soon as it arrives. Completion waits for the letter.
   const [reply, setReply] = useState<Reply>();
   const pending = reply?.phase === 'pending' ? reply.id : undefined;
@@ -52,7 +64,7 @@ export function useRadioProgress(options: RadioProgressOptions) {
     preview,
     solved,
     mergeStations,
-    onSaveFailure: () => setSaveFailed(true),
+    onSaveResult,
     awaitingLetter: reply !== undefined,
     receiveReply: () => setReply({ phase: 'revealing' }),
     finishReply: () => setReply(undefined),

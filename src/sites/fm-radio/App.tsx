@@ -90,7 +90,7 @@ export function App() {
               initialReading={progress.readings[current]}
               showLookupTip={firstLetter === current}
               onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}
-              onSaveFailure={progress.onSaveFailure}
+              onSaveResult={progress.onSaveResult}
               onSolve={(answer, used) => progress.solveStation(current, answer, used)}
               onReply={progress.receiveReply}
               onReplyFinished={progress.finishReply}

@@ -2,7 +2,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from
 import { useAnswer } from '../../../../components/PuzzleCard/useAnswer';
 import type { RadioPuzzle } from '../../types';
 import type { ProgressOptions } from '../../../../hooks/useProgress';
-import { saveReading, saveResume } from '../../reception';
+import { saveReading, saveResume, type SaveResultHandler } from '../../reception';
 import { Icon } from '../Icon';
 import { Screen } from '../Screen';
 import { Tuner } from '../Tuner';
@@ -18,7 +18,7 @@ interface ChannelProps {
   saved: StationMemory;
   progressMode: ProgressOptions['mode'];
   initialReading: number | null;
-  onSaveFailure: () => void;
+  onSaveResult: SaveResultHandler;
   onReply: () => void;
   onReplyFinished: () => void;
   onLetterVisible?: () => void;
@@ -28,7 +28,7 @@ interface ChannelProps {
 }
 
 export function Channel(props: ChannelProps) {
-  const { puzzle, saved, progressMode, onSaveFailure, solved } = props;
+  const { puzzle, saved, progressMode, onSaveResult, solved } = props;
   const preview = progressMode !== 'saved';
   const readOnly = progressMode === 'readonly';
   const { id, spectrum } = puzzle;
@@ -44,7 +44,7 @@ export function Channel(props: ChannelProps) {
 
   function reveal(step: number) {
     const maximum = Math.max(step, furthest ?? 0);
-    const next = preview ? maximum : saveReading(id, maximum, total, onSaveFailure);
+    const next = preview ? maximum : saveReading(id, maximum, total, onSaveResult);
     setPeak(next);
     return next;
   }
@@ -70,7 +70,7 @@ export function Channel(props: ChannelProps) {
   }));
 
   function persist(position: number, draft?: string) {
-    if (!preview) saveResume(id, position, onSaveFailure, solved ? undefined : draft);
+    if (!preview) saveResume(id, position, onSaveResult, solved ? undefined : draft);
   }
   function returnToGrid() {
     setFeedback(null);

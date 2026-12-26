@@ -3,6 +3,7 @@ import { programme } from './data';
 import type { RadioPuzzle } from './types';
 
 export const storageId = 'fm-radio';
+export type SaveResultHandler = (storageKey: string, result: 'saved' | 'failed') => void;
 const key = (id: number) => 'pqr:fm-radio:reception:v1:' + id;
 
 function readReading(id: number, total: number) {
@@ -20,16 +21,19 @@ function alreadySolved(id: number) {
   return decodeProgress(localStorage.getItem(progressKey(storageId)), [id]).solved.has(id);
 }
 
-export function saveReading(id: number, step: number, total: number, onFailure: () => void) {
+export function saveReading(id: number, step: number, total: number, report: SaveResultHandler) {
+  const storageKey = key(id);
   const previous = readReading(id, total);
   const next = Math.max(step, previous ?? 0);
   try {
     // Another tab may already have solved it before its storage event arrived.
     if (alreadySolved(id)) return previous;
-    if (previous !== next) localStorage.setItem(key(id), String(next));
+    if (previous !== next) localStorage.setItem(storageKey, String(next));
   } catch {
-    onFailure();
+    report(storageKey, 'failed');
+    return next;
   }
+  report(storageKey, 'saved');
   return next;
 }
 
@@ -47,13 +51,16 @@ export function readResume(id: number, total: number): Resume | undefined {
   }
 }
 
-export function saveResume(id: number, level: number, onFailure: () => void, draft?: string) {
+export function saveResume(id: number, level: number, report: SaveResultHandler, draft?: string) {
+  const storageKey = resumeKey(id);
   try {
     if (draft !== undefined && alreadySolved(id)) return;
-    localStorage.setItem(resumeKey(id), JSON.stringify({ level, draft }));
+    localStorage.setItem(storageKey, JSON.stringify({ level, draft }));
   } catch {
-    onFailure();
+    report(storageKey, 'failed');
+    return;
   }
+  report(storageKey, 'saved');
 }
 
 export type Readings = Record<number, number | null>;

@@ -575,6 +575,51 @@ test('an unsolved draft is a lower bound when its reading is missing or invalid'
   }
 });
 
+test('a save warning clears only when the affected station and record recover', async ({
+  page,
+}) => {
+  await page.goto(stationUrl(2));
+  const draft = 'pqr:fm-radio:resume:v1:2';
+  const reading = 'pqr:fm-radio:reception:v1:2';
+  await page.evaluate(
+    (keys) => {
+      const failOnce = new Set(keys);
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (failOnce.delete(key)) throw new Error('Transient write failure');
+        write.call(this, key, value);
+      };
+    },
+    [draft, reading],
+  );
+
+  const warning = page.getByRole('status').filter({ hasText: '未保存' });
+  await answerInput(page).fill('草稿一');
+  await expect(warning).toBeVisible();
+  expect(await stored(page, draft)).toBeNull();
+  await namedButton(page, '正篇第 02 题').click();
+  await answerInput(page).fill('另一题的草稿');
+  await expect(warning).toBeVisible();
+  await namedButton(page, '正篇第 01 题').click();
+  await answerInput(page).fill('草稿二');
+  await expect(warning).toHaveCount(0);
+  expect(await stored(page, draft)).toContain('草稿二');
+
+  // Moving the dial saves both records. A successful draft must not mask a failed reading.
+  await page.locator('.knob').click();
+  await expect(warning).toBeVisible();
+  expect(await stored(page, reading)).toBeNull();
+  await answerInput(page).fill('草稿三');
+  await expect(warning).toBeVisible();
+  await page.locator('.knob').click();
+  await expect(warning).toHaveCount(0);
+  await expect(page.locator('footer')).toContainText('进度自动保存');
+  expect(await stored(page, reading)).toBe('2');
+  await page.reload();
+  await expect(answerInput(page)).toHaveValue('草稿三');
+  await expect(page.locator('.step-count')).toHaveText('2/9');
+});
+
 test('blocked draft writes warn immediately and preserve tuning and text in the tab', async ({
   page,
 }) => {
