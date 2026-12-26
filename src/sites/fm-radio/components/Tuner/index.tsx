@@ -5,13 +5,13 @@ import { pad, type Spectrum, type TuningInput } from '../../types';
 import { beginDialMotion, dialArc as arc } from './dialMotion';
 
 interface DialProps extends TuningInput {
-  marks?: Spectrum['scale']['dial'];
+  marks: Spectrum['scale']['dial'];
   total: number;
   onPreview: (target: number | null) => void;
   demo?: boolean;
 }
 export function Dial(props: DialProps) {
-  const { step, total, dialTarget, onTune, onPreview, disabled, demo } = props;
+  const { step, total, marks, dialTarget, onTune, onPreview, disabled, demo } = props;
   const dial = useRef<HTMLDivElement>(null);
   const suppressClick = useRef(false);
   const indicated = dialTarget ?? step;
@@ -68,26 +68,24 @@ export function Dial(props: DialProps) {
       className="dial"
       style={{ '--angle': `var(--drag-angle, ${sweep}deg)` } as CSSProperties}
     >
-      {props.marks && (
-        <svg className="scale" viewBox="-110 -110 220 220" aria-hidden="true">
-          {props.marks.map(({ value, major, transform, upright }, tick) => {
-            if (value === null)
-              return (
-                <path key={tick} className="minor-ticks" transform={transform} d="M0 -82.8v-2.7" />
-              );
+      <svg className="scale" viewBox="-110 -110 220 220" aria-hidden="true">
+        {marks.map(({ value, major, transform, upright }, tick) => {
+          if (value === null)
             return (
-              <g key={tick} transform={transform} className={value === indicated ? 'live' : ''}>
-                <path d={major ? 'M0 -83v-6.5' : 'M0 -83v-4'} strokeWidth={major ? 2.5 : 1.25} />
-                {major && (
-                  <text y="-103" transform={upright}>
-                    {value}
-                  </text>
-                )}
-              </g>
+              <path key={tick} className="minor-ticks" transform={transform} d="M0 -82.8v-2.7" />
             );
-          })}
-        </svg>
-      )}
+          return (
+            <g key={tick} transform={transform} className={value === indicated ? 'live' : ''}>
+              <path d={major ? 'M0 -83v-6.5' : 'M0 -83v-4'} strokeWidth={major ? 2.5 : 1.25} />
+              {major && (
+                <text y="-103" transform={upright}>
+                  {value}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
       <button
         id={demo ? undefined : 'tuner'}
         type="button"

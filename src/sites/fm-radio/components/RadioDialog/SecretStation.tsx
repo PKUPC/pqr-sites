@@ -8,7 +8,7 @@ const letters = [
 
 function Landscape() {
   return (
-    <svg className="night-sky" width="100%" viewBox="0 0 440 186" fill="none" aria-hidden="true">
+    <svg width="100%" viewBox="0 0 440 186" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="dusk" x2="0" y2="1">
           <stop stopColor="#141f2b" />

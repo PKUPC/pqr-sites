@@ -66,7 +66,7 @@ export function Letter({ puzzle, printing, selected }: LetterProps) {
 
   return (
     <div className="letter" data-format={format} data-printing={printing || undefined}>
-      <div className="letter-field letter-question">
+      <div className="letter-field">
         <span className="field-label row">原题</span>
         <div id="original-question" className={printing ? 'original printing' : 'original'}>
           {parts.map(renderPart)}

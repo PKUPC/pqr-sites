@@ -2,7 +2,7 @@ import type { puzzles } from './data';
 
 export type RadioPuzzle = (typeof puzzles)[number];
 export type Spectrum = RadioPuzzle['spectrum'];
-export type Cell = Spectrum['bands'][number]['cells'][number];
+type Cell = Spectrum['bands'][number]['cells'][number];
 
 export const pad = (value: number) => String(value).padStart(2, '0');
 

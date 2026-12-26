@@ -26,6 +26,7 @@
 }
 .sheet header {
   flex: none;
+  border-bottom: 1px solid var(--rule);
   gap: clamp(6px, 2.3cqi, 11px);
   padding-block: clamp(8px, 2svh, 14px);
   padding-inline: clamp(14px, 5cqi, 24px) clamp(8px, 4cqi, 20px);
@@ -62,9 +63,6 @@
   box-shadow: 0 10px 55px #1f1a1160;
   animation: tune-in 0.2s ease-out;
   background: var(--grain), var(--paper);
-}
-.sheet header {
-  border-bottom: 1px solid var(--rule);
 }
 .sheet .logo {
   width: 26px;

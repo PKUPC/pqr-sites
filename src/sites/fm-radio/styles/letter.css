@@ -119,16 +119,6 @@
 .letter:not(:has([data-match])) [data-pivot] {
   color: var(--face-accent);
 }
-@container (min-width: 420px) {
-  .letter[data-format='quotes']:has(.station-note) {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-  }
-  .letter[data-format='quotes'] .station-note {
-    padding-left: clamp(12px, 3cqi, 20px);
-    border-left: 1px solid var(--face-cut);
-  }
-}
 
 .letter[data-format='grid'] {
   /* Leave space for all nine rows even when the screen is wide and short. */
