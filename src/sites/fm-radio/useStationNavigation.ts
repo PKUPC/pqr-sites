@@ -61,12 +61,12 @@ export function useStationNavigation(
     history.replaceState(null, '', '#ch-' + id);
   }
   function changeFilter(author: string, unsolved: boolean) {
-    const next = selectStations(channels, current, { author, unsolved });
-    setFilter({ author, unsolved: next.onlyUnsolved });
+    const filtered = selectStations(channels, current, { author, unsolved });
+    setFilter({ author, unsolved: filtered.onlyUnsolved });
     if (author !== filter.author) {
-      tune(next.firstMatch, next.singleMatch);
-    } else if (next.onlyUnsolved && currentChannel.solved) {
-      tune(next.adjacent(1));
+      tune(filtered.firstMatch, filtered.singleMatch);
+    } else if (filtered.nextUnsolved !== undefined) {
+      tune(filtered.nextUnsolved);
     }
   }
 

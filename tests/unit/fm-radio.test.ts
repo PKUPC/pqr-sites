@@ -110,12 +110,17 @@ it('uses the same filtered order for station keys, wraparound and the last solve
   const filter = { author: 'Xqbk', unsolved: true };
   const keys = (id: number) => selectStations(channels, id, filter);
   expect(stationIds.filter(keys(26).visible)).toEqual([26, 29]);
-  expect([keys(26).adjacent(-1), keys(26).adjacent(1)]).toEqual([29, 29]);
+  expect(keys(26).nextUnsolved).toBe(29);
   expect(stationIds.filter(keys(29).visible)).toEqual([29]);
-  expect(keys(29).adjacent(1)).toBe(29);
+  expect(keys(29).nextUnsolved).toBeUndefined();
   expect(keys(2).firstMatch).toBe(29);
+  const last = receptionReport(new Set([29]), {});
+  expect(selectStations(last.channels, 29, filter).nextUnsolved).toBe(26);
   const finished = receptionReport(new Set([26, 29]), {});
-  expect(selectStations(finished.channels, 29, filter).onlyUnsolved).toBe(false);
+  expect(selectStations(finished.channels, 29, filter)).toMatchObject({
+    onlyUnsolved: false,
+    nextUnsolved: undefined,
+  });
 });
 
 it('separates progress storage, answering and automatic completion in preview links', () => {

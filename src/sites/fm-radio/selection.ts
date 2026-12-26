@@ -17,18 +17,21 @@ export function selectStations(
   const onlyUnsolved = filter.unsolved && hasUnsolved;
   const choices = onlyUnsolved ? remaining : matches;
   const ids = new Set(choices.map(({ puzzle }) => puzzle.id));
-  const currentChannel = matches.find(({ puzzle }) => puzzle.id === current) ?? choices[0];
-  const visible = (id: number) => id === currentChannel.puzzle.id || ids.has(id);
-  const order = matches.filter(({ puzzle }) => visible(puzzle.id));
-  const index = order.indexOf(currentChannel);
+  const index = matches.findIndex(({ puzzle }) => puzzle.id === current);
+  const currentChannel = matches[index] ?? choices[0];
+  // Only advance when enabling the filter on a solved station. Wrap within this author.
+  const nextUnsolved =
+    onlyUnsolved && currentChannel.solved
+      ? (matches.find((item, i) => i > index && !item.solved) ?? remaining[0]).puzzle.id
+      : undefined;
 
   return {
     currentChannel,
     hasUnsolved,
     onlyUnsolved,
-    visible,
+    visible: (id: number) => id === currentChannel.puzzle.id || ids.has(id),
     firstMatch: ids.has(current) ? current : choices[0].puzzle.id,
     singleMatch: ids.size === 1,
-    adjacent: (delta: number) => order[(index + delta + order.length) % order.length].puzzle.id,
+    nextUnsolved,
   };
 }
