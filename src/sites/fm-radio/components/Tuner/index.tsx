@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { useRef, type CSSProperties, type KeyboardEvent, type RefCallback } from 'react';
 import { useTuningDrag } from './useTuningDrag';
 import { Icon } from '../Icon';
 import { pad, type Spectrum, type TuningInput } from '../../types';
@@ -109,15 +109,18 @@ export function Dial(props: DialProps) {
   );
 }
 
-export function Tuner({ showLookupTip, ...dial }: DialProps & { showLookupTip: boolean }) {
+export function Tuner({
+  lookupTipRef,
+  ...dial
+}: DialProps & { lookupTipRef?: RefCallback<HTMLSpanElement> }) {
   return (
     <div className="tuning">
       <span className="engraved row" aria-hidden="true">
         TUNING
       </span>
       <Dial {...dial} />
-      {showLookupTip && dial.dialTarget === null && (
-        <span className="lookup-tip row" role="status">
+      {lookupTipRef && dial.dialTarget === null && (
+        <span ref={lookupTipRef} className="lookup-tip row" role="status">
           <Icon name="wave" size={16} />
           点波形查字
         </span>

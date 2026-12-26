@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from './components/Icon';
 import { About } from './components/About';
 import { Channel } from './components/Channel';
+import { useLookupTip } from './components/Channel/useLookupTip';
 import { useStationMemory } from './components/Channel/useStationMemory';
 import { PresetDeck } from './components/PresetDeck';
 import { RadioCompletion } from './components/RadioCompletion';
@@ -48,13 +49,7 @@ export function App() {
     completion.show();
   }
 
-  // undefined = no letter yet, null = the one-time tip has expired.
-  const [firstLetter, setFirstLetter] = useState<number | null>();
-  useEffect(() => {
-    if (firstLetter == null) return;
-    const timer = setTimeout(() => setFirstLetter(null), 6000);
-    return () => clearTimeout(timer);
-  }, [firstLetter]);
+  const lookupTip = useLookupTip(current, dialogs.active || completion.open);
 
   return (
     <>
@@ -88,8 +83,7 @@ export function App() {
               solved={currentChannel.solved || view.sample === 'letter'}
               progressMode={view.progress.mode}
               initialReading={progress.readings[current]}
-              showLookupTip={firstLetter === current}
-              onRead={() => setFirstLetter((first) => (first === undefined ? current : first))}
+              lookupTip={lookupTip}
               onSaveResult={progress.onSaveResult}
               onSolve={(answer, used) => progress.solveStation(current, answer, used)}
               onReply={progress.receiveReply}

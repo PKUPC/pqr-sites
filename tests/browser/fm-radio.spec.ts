@@ -152,6 +152,86 @@ test('unsolved scanning follows the original station order within the author fil
   await expect(first).toHaveValue('爷爷');
 });
 
+test('the first lookup tip gets six seconds outside dialogs and only appears once', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const input = await openWithClock(page, 2);
+  const tip = page.getByText('点波形查字', { exact: true });
+  const dialog = page.getByRole('dialog');
+  await submit(input, '爷爷');
+  await namedButton(page, '玩法说明').press('Enter');
+  await expect(dialog).toBeVisible();
+  await checkTransmission(page);
+  await page.clock.fastForward(430);
+  await expect(page.locator('.original')).toHaveText(byId(2).question);
+  await expect(tip).toHaveCount(0);
+  await page.clock.fastForward(8000);
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeVisible();
+
+  await page.clock.fastForward(2000);
+  const title = namedButton(page, '调频广播');
+  for (let i = 0; i < 3; i++) await title.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(tip).toHaveCount(0);
+  await page.clock.fastForward(8000);
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeVisible();
+  await page.clock.fastForward(3999);
+  await expect(tip).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(tip).toHaveCount(0);
+
+  await namedButton(page, '正篇第 02 题').press('Enter');
+  await submit(input, '西游记');
+  await checkTransmission(page);
+  await page.clock.fastForward(430);
+  await expect(page.locator('.original')).toHaveText(byId(19).question);
+  await expect(tip).toHaveCount(0);
+});
+
+test('the lookup tip keeps its remaining time across the spectrum, dial and station changes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const input = await openWithClock(page, 2);
+  const tip = page.getByText('点波形查字', { exact: true });
+  await submit(input, '爷爷');
+  await expect(tip).toBeVisible();
+
+  await page.clock.fastForward(1000);
+  await namedButton(page, '返回频谱').press('Enter');
+  await expect(tip).toHaveCount(0);
+  await page.clock.fastForward(7200);
+  await namedButton(page, '原题面').press('Enter');
+  await expect(tip).toBeVisible();
+
+  await page.clock.fastForward(1000);
+  const box = (await page.locator('.knob').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y);
+  await expect(tip).toHaveCount(0);
+  await page.clock.fastForward(8000);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(tip).toBeVisible();
+
+  await page.clock.fastForward(1000);
+  await namedButton(page, '正篇第 02 题').press('Enter');
+  await expect(tip).toHaveCount(0);
+  await page.clock.fastForward(8000);
+  await namedButton(page, '正篇第 01 题，已解').press('Enter');
+  await expect(tip).toBeVisible();
+  await page.clock.fastForward(2999);
+  await expect(tip).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(tip).toHaveCount(0);
+});
+
 test('the hidden station decodes its call sign without touching progress or the current draft', async ({
   page,
 }) => {

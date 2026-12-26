@@ -7,6 +7,7 @@ import { Icon } from '../Icon';
 import { Screen } from '../Screen';
 import { Tuner } from '../Tuner';
 import { useExchange } from './useExchange';
+import type { useLookupTip } from './useLookupTip';
 import type { StationMemory } from './useStationMemory';
 
 interface ChannelProps {
@@ -22,9 +23,8 @@ interface ChannelProps {
   onReply: () => void;
   onReplyFinished: () => void;
   onLetterVisible?: () => void;
-  onRead: () => void;
   onLockChange: (locked: boolean) => void;
-  showLookupTip: boolean;
+  lookupTip: ReturnType<typeof useLookupTip>;
 }
 
 export function Channel(props: ChannelProps) {
@@ -50,7 +50,7 @@ export function Channel(props: ChannelProps) {
   }
   function revealLetter() {
     setFeedback(null);
-    if (letter === 'unread') props.onRead();
+    if (letter === 'unread') props.lookupTip.onRead();
     setLetter('open');
   }
   const { signal, print, transmit, retry } = useExchange(saved.retry, {
@@ -136,7 +136,7 @@ export function Channel(props: ChannelProps) {
         {...controls}
         total={total}
         marks={spectrum.scale.dial}
-        showLookupTip={props.showLookupTip && original}
+        lookupTipRef={original ? props.lookupTip.tipRef : undefined}
         onPreview={setDialTarget}
       />
       <form
