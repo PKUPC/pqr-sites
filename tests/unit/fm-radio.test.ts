@@ -289,7 +289,8 @@ it('keeps the authored order without showing grouping spaces', () => {
   expect(decoded(14)[0]).toBe('0'.repeat(100));
   expect(question(23)).toContain('常常会在哪家店里听到？');
   expect(decoded(23)).toEqual(['的的拜拜嗨嗨有有所所说说对对常常', '烦恼快乐会在哪家店里听到']);
-  expect(question(24)).toBe('上上下下左右左右 BA 是哪款游戏的作弊码？');
+  expect(question(24)).toBe('上上下下左左右右BA是哪款游戏的作弊码？');
+  expect(question(26)).toMatch(/这是什么文章？$/);
   expect(decoded(24)).toEqual(['上上下下左左右右', 'BA是哪款游戏的作弊码']);
   expect(question(27).split('\n').slice(0, 9)).toHaveLength(9);
   expect(decoded(27)[0]).toBe(

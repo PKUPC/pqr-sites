@@ -125,7 +125,7 @@ test('both banks start at 01 and save progress independently', async ({ page }) 
   await expect(page.locator('.graduations [data-cursor]')).toHaveText('01');
   const input = page.getByRole('textbox', { name: 'DLC第 1 题答案' });
   await submit(input, [byId(24).answers].flat()[0]);
-  await expect(page.locator('.original')).toHaveText('上上下下左右左右 BA 是哪款游戏的作弊码？');
+  await expect(page.locator('.original')).toHaveText('上上下下左左右右BA是哪款游戏的作弊码？');
   await expect(dlc).toHaveJSProperty('value', 1);
   await expect(main).toHaveJSProperty('value', 0);
   await namedButton(page, 'DLC第 07 题').click();
