@@ -154,7 +154,10 @@ test('the waveform follows the spectrum and the first solve keeps the furthest r
   await move(0);
   await page.mouse.down();
   await move(15, -90);
+  await expect(page.locator('.tuning-note')).toHaveText('松开取消调谐');
+  await expect(track.locator('.target')).toHaveCount(0);
   await page.mouse.up();
+  await expect(page.locator('.tuning-note')).toBeEmpty();
   expect(await readPeak()).toBeNull();
   await move(0);
   await page.mouse.down();
@@ -173,6 +176,9 @@ test('the waveform follows the spectrum and the first solve keeps the furthest r
   await expect(track.locator('.memory-pin')).toHaveCount(0);
   await move(12);
   await page.mouse.down();
+  await move(0);
+  await expect(page.locator('.tuning-note')).toContainText('预选 0/22 格');
+  await expect(track.locator('.target')).toHaveCount(1);
   await move(7);
   await page.mouse.up();
   await expect(page.locator('.steps')).toHaveText('解码 7/22');

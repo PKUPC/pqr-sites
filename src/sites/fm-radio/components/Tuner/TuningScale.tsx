@@ -122,18 +122,28 @@ const Waveform = memo(function Waveform({ spectrum, step, marker, selected }: Wa
   );
 });
 
+type ScalePreview =
+  { kind: 'idle' } | { kind: 'hint' } | { kind: 'cancel' } | { kind: 'seek'; step: number };
+
+const idle: ScalePreview = { kind: 'idle' };
+
 export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
   const { spectrum, step, dialTarget, lookup, onTune, furthest, solved, disabled } = props;
   const { total, scale } = spectrum;
   // The needle follows playback. The diamond keeps the reading used for the first solve.
   const marker = furthest !== null && furthest <= total && furthest !== step ? furthest : null;
   const slider = useRef<HTMLInputElement>(null);
-  const [waveTarget, setPreview] = useState<number | 'hint' | 'cancel' | null>(null);
-  const preview = dialTarget === step ? 'cancel' : (dialTarget ?? waveTarget);
-  const seeking = typeof preview === 'number';
+  const [wavePreview, setWavePreview] = useState<ScalePreview>(idle);
+  const preview: ScalePreview =
+    dialTarget === null
+      ? wavePreview
+      : dialTarget === step
+        ? { kind: 'cancel' }
+        : { kind: 'seek', step: dialTarget };
+  const seeking = preview.kind === 'seek';
   const hint = '左右拖动选格，上下滑出取消';
 
-  const indicated = seeking ? preview : step;
+  const indicated = seeking ? preview.step : step;
   // Keep the native slider for keyboard input. A tap shows the hint and
   // a drag previews without revealing any characters along the way.
   const { cancel, handlers } = useTuningDrag(
@@ -141,7 +151,7 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
     (event) => {
       event.preventDefault();
       slider.current?.focus({ preventScroll: true });
-      setPreview('hint');
+      setWavePreview({ kind: 'hint' });
       return { x: event.clientX, moved: false };
     },
     (event, gesture, release) => {
@@ -151,11 +161,12 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
       const outside = event.clientY < top - 12 || event.clientY > bottom + 12;
       const position = Math.round(((event.clientX - left) / width) * total);
       const target = Math.min(total, Math.max(0, position));
-      if (!release) return setPreview(outside ? 'cancel' : target);
-      setPreview(null);
+      if (!release)
+        return setWavePreview(outside ? { kind: 'cancel' } : { kind: 'seek', step: target });
+      setWavePreview(idle);
       if (!outside) onTune(target);
     },
-    () => setPreview(null),
+    () => setWavePreview(idle),
   );
 
   return (
@@ -166,18 +177,18 @@ export function TuningScale(props: TuningControls & { lookup?: Lookup }) {
         <Waveform spectrum={spectrum} step={step} marker={marker} selected={lookup?.selected} />
         {marker !== null && <span className="memory-pin" style={scale.ticks[marker].position} />}
         <span className="needle" style={scale.ticks[step].position} />
-        {seeking && <span className="needle target" style={scale.ticks[preview].position} />}
+        {seeking && <span className="needle target" style={scale.ticks[indicated].position} />}
         {lookup && <BandPicker bands={spectrum.bands} lookup={lookup} />}
       </div>
       {!lookup && !disabled && (
         <div className="tuning-note row">
           {seeking ? (
             <span>
-              预选 <b>{`${preview}/${total}`}</b> 格
+              预选 <b>{`${indicated}/${total}`}</b> 格
             </span>
-          ) : preview === 'cancel' ? (
+          ) : preview.kind === 'cancel' ? (
             '松开取消调谐'
-          ) : preview === 'hint' ? (
+          ) : preview.kind === 'hint' ? (
             hint
           ) : marker !== null ? (
             <span className="memory-label">
