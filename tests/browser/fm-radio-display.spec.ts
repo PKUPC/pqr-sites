@@ -31,10 +31,8 @@ test('short landscape dialogs keep their content and close controls accessible',
   await expect(dialog.locator('.example-hint')).toBeInViewport({ ratio: 1 });
   await expect(close).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');
-  await page.locator('.call-sign').click({ clickCount: 3 });
-  await expect(dialog.locator('.night-keys')).toBeInViewport({ ratio: 1 });
-  await close.click();
-  await expect(page.locator('.call-sign')).toBeFocused();
+  await expect(dialog).toHaveCount(0);
+  await expect(namedButton(page, '玩法说明')).toBeFocused();
   await page.goto(radioUrl + '?preview=completion');
   await expect(dialog.locator('.completion-close')).toBeInViewport({ ratio: 1 });
   await expect(close).toBeInViewport({ ratio: 1 });
@@ -93,35 +91,6 @@ test('opening rules show once, preserve the station and support turning the samp
   await page.reload();
   await expect(page.locator('.receiver')).toBeVisible();
   await expect(dialog).toHaveCount(0);
-});
-
-test('closing the secret station never mounts the rules during the exit transition', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(radioUrl + '?preview=screen');
-  const title = page.getByRole('button', { name: '调频广播', exact: true });
-  const secret = page.getByRole('dialog', { name: '零号电台' });
-  // A final visibility assertion misses a flash while the portal is still mounted.
-  const flashes = await page.evaluateHandle(() => {
-    const seen = new Set<string>();
-    const observer = new MutationObserver(() => {
-      document.querySelectorAll('[role="dialog"] h2').forEach((node) => seen.add(node.textContent));
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    return seen;
-  });
-  for (const action of ['关闭', 'Escape']) {
-    await title.click({ clickCount: 3 });
-    await expect(secret).toBeVisible();
-    await expect(secret).toHaveText('', { useInnerText: true });
-    await expect(secret.getByRole('button')).toHaveCount(4);
-    if (action === 'Escape') await page.keyboard.press('Escape');
-    else await secret.getByRole('button', { name: action, exact: true }).click();
-    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
-    await expect(title).toBeFocused();
-  }
-  expect(await flashes.evaluate((seen) => [...seen])).toEqual(['零号电台']);
 });
 
 test('frequency labels stay centred over the same bands through tuning and lookup', async ({

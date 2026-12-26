@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Icon } from './components/Icon';
+import { useRef } from 'react';
+import { Icon, Logo } from './components/Icon';
 import { About } from './components/About';
 import { Channel } from './components/Channel';
 import { useLookupTip } from './components/Channel/useLookupTip';
@@ -7,9 +7,8 @@ import { useStationMemory } from './components/Channel/useStationMemory';
 import { PresetDeck } from './components/PresetDeck';
 import { RadioCompletion } from './components/RadioCompletion';
 import { useRadioCompletion } from './components/RadioCompletion/useRadioCompletion';
-import { RulesDialog, SecretDialog } from './components/RadioDialog';
-import { useRadioDialogs } from './components/RadioDialog/useRadioDialogs';
-import { RadioTitle } from './components/RadioTitle';
+import { RulesDialog } from './components/RadioDialog';
+import { useRulesDialog } from './components/RadioDialog/useRulesDialog';
 import { useRadioProgress, useProgressSync } from './useRadioProgress';
 import { useRadioView } from './useRadioView';
 import { useStationNavigation } from './useStationNavigation';
@@ -31,15 +30,14 @@ export function App() {
   });
   const { currentChannel } = selection;
   const current = currentChannel.puzzle.id;
-  const dialogs = useRadioDialogs(preview, mainComplete);
-  const [locked, setLocked] = useState(false);
+  const rules = useRulesDialog(preview, mainComplete);
   const completion = useRadioCompletion({
     mainComplete,
     complete,
     preview,
     mode: view.completion,
     awaitingLetter: progress.awaitingLetter,
-    paused: dialogs.active,
+    paused: rules.dialog.open,
   });
   useProgressSync(progress, completion.receiveMilestones);
 
@@ -49,19 +47,22 @@ export function App() {
     completion.show();
   }
 
-  const lookupTip = useLookupTip(current, dialogs.active || completion.open);
+  const lookupTip = useLookupTip(current, rules.dialog.open || completion.open);
 
   return (
     <>
       <header className="masthead row">
         <div className="brand row">
-          <RadioTitle key={current} disabled={locked} onSecret={dialogs.openSecret} />
+          <h1 id="title" className="row">
+            <Logo />
+            调频广播
+          </h1>
           <strong>
             <span>PQR</span>第 6 期
           </strong>
         </div>
         <nav className="row" aria-label="本期导航">
-          <button className="row" ref={dialogs.rulesButton} onClick={dialogs.openRules}>
+          <button className="row" aria-haspopup="dialog" {...rules.trigger}>
             <Icon name="rules" size={17} />
             <span>玩法说明</span>
           </button>
@@ -89,7 +90,6 @@ export function App() {
               onReply={progress.receiveReply}
               onReplyFinished={progress.finishReply}
               onLetterVisible={completion.onLetterVisible}
-              onLockChange={setLocked}
             />
           </section>
           <PresetDeck
@@ -111,8 +111,7 @@ export function App() {
         <span>P&amp;KU Quiz Research</span>
         {!warning && !preview && <span>进度自动保存在当前浏览器</span>}
       </footer>
-      <RulesDialog {...dialogs.rules} />
-      <SecretDialog {...dialogs.secret} />
+      <RulesDialog {...rules.dialog} />
       <RadioCompletion
         open={completion.open}
         report={report}

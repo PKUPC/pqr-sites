@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Dialog } from '../../../../components/Dialog';
 import { Icon, Logo } from '../Icon';
-import { SecretStation } from './SecretStation';
 import { TuningExample } from './TuningExample';
 
 interface DialogProps {
@@ -39,27 +38,6 @@ export function RulesDialog(props: DialogProps) {
         </div>
         <TuningExample />
       </div>
-    </Dialog>
-  );
-}
-
-export function SecretDialog(props: DialogProps) {
-  const close = useRef<HTMLButtonElement>(null);
-  return (
-    <Dialog
-      {...props}
-      initialFocus={() => close.current}
-      className="night-radio"
-      backdropClassName="backdrop"
-      viewportClassName="viewport"
-    >
-      <Dialog.Title render={<h2 />} hidden>
-        零号电台
-      </Dialog.Title>
-      <Dialog.Close className="night-close" aria-label="关闭" ref={close}>
-        <Icon name="close" />
-      </Dialog.Close>
-      <SecretStation />
     </Dialog>
   );
 }

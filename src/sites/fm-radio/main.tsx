@@ -11,7 +11,6 @@ import './styles/letter.css';
 import './styles/dialog.css';
 import './styles/layout.css';
 import './styles/completion.css';
-import './styles/secret.css';
 import '../../styles/accessibility.css';
 
 import { App } from './App';

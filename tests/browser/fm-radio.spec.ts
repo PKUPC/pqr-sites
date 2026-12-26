@@ -171,8 +171,7 @@ test('the first lookup tip gets six seconds outside dialogs and only appears onc
   await expect(tip).toBeVisible();
 
   await page.clock.fastForward(2000);
-  const title = namedButton(page, '调频广播');
-  for (let i = 0; i < 3; i++) await title.press('Enter');
+  await namedButton(page, '玩法说明').press('Enter');
   await expect(dialog).toBeVisible();
   await expect(tip).toHaveCount(0);
   await page.clock.fastForward(8000);
@@ -230,34 +229,6 @@ test('the lookup tip keeps its remaining time across the spectrum, dial and stat
   await expect(tip).toBeVisible();
   await page.clock.fastForward(1);
   await expect(tip).toHaveCount(0);
-});
-
-test('the hidden station decodes its call sign without touching progress or the current draft', async ({
-  page,
-}) => {
-  await page.goto(stationUrl(13));
-  await page.locator('.knob').click();
-  const input = answerInput(page);
-  await input.fill('未发送');
-  const read = () => page.evaluate(() => Object.entries(localStorage));
-  const before = await read();
-  const title = page.getByRole('button', { name: '调频广播', exact: true });
-  for (let i = 0; i < 3; i++) await title.press('Enter');
-  const dial = page.getByRole('dialog', { name: '零号电台' });
-  await expect(dial).toBeVisible();
-  const program = dial.locator('.night-program');
-  await expect(program).toHaveText('');
-  for (let i = 1; i <= 3; i++)
-    await dial.getByRole('button', { name: '解码第 ' + i + ' 组信号' }).press('Space');
-  await expect(dial.locator('.night-keys button')).toHaveText(['P', 'Q', 'R']);
-  await expect(dial.getByRole('button', { disabled: true })).toHaveCount(3);
-  await expect(program).toHaveText('PQR');
-  await expect(program.locator('.night-stars').first()).toHaveCSS('opacity', '1');
-  await page.keyboard.press('Escape');
-  await expect(title).toBeFocused();
-  await expect(input).toHaveValue('未发送');
-  await expect(page.locator('.step-count')).toHaveText('1/21');
-  expect(await read()).toEqual(before);
 });
 
 test('the archive, static metadata and graphics point to the same episode', async ({
@@ -513,7 +484,6 @@ test('sending keeps the tuned grid visible until the station opens the solution 
 }) => {
   const input = await openWithClock(page, 1);
   const receiver = page.locator('.receiver');
-  const title = namedButton(page, '调频广播');
   await page.locator('.knob').click();
   await page.locator('.knob').click();
   const controls = () => bounds(page, '.screen,.knob,.send,.recall,.response input');
@@ -540,7 +510,6 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   await expect(receiver).toHaveAttribute('data-phase', 'tx');
   expect(await controls()).toEqual(idle);
   expect(await page.locator('.scale-track').boundingBox()).toEqual(rail);
-  await expect(title).toBeDisabled();
   await staysOnGrid();
   await expect(input).toHaveValue('镜音连');
   await expect(next).toBeDisabled();
@@ -575,7 +544,6 @@ test('sending keeps the tuned grid visible until the station opens the solution 
   await expect(receiver).toHaveAttribute('data-phase', 'success');
   await expect(page.locator('.lookup-tip')).toHaveCount(0);
   await page.clock.fastForward(430);
-  await expect(title).toBeEnabled();
   await expect(page.locator('.lookup-tip')).toBeVisible();
   await expect(page.locator('.original.printing')).toHaveText(byId(1).question);
   const post = await page.locator('.letter').boundingBox();

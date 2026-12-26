@@ -23,7 +23,6 @@ interface ChannelProps {
   onReply: () => void;
   onReplyFinished: () => void;
   onLetterVisible?: () => void;
-  onLockChange: (locked: boolean) => void;
   lookupTip: ReturnType<typeof useLookupTip>;
 }
 
@@ -108,8 +107,7 @@ export function Channel(props: ChannelProps) {
   }
 
   const { busy, phase, locked } = signal;
-  const { onLetterVisible, onLockChange } = props;
-  useLayoutEffect(() => onLockChange(locked), [locked, onLockChange]);
+  const { onLetterVisible } = props;
   const readable = original && phase !== 'printing';
   // An instant reread must reset the completion timer before the question is painted.
   useLayoutEffect(() => {

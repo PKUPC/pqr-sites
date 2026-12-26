@@ -1,4 +1,4 @@
-/* Shared by the rules, secret station and completion card. Base UI handles focus return. */
+/* Shared by the rules and completion card. Base UI handles focus return. */
 :is(.backdrop, .viewport, .completion-backdrop, .completion-viewport) {
   position: fixed;
   inset: 0;
@@ -12,7 +12,7 @@
   place-items: center;
   padding: clamp(8px, 3vmin, 16px);
 }
-:is(.sheet, .night-radio, .completion-card) {
+:is(.sheet, .completion-card) {
   position: relative;
   container-type: inline-size;
   width: min(100%, 444px);
@@ -36,8 +36,7 @@
   letter-spacing: 0.04em;
 }
 .completion-dismiss,
-.sheet header button,
-.night-close {
+.sheet header button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -46,11 +45,11 @@
   border-radius: 50%;
 }
 @media (hover: hover) {
-  :is(.completion-dismiss, .sheet header button, .night-close):hover {
+  :is(.completion-dismiss, .sheet header button):hover {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 }
-:is(.sheet, .night-radio, .completion-card) button:focus-visible {
+:is(.sheet, .completion-card) button:focus-visible {
   outline-offset: -3px;
 }
 
@@ -244,13 +243,7 @@
   .sheet h2 {
     font-size: var(--type-section);
   }
-  .night-radio {
-    width: min(610px, 100%);
-  }
-  .night-radio .night-keys {
-    padding-block: 48px 16px;
-  }
-  :is(.sheet-body, .night-program, .completion-display) {
+  :is(.sheet-body, .completion-display) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
