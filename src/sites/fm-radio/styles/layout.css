@@ -1,0 +1,188 @@
+/* The station keys stack below the receiver until there is room beside it. */
+.console {
+  --radio-radius: 22px;
+  --case-shadow:
+    inset 0 1px 1px #fff, inset 1px 0 3px #fff8, inset -1px -2px 4px #42382417, 0 2px #d0cdbf,
+    0 3px #a9a597, 0 4px #716c5d, 0 6px #bbb5a6, 0 7px #817968, 0 10px 6px -3px #30251455,
+    0 20px 26px -13px var(--contact), 0 38px 50px -30px var(--contact);
+  --fascia: linear-gradient(135deg, #343531, #262826 60%, #1c1e1d);
+  --dial-edge: #171916;
+  --key-h: clamp(54px, 7.5svh, 60px);
+  --row-gap: clamp(14px, 2svh, 20px);
+  --screen-h: clamp(388px, 47svh, 430px);
+  --case-inset: clamp(16px, 1.65vw, 24px);
+  --case-padding: var(--case-inset) calc(var(--case-inset) + 4px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.radio {
+  container: receiver / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  scroll-margin-top: 12px;
+  padding-block: var(--case-padding);
+  padding-inline: var(--case-inset);
+  border: 1px solid var(--rim);
+  border-radius: var(--radio-radius);
+  background: var(--grain), var(--body);
+  box-shadow: var(--case-shadow);
+}
+.receiver {
+  position: relative;
+  --side: clamp(146px, 27cqi, 232px);
+  --control-size: clamp(var(--type-body), 2cqi, var(--type-section));
+  display: grid;
+  grid-template:
+    'screen tuner' auto
+    'answer answer' var(--key-h) / minmax(0, 1fr) var(--side);
+  row-gap: var(--row-gap);
+}
+
+/* The dial appears below the display on a phone. */
+@media (width < 800px) {
+  #root {
+    padding-bottom: 14px;
+  }
+
+  .console {
+    --screen-h: clamp(320px, 40svh, 358px);
+    --key-h: clamp(44px, 13cqi, 54px);
+    --row-gap: clamp(12px, 1.8svh, 15px);
+    --case-padding: 14px 18px;
+  }
+  .radio {
+    padding-inline: clamp(12px, 3.8vw, 16px);
+  }
+  .receiver {
+    --control-size: clamp(var(--type-label), 4.7cqi, var(--type-body));
+    grid-template:
+      'screen' auto
+      'answer' var(--key-h)
+      'tuner' clamp(168px, 50vw, 214px) / minmax(0, 1fr);
+  }
+  .screen {
+    border-radius: 12px;
+  }
+
+  .response {
+    gap: clamp(6px, 2cqi, 10px);
+  }
+  .response input {
+    border-radius: 8px;
+    border-right: 1px solid var(--joint);
+    margin-bottom: 0;
+    padding: 0 clamp(8px, 3cqi, 12px);
+  }
+  .receiver .hardware {
+    height: var(--key-h);
+    margin-bottom: 0;
+    border-radius: 8px;
+  }
+  .response .send,
+  .hardware.recall {
+    min-width: clamp(66px, 21cqi, 108px);
+    margin-inline-start: 0;
+    gap: clamp(3px, 1cqi, 5px);
+  }
+  .send svg {
+    width: clamp(16px, 5cqi, 20px);
+  }
+  .recall svg {
+    display: none;
+  }
+  .receiver .hardware:enabled:not([aria-disabled='true']):active {
+    transition-duration: 30ms;
+    box-shadow:
+      inset 0 2px 5px #19171036,
+      var(--deboss);
+  }
+  .tuning {
+    color: var(--knob-ink);
+    padding: 0 0 2px;
+    text-shadow: var(--deboss);
+  }
+  .dial {
+    width: min(100%, 100cqb);
+  }
+}
+
+@media (min-width: 800px) {
+  .receiver::before {
+    content: '';
+    grid-area: 1/1/2/-1;
+    pointer-events: none;
+    background: var(--grain), var(--fascia);
+    border: 1px solid var(--dial-edge);
+    border-radius: 15px;
+    box-shadow:
+      0 1px #fff,
+      0 -1px 1.5px #201e1645,
+      inset 0 1px 1px #fff3,
+      inset 0 -2px 2px #09090945;
+  }
+  .screen {
+    background: none;
+    box-shadow: none;
+    border-color: transparent;
+    padding: 13px;
+  }
+  .console {
+    grid-template-columns: minmax(0, 1fr) 232px;
+    isolation: isolate;
+    border: 1px solid var(--rim);
+    border-radius: var(--radio-radius);
+    background: var(--grain), var(--body);
+    box-shadow: var(--case-shadow);
+    .radio {
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .preset-deck {
+      container-type: size;
+      display: grid;
+      margin: 0;
+      width: auto;
+      padding-block: var(--case-padding);
+      padding-inline: 14px;
+      grid-template: 32px / minmax(0, 1fr);
+      align-content: space-between;
+      border-radius: 0 var(--radio-radius) var(--radio-radius) 0;
+      border-width: 0 0 0 1px;
+      box-shadow:
+        -1px 0 var(--sheen),
+        inset 1px 0 var(--lip),
+        inset 8px 0 10px -10px #13100885,
+        inset 0 1.5px 1px var(--sheen),
+        inset -2px -3px 5px #211c1129;
+    }
+    .channel-heading {
+      display: contents;
+    }
+    .preset-row {
+      --columns: 4;
+      margin: 0;
+      gap: 6px;
+    }
+    .bank-meter {
+      height: 28px;
+    }
+    .keys {
+      grid-auto-rows: 36px;
+      gap: var(--key-gap);
+    }
+    .channel-heading > :is(h2, .replay) {
+      grid-area: 1/1/2/-1;
+      place-self: center start;
+    }
+    .channel-heading .replay {
+      justify-self: end;
+    }
+    .channel-tools {
+      order: 1;
+      margin: 0 0 1px;
+    }
+  }
+}

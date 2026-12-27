@@ -1,0 +1,293 @@
+/* The dial follows the same angle during a drag and after snapping to a step. */
+.dial,
+.knob-face::after {
+  display: grid;
+  place-items: center;
+}
+.tuning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  --knob-ink: #41413b;
+  --dial-mark: #bcb3a5;
+  --dial-flash: #ff9552;
+  container: tuner / size;
+  grid-area: tuner;
+  height: 100%;
+  align-self: start;
+  position: relative;
+  justify-content: center;
+  -webkit-user-select: none;
+  user-select: none;
+  color: #d9cbb3;
+  padding: 18px 14px 14px 0;
+}
+:is(.engraved, .tuner-tip, .scale, .dial-rim, .knob-face, .knob-face i) {
+  position: absolute;
+}
+.engraved {
+  top: 8%;
+  padding-left: 0.14em;
+  gap: 12px;
+  font: 500 var(--type-label)/1 var(--digits);
+  color: var(--dial-mark);
+  letter-spacing: 0.14em;
+  text-shadow: var(--deboss);
+}
+.engraved::before,
+.engraved::after {
+  content: '';
+  width: 23px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.dial {
+  width: min(100%, 226px);
+  aspect-ratio: 1;
+  position: relative;
+}
+.scale {
+  overflow: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scale path {
+  stroke: currentColor;
+}
+.scale text {
+  fill: currentColor;
+  text-anchor: middle;
+  dominant-baseline: central;
+  /* Compensate for the SVG scale on a small dial. */
+  font: 500 clamp(16px, 31px - 7cqi, 22px)/1 var(--digits);
+}
+.scale .minor-ticks {
+  stroke-width: 0.85;
+  color: var(--dial-mark);
+  opacity: 0.83;
+}
+.scale .live {
+  color: var(--dial-flash);
+}
+:is(.dial, .knob)::before,
+:is(.dial, .knob)::after,
+.knob-face::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.dial::before,
+.dial::after {
+  inset: 13.3%;
+}
+.dial::before {
+  background: linear-gradient(150deg, #0a0b0b, #292b28 60%, #4c4e49);
+  box-shadow:
+    inset 0 2px 4px #000b,
+    0 1px 1px #ffffff38;
+  border-radius: 100%;
+}
+.dial::after {
+  background: conic-gradient(
+    from -125deg,
+    var(--dial-flash) var(--angle),
+    #ffffff25 var(--angle) 250deg,
+    transparent 250deg
+  );
+  mask: radial-gradient(closest-side, transparent 96%, #000 96.8% 98.6%, transparent 99.5%);
+}
+
+/* Only the flutes and index turn. The bevel, reflection and readout stay still. */
+.knob {
+  border-radius: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  cursor: grab;
+  transition: box-shadow 0.12s;
+  isolation: isolate;
+  touch-action: pinch-zoom;
+  width: 65%;
+  background: #242522;
+  box-shadow:
+    0 0 0 1px #151613,
+    0 2px 0 #474846,
+    0 4px 1px #141513,
+    0 6px 5px #080906c9,
+    3px 13px 16px -4px #0607039c;
+}
+.knob:active {
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 1px #141412,
+    0 2px 1px #171815,
+    0 5px 7px #0009;
+}
+.knob:disabled {
+  opacity: 0.85;
+}
+.knob:active .knob-face {
+  transform: translateY(1px);
+}
+.dial .knob:focus-visible {
+  outline-offset: 3px;
+  outline-color: var(--dial-flash);
+}
+.knob::before,
+.knob::after {
+  inset: 0;
+}
+.knob::before {
+  background: repeating-conic-gradient(
+    #292b2b 0deg 0.55deg,
+    #505354 0.85deg,
+    #9c9f9a 1.15deg,
+    #787c78 2.15deg,
+    #333533 2.75deg,
+    #171817 3.4deg 3.75deg
+  );
+  transform: rotate(var(--angle));
+  transition: transform 105ms ease-out;
+}
+.knob::after {
+  background: linear-gradient(142deg, #fcfff943, transparent 35%, #090c0b5c 80%);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 -1.5px 1px #080907da;
+}
+.knob-face {
+  pointer-events: none;
+  z-index: 1;
+  inset: 5.8%;
+  container-type: inline-size;
+  background:
+    radial-gradient(closest-side, transparent 94%, #28292121 96%, #ffffff65 97.5%, #191c163b 100%),
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0 1.05px,
+      #181a1a12 1.3px,
+      #ffffff22 1.65px,
+      transparent 2.05px
+    ),
+    conic-gradient(
+      from -33deg,
+      #ece9de,
+      #c7c5bb 7%,
+      #aaa99f 15%,
+      #d7d5ca 22%,
+      #eeeadf 26%,
+      #bab8ad 34%,
+      #a7a79f 39%,
+      #d1cfc5 45%,
+      #f8f6eb 50%,
+      #c4c3ba 58%,
+      #9b9d96 66%,
+      #d0cec4 73%,
+      #e2e1d7 76%,
+      #b7b7ae 83%,
+      #a4a49a 88%,
+      #d3d2c8 94%,
+      #ece9de
+    );
+  box-shadow:
+    0 0 0 1px #2f302bdd,
+    0 1px 2px #000a,
+    inset 1px 1px 1px #fff,
+    inset -1px -1px 1px #1516126b;
+  border-radius: 50%;
+}
+.knob-face::before,
+.knob-face::after {
+  position: absolute;
+  inset: 22%;
+}
+.knob-face::before {
+  background:
+    radial-gradient(ellipse at 32% 6%, #ffffff13, transparent 56%),
+    linear-gradient(156deg, #ffffff09 43%, transparent 45%), #171a19;
+  box-shadow:
+    inset 0 2px 6px #000d,
+    inset 0 0 0 1px #000c,
+    0 0 0 1.5px #363732,
+    0 -1px 0 2px #1517169e,
+    0 1px 0 2.5px #ffffffcc,
+    0 0 5px 2.5px #1f211c3b;
+}
+.knob-face::after {
+  content: attr(data-level);
+  color: #ffc480;
+  font: 500 27cqi/1 var(--digits);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 8px color-mix(in srgb, currentColor 18%, transparent);
+  padding-top: 0.08em;
+}
+.receiver[data-action='original'] .knob-face::after {
+  content: 'OK';
+  color: #a3e9c6;
+}
+.knob-face i {
+  inset: 1px;
+  transition: transform 110ms ease-out;
+}
+.knob-face i::before {
+  content: '';
+  position: absolute;
+  height: 17%;
+  width: 3%;
+  border-radius: 1px;
+  background: #f4631e;
+  box-shadow:
+    inset 0 1px 1px #85340977,
+    0 0 0 0.65px #6333179c,
+    0 1px 1px #fff8;
+  inset: 0 auto auto 48.5%;
+}
+/* Some touch browsers release :active while the pointer is still down. */
+:is(.knob:active, .dial[data-dragging] .knob)::before,
+:is(.knob:active, .dial[data-dragging] .knob) .knob-face i {
+  transition: none;
+}
+
+/* Let a finger turn the printed scale as well as the metal grip. */
+.dial-rim {
+  inset: -26%;
+  border-radius: 50%;
+}
+
+.tuner-tip {
+  bottom: 5%;
+  gap: 5px;
+  color: var(--beam);
+  pointer-events: none;
+  font: 500 13px/1.4 var(--sans);
+}
+@container tuner (max-height: 214px) {
+  .engraved {
+    display: none;
+  }
+  .scale .live {
+    color: var(--accent-ink);
+  }
+  :is(.scale .minor-ticks, .tuner-tip) {
+    color: var(--knob-ink);
+  }
+  .tuner-tip {
+    bottom: 0;
+  }
+
+  .scale {
+    color: var(--knob-ink);
+  }
+  .scale text {
+    font-size: var(--type-section);
+  }
+  .scale .live text {
+    font-weight: 600;
+  }
+  .scale .minor-ticks {
+    opacity: 0.68;
+  }
+}

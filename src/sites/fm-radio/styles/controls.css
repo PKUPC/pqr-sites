@@ -1,0 +1,138 @@
+/* Key caps, including the active control of each transmission stage. */
+:is(.hardware, .filter, .unanswered),
+.keys button {
+  text-shadow: var(--deboss);
+  color: var(--key-ink);
+  border-radius: var(--key-radius);
+}
+:is(.hardware, .filter, .unanswered) {
+  background: var(--grain), var(--cap);
+  border: 1px solid #aaa696;
+  font-weight: 600;
+  justify-content: center;
+}
+:is(.filter, .unanswered, .hardware, .keys button) {
+  transition-property: box-shadow, transform, color, filter;
+  transition-duration: 0.1s;
+}
+.hardware {
+  min-height: 42px;
+  margin-bottom: 4px;
+  font-size: var(--control-size);
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -1px 0 #e6e3d9,
+    0 1px #d5d1c3,
+    0 2px #c1bbac,
+    0 3px #a39d90,
+    0 4px 5px -2px #40332845;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .hardware:enabled:not([aria-disabled='true'], input:placeholder-shown + .send):hover {
+    filter: brightness(1.045);
+  }
+}
+.send[aria-disabled='true']:not([aria-busy]) {
+  border-color: color-mix(in srgb, var(--rim) 70%, transparent);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--key-bed) 53%, transparent);
+  box-shadow: var(--routed-edge);
+}
+.send[aria-disabled='false'],
+.send[aria-busy='true'],
+.receiver[data-action='recall'] .recall:enabled {
+  background: var(--grain), var(--hot-key);
+  color: var(--hot-ink);
+  border-color: var(--hot-rim);
+  text-shadow: 0 1px color-mix(in srgb, var(--hot-lip) 67%, transparent);
+  box-shadow:
+    inset 0 1.5px var(--hot-lip),
+    inset 0 -1px #0001,
+    0 3px var(--hot-rim),
+    0 4px 5px var(--contact);
+}
+.receiver[data-phase='tx'] .response .send {
+  box-shadow:
+    inset 0 2px 4px #100f0d42,
+    0 3px var(--hot-rim),
+    0 0 10px color-mix(in srgb, var(--strike) 46%, transparent);
+}
+
+.receiver .hardware:enabled:not([aria-disabled='true']):active {
+  box-shadow:
+    inset 0 2px 4px #100f0d42,
+    var(--deboss);
+  transform: translateY(2px);
+}
+.hardware.recall:disabled {
+  color: #716e63;
+  box-shadow:
+    inset 0 1px 2px #73685319,
+    0 1px #fff;
+  background: #e6e3d970;
+  border-color: #bab7ab;
+}
+
+.response {
+  grid-area: answer;
+  display: flex;
+  min-width: 0;
+}
+.response input {
+  min-width: 0;
+  appearance: none;
+  border-radius: 7px 0 0 7px;
+  caret-color: var(--accent-ink);
+  margin-bottom: 1px;
+  border: 1px solid #a29b8a;
+  border-right: 0;
+  box-shadow:
+    inset 0 2px 6px #3d392d26,
+    0 1px #fff;
+  background: linear-gradient(#f8f6ee, #fffdf8 75%);
+  color: #292925;
+  font-size: max(var(--type-body), var(--control-size));
+  /* The key faces end above their lower bevel. */
+  padding: 0 16px 3px;
+  transition: box-shadow 0.16s;
+  flex: 1;
+}
+.response input:focus {
+  outline: 2px solid #ad542b;
+  outline-offset: 0;
+}
+.response input:focus-visible {
+  outline-color: #aa4819;
+  outline-offset: -2px;
+  z-index: 1;
+  box-shadow:
+    inset 0 2px 5px #45332219,
+    0 0 0 3px #ff6d1e24;
+}
+.response input::placeholder {
+  color: var(--muted);
+}
+.response[data-error] input {
+  outline-color: #ad2914;
+}
+.response .send {
+  min-width: clamp(94px, 15cqi, 128px);
+  gap: 9px;
+  border-radius: 0 var(--key-radius) var(--key-radius) 0;
+  font-weight: 700;
+}
+.send[aria-busy] {
+  cursor: wait;
+}
+.send[aria-busy] svg {
+  animation: on-air 0.45s ease-in-out infinite alternate;
+}
+.hardware.recall {
+  min-width: clamp(102px, 15cqi, 126px);
+  gap: clamp(5px, 0.85cqi, 7px);
+  margin-inline-start: 12px;
+}
+.recall:enabled {
+  color: #514d43;
+}

@@ -1,0 +1,584 @@
+[
+  {
+    "id": 2,
+    "author": "Gary",
+    "difficulty": 1,
+    "question": "妈妈的妈妈是外婆，那爸爸的爸爸是什么？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "爸妈"
+      },
+      {
+        "frequency": 2,
+        "chars": "是的"
+      },
+      {
+        "frequency": 1,
+        "chars": "外婆那什么"
+      }
+    ],
+    "answers": "爷爷",
+    "aliases": ["祖父", "爺爺"]
+  },
+  {
+    "id": 19,
+    "author": "proton",
+    "difficulty": 1,
+    "question": "奔波儿灞和灞波儿奔是哪部著作里的人物？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "奔波儿灞"
+      },
+      {
+        "frequency": 1,
+        "chars": "和是哪部著作里的人物"
+      }
+    ],
+    "answers": "西游记",
+    "aliases": ["《西游记》", "西遊記", "《西遊記》", "Journey to the West"]
+  },
+  {
+    "id": 12,
+    "author": "Winfrid",
+    "difficulty": 1,
+    "question": "什么动物早晨用四条腿走路，中午用两条腿走路，晚上用三条腿走路？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "用腿走 条路"
+      },
+      {
+        "frequency": 1,
+        "chars": "什么动物   早晨四中午两晚上三"
+      }
+    ],
+    "answers": "人",
+    "aliases": ["人类", "人類"],
+    "explanation": "这是希腊神话中斯芬克斯向俄狄浦斯提出的谜语。"
+  },
+  {
+    "id": 3,
+    "author": "proton",
+    "difficulty": 2,
+    "question": "立春，雨水，惊蛰，春分，清明，谷雨是哪个季节的节气？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "春雨节"
+      },
+      {
+        "frequency": 1,
+        "chars": "立水惊蛰分清明谷是哪个季的气"
+      }
+    ],
+    "answers": "春天",
+    "aliases": ["春季", "春"]
+  },
+  {
+    "id": 13,
+    "author": "Winfrid",
+    "difficulty": 2,
+    "question": "《警世通言》《喻世明言》《醒世恒言》与《初刻拍案惊奇》《二刻拍案惊奇》并称为什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "世言"
+      },
+      {
+        "frequency": 2,
+        "chars": "惊奇 刻拍案"
+      },
+      {
+        "frequency": 1,
+        "chars": "警通喻明醒恒与初二   并称为什么"
+      }
+    ],
+    "answers": "三言二拍",
+    "aliases": ["《三言二拍》", "三言两拍", "三言兩拍"]
+  },
+  {
+    "id": 5,
+    "author": "Winfrid",
+    "difficulty": 2,
+    "question": "“寻寻觅觅 冷冷清清 凄凄惨惨戚戚”的作者是？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "清冷寻 觅凄戚惨"
+      },
+      {
+        "frequency": 1,
+        "chars": "的作者是"
+      }
+    ],
+    "answers": "李清照",
+    "aliases": ["易安居士", "李易安"]
+  },
+  {
+    "id": 14,
+    "author": "ClashのRPC",
+    "difficulty": 2,
+    "question": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000的名字是什么？",
+    "spectrum": [
+      {
+        "frequency": 100,
+        "chars": "0"
+      },
+      {
+        "frequency": 1,
+        "chars": "1的名字是什么"
+      }
+    ],
+    "answers": "古戈尔",
+    "aliases": ["Googol", "一古戈尔", "古戈爾"]
+  },
+  {
+    "id": 17,
+    "author": "浅眠",
+    "difficulty": 3,
+    "question": "“上海自来水来自海上”，“黄山落叶松叶落山黄”，“青岛多树木树多岛青”这些是什么句子",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "自来落叶多树 上海黄山青岛"
+      },
+      {
+        "frequency": 1,
+        "chars": "水松木这些是什么句子"
+      }
+    ],
+    "answers": ["回文句", "回文"],
+    "aliases": ["迴文", "迴文句"]
+  },
+  {
+    "id": 1,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "初音未来、镜音铃、镜音连、巡音流歌这四位虚拟歌手中，谁的性别与其余几位的性别不同？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "音"
+      },
+      {
+        "frequency": 2,
+        "chars": "歌镜别 的性位"
+      },
+      {
+        "frequency": 1,
+        "chars": "初未来铃连巡流这四虚拟手中   谁与其余几不同"
+      }
+    ],
+    "answers": "镜音连",
+    "aliases": ["鏡音連", "鏡音レン", "镜音レン", "Kagamine Len", "Len Kagamine"]
+  },
+  {
+    "id": 6,
+    "author": "proton",
+    "difficulty": 3,
+    "question": "大娃，二娃，三娃，四娃，五娃，六娃，七娃，在其系列动画片的第二部合体成为了谁？",
+    "spectrum": [
+      {
+        "frequency": 7,
+        "chars": "娃"
+      },
+      {
+        "frequency": 2,
+        "chars": "二"
+      },
+      {
+        "frequency": 1,
+        "chars": "大三四五六七   在其系列动画片的第部合体成为了谁"
+      }
+    ],
+    "answers": "葫芦小金刚",
+    "aliases": ["葫蘆小金剛", "《葫芦小金刚》"]
+  },
+  {
+    "id": 4,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "红果的竞品、红果果的搭档，二者都被称作什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "果"
+      },
+      {
+        "frequency": 2,
+        "chars": "的红"
+      },
+      {
+        "frequency": 1,
+        "chars": "竞品搭档   二者都被称作什么"
+      }
+    ],
+    "answers": "绿泡泡",
+    "aliases": ["綠泡泡"]
+  },
+  {
+    "id": 9,
+    "author": "proton",
+    "difficulty": 3,
+    "question": "to be or not to be 是谁的台词？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "o"
+      },
+      {
+        "frequency": 3,
+        "chars": "t"
+      },
+      {
+        "frequency": 2,
+        "chars": "be"
+      },
+      {
+        "frequency": 1,
+        "chars": "rn是谁的台词"
+      }
+    ],
+    "answers": "哈姆雷特",
+    "aliases": ["哈姆莱特", "哈姆雷特王子", "Hamlet", "《哈姆雷特》", "哈姆雷特（Hamlet）"]
+  },
+  {
+    "id": 10,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "在日本每存放满一年会在前面叠加一个“古”字作为前缀、甚至衍生出了“古古”、“古古古”前缀的是哪种商品？",
+    "spectrum": [
+      {
+        "frequency": 6,
+        "chars": "古"
+      },
+      {
+        "frequency": 3,
+        "chars": "前"
+      },
+      {
+        "frequency": 2,
+        "chars": "在一缀"
+      },
+      {
+        "frequency": 1,
+        "chars": "日本每存放满年会面叠加个字   作为甚至衍生出了的是哪种商品"
+      }
+    ],
+    "answers": "米",
+    "aliases": ["大米", "稻米", "日本米"]
+  },
+  {
+    "id": 11,
+    "author": "Winfrid",
+    "difficulty": 3,
+    "question": "广东和广西、山东和山西、湖南和湖北、河南和河北，哪一组互不接壤？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "和"
+      },
+      {
+        "frequency": 2,
+        "chars": "东西南北 广山湖河"
+      },
+      {
+        "frequency": 1,
+        "chars": "哪一组互不接壤"
+      }
+    ],
+    "answers": "山东和山西",
+    "aliases": [
+      "山西和山东",
+      "山东山西",
+      "山西山东",
+      "山东、山西",
+      "山西、山东",
+      "山东，山西",
+      "山西，山东",
+      "山东与山西",
+      "山西与山东",
+      "山东及山西",
+      "山西及山东",
+      "山东省和山西省",
+      "山西省和山东省",
+      "山东省山西省",
+      "山西省山东省",
+      "山东省、山西省",
+      "山西省、山东省",
+      "山东省与山西省",
+      "山西省与山东省",
+      "山东/山西",
+      "山西/山东",
+      "山東和山西",
+      "山西和山東"
+    ],
+    "explanation": "山东和山西之间隔着河北。"
+  },
+  {
+    "id": 8,
+    "author": "proton",
+    "difficulty": 4,
+    "question": "一五得五，二五一十，三五十五，四五二十，然后是什么？",
+    "spectrum": [
+      {
+        "frequency": 6,
+        "chars": "五"
+      },
+      {
+        "frequency": 3,
+        "chars": "十"
+      },
+      {
+        "frequency": 2,
+        "chars": "二一"
+      },
+      {
+        "frequency": 1,
+        "chars": "得三四然后是什么"
+      }
+    ],
+    "answers": "五五二十五",
+    "aliases": ["五五得二十五", "五五25", "5525", "5×5=25", "5*5=25", "5x5=25"]
+  },
+  {
+    "id": 15,
+    "author": "Winfrid",
+    "difficulty": 4,
+    "question": "“知之为知之，不知为不知，是知也。”是孔子对哪位弟子的教诲？",
+    "spectrum": [
+      {
+        "frequency": 5,
+        "chars": "知"
+      },
+      {
+        "frequency": 2,
+        "chars": "子之为 不是"
+      },
+      {
+        "frequency": 1,
+        "chars": "也孔对哪位  弟的教诲"
+      }
+    ],
+    "answers": ["子路", "仲由"],
+    "aliases": ["由", "季路", "子路（仲由）", "仲由（子路）", "子路/仲由", "仲由/子路"],
+    "explanation": "孔子在上文直呼「由」，也就是子路的名。"
+  },
+  {
+    "id": 16,
+    "author": "proton",
+    "difficulty": 4,
+    "question": "地球中，莫霍界面和古登堡界面之间的地球圈层组成部分是什么？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "地球界面"
+      },
+      {
+        "frequency": 1,
+        "chars": "中莫霍和古登堡之间   的圈层组成部分是什么"
+      }
+    ],
+    "answers": "地幔",
+    "aliases": ["地球地幔"]
+  },
+  {
+    "id": 7,
+    "author": "Winfrid",
+    "difficulty": 5,
+    "question": "“出门看火伴，火伴皆惊忙”“夏虫也为我沉默，沉默是今晚的康桥”“抽刀断水水更流，举杯销愁愁更愁”用了同种修辞，这个修辞是什么？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "愁"
+      },
+      {
+        "frequency": 2,
+        "chars": "沉辞伴水 更是默修火"
+      },
+      {
+        "frequency": 1,
+        "chars": "出门看皆惊忙夏虫也为我今晚的康桥抽刀断流举杯销   用了同种这个什么"
+      }
+    ],
+    "answers": ["顶针", "顶真"],
+    "aliases": ["顶真法", "顶针法", "頂真", "頂針", "联珠", "顶针（顶真）", "顶真（顶针）"]
+  },
+  {
+    "id": 24,
+    "dlc": true,
+    "author": "小绿草",
+    "difficulty": 1,
+    "question": "上上下下左左右右BA是哪款游戏的作弊码？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "上下左右"
+      },
+      {
+        "frequency": 1,
+        "chars": "BA是哪款游戏的作弊码"
+      }
+    ],
+    "answers": "魂斗罗",
+    "aliases": ["《魂斗罗》", "魂斗羅", "Contra"]
+  },
+  {
+    "id": 27,
+    "dlc": true,
+    "author": "琳奈",
+    "difficulty": 2,
+    "question": "483726159\n726159483\n159483726\n837261594\n261594837\n594837261\n372615948\n615948372\n948372615\n是哪种纸笔谜题的解？",
+    "spectrum": [
+      {
+        "frequency": 9,
+        "chars": "987654321"
+      },
+      {
+        "frequency": 1,
+        "chars": "是哪种纸笔谜题的解"
+      }
+    ],
+    "answers": "数独",
+    "aliases": ["Sudoku", "數獨", "标准数独"]
+  },
+  {
+    "id": 23,
+    "dlc": true,
+    "author": "卡布奇诺",
+    "difficulty": 3,
+    "question": "“对所有的烦恼说拜拜，对所有的快乐说嗨嗨”常常会在哪家店里听到？",
+    "spectrum": [
+      {
+        "frequency": 2,
+        "chars": "的 拜 嗨 有 所 说 对 常"
+      },
+      {
+        "frequency": 1,
+        "chars": "烦恼快乐会在哪家店里听到"
+      }
+    ],
+    "answers": "海底捞",
+    "aliases": ["海底捞火锅", "海底撈", "海底撈火鍋"]
+  },
+  {
+    "id": 25,
+    "dlc": true,
+    "author": "记忆°Blank丶",
+    "difficulty": 3,
+    "question": "“五十六个星座，五十六枝花，五十六族兄弟姐妹是一家”出自哪首歌？",
+    "spectrum": [
+      {
+        "frequency": 3,
+        "chars": "五十六"
+      },
+      {
+        "frequency": 1,
+        "chars": "个星座枝花族兄弟姐妹是一家出自哪首歌"
+      }
+    ],
+    "answers": "爱我中华",
+    "aliases": ["《爱我中华》", "愛我中華", "《愛我中華》"]
+  },
+  {
+    "id": 26,
+    "dlc": true,
+    "author": "Xqbk",
+    "difficulty": 3,
+    "question": "季姬寂，集鸡，鸡即棘鸡。棘鸡饥叽，季姬及箕稷济鸡。鸡既济，跻姬笈，季姬忌，急咭鸡，鸡急，继圾几，季姬急，即籍箕击鸡，箕疾击几伎，伎即齑，鸡叽集几基，季姬急极屐击鸡，鸡既殛，季姬激，即记《季姬击鸡记》。这是什么文章？",
+    "spectrum": [
+      {
+        "frequency": 13,
+        "chars": "鸡"
+      },
+      {
+        "frequency": 8,
+        "chars": "姬"
+      },
+      {
+        "frequency": 7,
+        "chars": "季"
+      },
+      {
+        "frequency": 4,
+        "chars": "即急击"
+      },
+      {
+        "frequency": 3,
+        "chars": "箕几"
+      },
+      {
+        "frequency": 2,
+        "chars": "集棘叽济既伎记"
+      },
+      {
+        "frequency": 1,
+        "chars": "寂饥及稷跻笈忌咭继圾籍疾齑基极屐殛激这是什么文章"
+      }
+    ],
+    "answers": "季姬击鸡记",
+    "aliases": ["《季姬击鸡记》", "季姬擊雞記"]
+  },
+  {
+    "id": 30,
+    "dlc": true,
+    "author": "小汤圆",
+    "difficulty": 4,
+    "question": "pen pineapple apple pen出自哪首歌？",
+    "spectrum": [
+      {
+        "frequency": 7,
+        "chars": "p"
+      },
+      {
+        "frequency": 5,
+        "chars": "e"
+      },
+      {
+        "frequency": 3,
+        "chars": "n"
+      },
+      {
+        "frequency": 2,
+        "chars": "al"
+      },
+      {
+        "frequency": 1,
+        "chars": "i出自哪首歌"
+      }
+    ],
+    "answers": "ppap",
+    "aliases": [
+      "Pen-Pineapple-Apple-Pen",
+      "Pen Pineapple Apple Pen",
+      "P.P.A.P.",
+      "P.P.A.P",
+      "《PPAP》"
+    ]
+  },
+  {
+    "id": 29,
+    "dlc": true,
+    "author": "Xqbk",
+    "difficulty": 5,
+    "question": "中亚五国包括哈萨克斯坦、塔吉克斯坦、乌兹别克斯坦、土库曼斯坦和什么？",
+    "spectrum": [
+      {
+        "frequency": 4,
+        "chars": "斯坦"
+      },
+      {
+        "frequency": 3,
+        "chars": "克"
+      },
+      {
+        "frequency": 1,
+        "chars": "中亚五国包括哈萨塔吉乌兹别土库曼和什么"
+      }
+    ],
+    "answers": "吉尔吉斯斯坦",
+    "aliases": ["吉尔吉斯共和国", "吉尔吉斯", "吉爾吉斯斯坦", "Kyrgyzstan"]
+  }
+]

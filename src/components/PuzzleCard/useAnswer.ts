@@ -27,6 +27,7 @@ export function useAnswer({
   answers,
   solved,
   savedAnswer,
+  initialDraft,
   onSolve,
   lockWhenSolved = false,
   policy,
@@ -36,13 +37,14 @@ export function useAnswer({
   answers: string | string[];
   solved: boolean;
   savedAnswer?: string;
+  initialDraft?: string;
   onSolve: (id: number, input: HTMLInputElement | null, answer: string) => void;
   lockWhenSolved?: boolean;
   policy?: AnswerPolicy;
   onAttempt?: (result: AnswerResult) => void;
 }): AnswerState {
   const referenceAnswer = [answers].flat()[0];
-  const [draft, setDraft] = useState<string>();
+  const [draft, setDraft] = useState(initialDraft);
   const value = draft ?? (solved ? (savedAnswer ?? referenceAnswer) : '');
   const [error, setError] = useState<AnswerState['error']>(null);
   const [recentIncorrect, setRecentIncorrect] = useState(false);
