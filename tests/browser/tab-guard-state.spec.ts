@@ -121,11 +121,14 @@ test('a resumed tab keeps its draft while waiting for an unchanged game', async 
   await expect(other.locator('#answer-88')).toBeEditable();
   await resume(page, page.getByRole('heading', { name: '本期已在其他标签页打开' }));
   await expect(input).toBeHidden();
+  const retry = page.getByRole('button', { name: '重新尝试' });
+  await expect(retry).toHaveCount(0);
   // A second freeze while queued must not replace the original quiz snapshot.
   await freeze(page, page.locator('.tab-guard'));
   await resume(page, page.locator('.tab-guard'));
+  await expect(retry).toHaveCount(0);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: '重新尝试' })).toBeFocused();
+  await expect(page.getByRole('link', { name: '返回首页' })).toBeFocused();
   await other.close();
   await expect(input).toBeVisible();
   await expect(input).toHaveValue('未提交的草稿');

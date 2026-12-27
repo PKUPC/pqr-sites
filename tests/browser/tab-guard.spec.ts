@@ -177,7 +177,7 @@ test('a frozen quiz preserves solo input but reloads progress saved while waitin
   await expect(page.locator('progress')).toHaveJSProperty('value', 1);
 });
 
-test('the waiting page is keyboard accessible, can retry and cancels its place on exit', async ({
+test('the waiting page has no retry and cancels its place on keyboard exit', async ({
   page,
   context,
 }) => {
@@ -188,18 +188,13 @@ test('the waiting page is keyboard accessible, can retry and cancels its place o
   await waiting.setViewportSize({ width: 320, height: 568 });
   await waiting.goto(radioUrl);
   await expect(blocked(waiting)).toBeVisible();
-  const retry = waiting.getByRole('button', { name: '重新尝试' });
+  await expect(waiting.getByRole('button', { name: '重新尝试' })).toHaveCount(0);
   const home = waiting.getByRole('link', { name: '返回首页' });
   await expect(home).toBeInViewport({ ratio: 1 });
   const result = await new AxeBuilder({ page: waiting }).analyze();
   expect(result.violations).toEqual([]);
-  await waiting.keyboard.press('Tab');
-  await expect(retry).toBeFocused();
-  await Promise.all([waiting.waitForEvent('load'), retry.press('Enter')]);
-  await expect(blocked(waiting)).toBeVisible();
   await waiting.setViewportSize({ width: 568, height: 320 });
   await expect(home).toBeInViewport({ ratio: 1 });
-  await retry.focus();
   await waiting.keyboard.press('Tab');
   await expect(home).toBeFocused();
   await waiting.keyboard.press('Enter');
@@ -211,14 +206,48 @@ test('the waiting page is keyboard accessible, can retry and cancels its place o
   await expect(answerInput(next)).toBeEditable();
 });
 
-test('a failed lock request does not open a second game or mark rules as seen', async ({
+function denyLockRequests(page: Page) {
+  return page.addInitScript(() => {
+    Object.defineProperty(navigator, 'locks', {
+      value: { request: () => Promise.reject(new DOMException('Denied', 'SecurityError')) },
+    });
+  });
+}
+
+test('a lock error allows keyboard retry without marking rules as seen before success', async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    navigator.locks.request = () => Promise.reject(new DOMException('Denied', 'SecurityError'));
-  });
+  const denial = await denyLockRequests(page);
   await page.goto(radioUrl);
   await expect(page.getByRole('heading', { name: '暂时无法打开本期' })).toBeVisible();
   await expect(page.locator('input')).toHaveCount(0);
   expect(await radioEntries(page)).toEqual([]);
+  const retry = page.getByRole('button', { name: '重新尝试' });
+  await page.keyboard.press('Tab');
+  await expect(retry).toBeFocused();
+  await denial.dispose();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '玩法说明' })).toBeVisible();
+});
+
+test('retrying a lock error joins the queue if another tab is playing', async ({
+  page,
+  context,
+}) => {
+  const path = '/missing-abbreviations/';
+  const owner = await context.newPage();
+  await owner.goto(path);
+  await expect(quiz(owner)).toBeEditable();
+  const denial = await denyLockRequests(page);
+  await page.goto(path);
+  await expect(page.getByRole('heading', { name: '暂时无法打开本期' })).toBeVisible();
+  const retry = page.getByRole('button', { name: '重新尝试' });
+  await expect(retry).toBeVisible();
+  await denial.dispose();
+  await retry.click();
+  await expect(blocked(page)).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  await expect(quiz(page)).toHaveCount(0);
+  await owner.close();
+  await expect(quiz(page)).toBeEditable();
 });

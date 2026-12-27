@@ -61,9 +61,11 @@ function WaitingPage({ edition, waiting }: { edition: number; waiting: boolean }
             : '浏览器无法确认本期是否已在其他标签页打开。请关闭重复的页面后重试。'}
         </p>
         <div className="tab-guard-actions">
-          <button type="button" onClick={() => window.location.reload()}>
-            重新尝试
-          </button>
+          {!waiting && (
+            <button type="button" onClick={() => window.location.reload()}>
+              重新尝试
+            </button>
+          )}
           <a href="/" tabIndex={0}>
             返回首页
           </a>
