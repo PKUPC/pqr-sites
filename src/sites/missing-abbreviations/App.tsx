@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { FloatingNotes } from '../../components/FloatingNotes';
+import { TabGuard } from '../../components/TabGuard';
 import { useQuiz } from '../../hooks/useQuiz';
 import type { Puzzle } from '../../types/puzzle';
 import { Introduction } from './components/Introduction';
@@ -8,8 +9,18 @@ import { Completion, useCompletion } from '../../components/Completion';
 
 const site = { id: 'missing-abbreviations', title: '缩略', edition: 2 } as const;
 
-export function App({ puzzles }: { puzzles: Puzzle[] }) {
+type AppProps = { puzzles: Puzzle[] };
+
+export function App(props: AppProps) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';
+  return (
+    <TabGuard siteId={site.id} edition={site.edition} preview={preview}>
+      <Quiz {...props} preview={preview} />
+    </TabGuard>
+  );
+}
+
+function Quiz({ puzzles, preview }: AppProps & { preview: boolean }) {
   const quiz = useQuiz({ storageId: site.id, puzzles, preview });
   const completion = useCompletion({ storageId: site.id, complete: quiz.complete, preview });
   const shell = useRef<HTMLDivElement>(null);

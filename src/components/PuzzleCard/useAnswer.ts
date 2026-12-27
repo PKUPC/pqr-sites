@@ -1,11 +1,11 @@
 import {
-  useEffect,
   useRef,
   useState,
   type FormEventHandler,
   type InputHTMLAttributes,
   type RefObject,
 } from 'react';
+import { useTimedFlag } from '../../hooks/useTimedFlag';
 import { acceptsAnswer, normalizeAnswer, type AnswerPolicy } from '../../lib/answers';
 
 export type AnswerResult = 'empty' | 'incorrect' | 'correct';
@@ -47,16 +47,13 @@ export function useAnswer({
   const [draft, setDraft] = useState(initialDraft);
   const value = draft ?? (solved ? (savedAnswer ?? referenceAnswer) : '');
   const [error, setError] = useState<AnswerState['error']>(null);
-  const [recentIncorrect, setRecentIncorrect] = useState(false);
+  const [recentIncorrect, setRecentIncorrect] = useTimedFlag(1000);
   const inputRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
-  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timeout.current), []);
 
   const onSubmit: FormEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
     if (composing.current || (lockWhenSolved && solved)) return;
-    clearTimeout(timeout.current);
     setRecentIncorrect(false);
     if (!normalizeAnswer(value, policy)) {
       setError('empty');
@@ -67,7 +64,6 @@ export function useAnswer({
     if (!acceptsAnswer(value, answers, policy)) {
       setError('incorrect');
       setRecentIncorrect(true);
-      timeout.current = setTimeout(() => setRecentIncorrect(false), 1000);
       onAttempt?.('incorrect');
       return;
     }

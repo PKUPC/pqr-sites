@@ -27,6 +27,8 @@
 
 [本期介绍](../../src/sites/fm-radio/components/About.tsx)、[图标](../../src/sites/fm-radio/components/Icon.tsx)和[仪表](../../src/sites/fm-radio/components/Instrument.tsx)保留为独立组件。分享图及图标位于 [public/fm-radio](../../public/fm-radio/)。
 
+通过 [TabGuard](../../src/components/TabGuard/index.tsx) 限制同一期的正式答题页。只有 `view.progress.mode === 'saved'` 时申请锁。下文的跨标签页同步保留给不支持 Web Locks 的浏览器和仍在运行的旧版本页面。
+
 ## 页面布局
 
 - 页首的波形图标和「调频广播」组成静态标题，期号「PQR 第 6 期」与标题并排。玩法说明和返回存档放在右侧。

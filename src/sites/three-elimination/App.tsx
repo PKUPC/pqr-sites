@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { TabGuard } from '../../components/TabGuard';
 import { useQuiz } from '../../hooks/useQuiz';
 import { CompletionDialog } from './components/CompletionDialog';
 import { DocumentReader } from './components/DocumentReader';
@@ -12,8 +13,18 @@ import { useMultipleVisibility } from './components/Multiples/useMultipleVisibil
 import type { QuizProgress, ThreeEliminationPuzzle } from './types';
 import { site } from './site';
 
-export function App({ puzzles }: { puzzles: ThreeEliminationPuzzle[] }) {
+type AppProps = { puzzles: ThreeEliminationPuzzle[] };
+
+export function App(props: AppProps) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';
+  return (
+    <TabGuard siteId={site.id} edition={site.edition} preview={preview}>
+      <Quiz {...props} preview={preview} />
+    </TabGuard>
+  );
+}
+
+function Quiz({ puzzles, preview }: AppProps & { preview: boolean }) {
   const questionNumbers = new Map(puzzles.map((puzzle, index) => [puzzle.id, index + 1]));
   const quiz = useQuiz({
     storageId: site.id,

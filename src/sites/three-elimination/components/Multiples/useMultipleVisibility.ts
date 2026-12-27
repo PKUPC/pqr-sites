@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 const editable = 'input, select, textarea, [contenteditable]';
 const clickDelayMs = 220;
@@ -40,8 +40,23 @@ function clickedMultipleTrigger(event: MouseEvent) {
 }
 
 export function useMultipleVisibility() {
-  useEffect(() => {
+  const hidden = useRef(false);
+  useLayoutEffect(() => {
     const root = document.documentElement;
+    const inkTransition = () =>
+      root
+        .getAnimations()
+        .find(
+          (animation) =>
+            'transitionProperty' in animation &&
+            animation.transitionProperty === '--pqr-multiple-ink',
+        );
+    if (hidden.current) {
+      root.setAttribute('data-hide-multiples', '');
+      root.setAttribute('data-multiples-active', '');
+      // Restore the hidden state before paint. Only a user toggle should fade.
+      inkTransition()?.finish();
+    }
     let pendingReveal: Animation | undefined;
     let pendingClick: ReturnType<typeof setTimeout> | undefined;
     const clear = () => {
@@ -53,13 +68,7 @@ export function useMultipleVisibility() {
         root.setAttribute('data-multiples-active', '');
         return;
       }
-      const fade = root
-        .getAnimations()
-        .find(
-          (animation) =>
-            'transitionProperty' in animation &&
-            animation.transitionProperty === '--pqr-multiple-ink',
-        );
+      const fade = inkTransition();
       if (!fade) {
         clear();
         return;
@@ -116,6 +125,7 @@ export function useMultipleVisibility() {
       document.removeEventListener('click', onClick);
       document.removeEventListener('dblclick', onDoubleClick);
       document.removeEventListener('keydown', onKeyDown);
+      hidden.current = root.hasAttribute('data-hide-multiples');
       root.removeAttribute('data-hide-multiples');
       clear();
     };

@@ -522,10 +522,13 @@ test('completion preview leaves real progress untouched, storage failure allows 
   await expectSolved(page, '正篇', 1);
 });
 
-test('another tab cannot change a first solve or announce the same milestone twice', async ({
+test('without Web Locks, tabs preserve first solves and announce each milestone only once', async ({
   page,
   context,
 }) => {
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, 'locks');
+  });
   await seed(page, {
     ...savedGame(puzzles.filter((p) => !p.dlc && p.id !== 17)),
     [rulesSeen]: '1',

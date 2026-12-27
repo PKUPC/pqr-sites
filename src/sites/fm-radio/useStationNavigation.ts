@@ -28,12 +28,16 @@ export function useStationNavigation(
     setCurrent(id);
   }
 
-  const onHashChange = useEffectEvent(() => {
+  const onHashChange = useEffectEvent((event?: HashChangeEvent) => {
+    const id = selectedId();
+    // A hidden tab was not listening. Leave its filters intact if the URL still matches.
+    if (!event && id === current) return;
     setFilter(allStations);
-    select(selectedId());
+    select(id);
   });
 
   useEffect(() => {
+    onHashChange();
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);

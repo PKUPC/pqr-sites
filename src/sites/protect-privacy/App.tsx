@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
+import { TabGuard } from '../../components/TabGuard';
 import { useQuiz } from '../../hooks/useQuiz';
 import { useCompletion } from '../../components/Completion';
 import { FloatingNotes } from '../../components/FloatingNotes';
@@ -10,8 +11,18 @@ import { CompletionFile } from './components/CompletionFile';
 
 const strips = ['87%', '46%', '100%', '67%', '35%'];
 
-export function App({ puzzles }: { puzzles: PrivacyPuzzle[] }) {
+type AppProps = { puzzles: PrivacyPuzzle[] };
+
+export function App(props: AppProps) {
   const preview = new URLSearchParams(location.search).get('preview') === 'completion';
+  return (
+    <TabGuard siteId={site.id} edition={site.edition} preview={preview}>
+      <Quiz {...props} preview={preview} />
+    </TabGuard>
+  );
+}
+
+function Quiz({ puzzles, preview }: AppProps & { preview: boolean }) {
   const quiz = useQuiz({ storageId: site.id, puzzles, preview, getAuthors });
   const completion = useCompletion({ storageId: site.id, complete: quiz.complete, preview });
   const [fileView, setFileView] = useState<'closed' | 'covered' | 'revealed'>('closed');
