@@ -964,6 +964,7 @@ test('fifth edition: main and full completion persist across reloads and restore
   await expect(page.locator('.completion-hint')).toBeFocused();
   await page.evaluate((key) => localStorage.removeItem(key), mainCompletionSeenKey);
   const returnVisit = await page.context().newPage();
+  await page.close();
   await returnVisit.goto(path);
   await returnVisit.waitForTimeout(750);
   await expect(returnVisit.getByRole('dialog')).toBeHidden();

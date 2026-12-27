@@ -33,6 +33,7 @@
 - 正篇先完成时自动展示正篇通关页，完成全卷后再展示全卷通关页。若同一题同时完成两个进度，只展示全卷通关页。最后一题的反馈与原题还原完成后进入可视区域，停留 600 毫秒再淡入通关页。正篇和全卷的展示记录分别存于 `pqr:three-elimination:main-completion-seen:v1` 和 `pqr:three-elimination:completion-seen:v1`，全卷记录也覆盖正篇。刷新后可通过封面得分表或下方提示手动回看。[通关弹窗](../../src/sites/three-elimination/components/CompletionDialog/index.tsx) 展示字符画和得分，关闭后回到触发控件或最后一道题的解答框。预览模式每次打开弹窗并保留原有存储。
 - [通关字符画](../../src/sites/three-elimination/components/CompletionDialog/CompletionArtwork.tsx) 使用等宽字体和 Canvas 绘制同目录下的首帧和动画帧资源，画布按设备像素比例和窗口宽度调整。DLC 未通关或启用「减少动态效果」时显示首帧，DLC 通关后在弹窗中按 GIF 原帧时长循环。
 - [浏览器测试](../../tests/browser/three-elimination.spec.ts) 覆盖判题、进度、筛选排序、特殊盘面、通关与窄屏布局，也检查首次自动通关后刷新和重新进入时保持关闭。
+- 按[多标签页答题规则](../rules/development.md#多标签页答题)检查阅读器滚动位置和[倍数开关](../../src/sites/three-elimination/components/Multiples/useMultipleVisibility.ts)。用 `Alt+3` 隐藏数字后冻结页面，恢复同一会话的第一帧就应保持隐藏，再按一次可以显示。通关预览可读取展示标记，但不得改写标记或正式进度。
 
 题号按题库顺序连续显示，筛选、排序后保持原编号。题库使用稳定 ID，新加入的三沙市与孔子题使用 ID 39、40，巨蟹座题沿用 ID 27；旧正题 ID 18、19、22、26 已删除。进度键为 `pqr:three-elimination:progress:v1`。`?preview=completion` 预览通关效果。
 

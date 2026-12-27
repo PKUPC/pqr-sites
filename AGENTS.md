@@ -65,6 +65,8 @@ npm run preview
 
 ## 通用交互组件
 
+各期通过 [TabGuard](src/components/TabGuard/index.tsx) 在读取存档前取得本期独占锁。使用与答题进度相同的站点 ID 和预览判断，仅不读写正式进度的预览免锁。浏览器缺少 Web Locks 时保留原有答题行为。接入新一期后，在 [多标签页测试](tests/browser/tab-guard.spec.ts) 中验证重复打开、预览隔离和自动接管。
+
 `PuzzleCard` 通过 render prop 提供答题状态和表单事件。`Dialog` 和 `Note` 使用 `@base-ui/react` 的无样式 Dialog 与 Popover 处理模态、焦点、键盘和提示气泡。新增复杂交互优先复用 Base UI。各期负责专属 DOM、文案、主题、提示排版、Positioner 布局、弹窗遮罩和定位，通过参数或 slot 接入共享能力。
 
 `FloatingNotes` 负责协调当前打开的提示。`BulbIcon` 是用 `currentColor` 继承按钮颜色的内联 SVG。`Completion` 提供通用完成视图和关闭状态，接收活动名称、期数和焦点恢复目标。继续按钮使用 `.completion-close`，样式由各期维护。

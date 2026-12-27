@@ -1,0 +1,100 @@
+.tab-guard {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  margin: 0;
+  padding: 20px;
+  background: #f7f6f0;
+  outline: none;
+  color: #202032;
+  font:
+    16px/1.7 system-ui,
+    sans-serif;
+}
+
+.tab-guard-panel {
+  width: min(100%, 440px);
+  margin: auto;
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid #d5d3ce;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tab-guard svg {
+  display: block;
+  color: #263cff;
+}
+
+.tab-guard p {
+  margin: 0;
+  color: #565263;
+}
+
+.tab-guard .tab-guard-edition {
+  margin-top: 20px;
+  color: #263cff;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.tab-guard h1 {
+  margin: 4px 0 12px;
+  font:
+    750 clamp(20px, 5vw, 26px)/1.4 system-ui,
+    sans-serif;
+  text-wrap: balance;
+}
+
+.tab-guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 24px;
+}
+
+.tab-guard-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-guard-actions button {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #263cff;
+  color: white;
+}
+
+.tab-guard-actions button:hover {
+  background: #1829c6;
+}
+
+.tab-guard-actions a {
+  color: #263cff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tab-guard-actions :is(button, a):focus-visible {
+  outline: 3px solid #263cff;
+  outline-offset: 3px;
+}
+
+@media (max-height: 400px) {
+  .tab-guard svg {
+    display: none;
+  }
+  .tab-guard .tab-guard-edition {
+    margin-top: 0;
+  }
+  .tab-guard-panel {
+    padding-block: 18px;
+  }
+}

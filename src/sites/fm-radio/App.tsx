@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { TabGuard } from '../../components/TabGuard';
 import { Icon, Logo } from './components/Icon';
 import { About } from './components/About';
 import { Channel } from './components/Channel';
@@ -9,12 +10,23 @@ import { RadioCompletion } from './components/RadioCompletion';
 import { useRadioCompletion } from './components/RadioCompletion/useRadioCompletion';
 import { RulesDialog } from './components/RadioDialog';
 import { useRulesDialog } from './components/RadioDialog/useRulesDialog';
+import { storageId } from './reception';
 import { useRadioProgress, useProgressSync } from './useRadioProgress';
-import { useRadioView } from './useRadioView';
+import { type RadioView, useRadioView } from './useRadioView';
 import { useStationNavigation } from './useStationNavigation';
+
+const edition = 6;
 
 export function App() {
   const view = useRadioView();
+  return (
+    <TabGuard siteId={storageId} edition={edition} preview={view.progress.mode !== 'saved'}>
+      <Radio view={view} />
+    </TabGuard>
+  );
+}
+
+function Radio({ view }: { view: RadioView }) {
   const progress = useRadioProgress(view.progress);
   const { report, warning, preview } = progress;
   const { banks, channels, mainComplete, complete } = report;
@@ -58,7 +70,7 @@ export function App() {
             调频广播
           </h1>
           <strong>
-            <span>PQR</span>第 6 期
+            <span>PQR</span>第 {edition} 期
           </strong>
         </div>
         <nav className="row" aria-label="本期导航">

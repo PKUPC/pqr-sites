@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { PuzzleCard as AnswerCard, type AnswerResult } from '../../../components/PuzzleCard';
 import type { QuizCardProps } from '../../../hooks/useQuiz';
+import { useTimedFlag } from '../../../hooks/useTimedFlag';
 import type { PrivacyPuzzle } from '../types';
 import { getAuthors, site } from '../site';
 import { Difficulty } from './Difficulty';
@@ -17,16 +18,9 @@ export function PuzzleCard({
 }: QuizCardProps<PrivacyPuzzle>) {
   const card = useRef<HTMLElement>(null);
   const flash = useRef<Animation | undefined>(undefined);
-  const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [recentCorrect, setRecentCorrect] = useState(false);
+  const [recentCorrect, setRecentCorrect] = useTimedFlag(1800);
   const [showOriginal, setShowOriginal] = useState(true);
-  useEffect(
-    () => () => {
-      flash.current?.cancel();
-      clearTimeout(feedbackTimeout.current);
-    },
-    [],
-  );
+  useEffect(() => () => flash.current?.cancel(), []);
   const authors = getAuthors(puzzle);
   const acceptedAnswers = [puzzle.answers]
     .flat()
@@ -48,11 +42,7 @@ export function PuzzleCard({
 
   function onAttempt(result: AnswerResult) {
     flash.current?.cancel();
-    clearTimeout(feedbackTimeout.current);
     setRecentCorrect(result === 'correct');
-    if (result === 'correct') {
-      feedbackTimeout.current = setTimeout(() => setRecentCorrect(false), 1800);
-    }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (result === 'incorrect') {
       flash.current = card.current?.animate(

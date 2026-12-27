@@ -11,7 +11,7 @@ type Saved = { mode: 'saved' };
 export type RadioProgressOptions =
   Saved | (Exclude<ProgressOptions, Saved> & { readings: Readings });
 
-interface RadioView {
+export interface RadioView {
   name?: string;
   progress: RadioProgressOptions;
   completion: CompletionMode;
